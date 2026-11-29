@@ -10,22 +10,22 @@
       "app": "formportal",
       "name": "FormPortal",
       "kind": "portal",
-      "summary": "One place to install, open and update every Form app.",
+      "summary": "One place to install, open and update every FormAI app.",
       "repository": "https://github.com/nodemode-dev/formportal",
       "launcher": "formportal",
-      "state": "public",
+      "state": "live",
       "released": true,
       "mcp": true
     },
     {
       "id": "format",
       "app": "format",
-      "name": "Format",
+      "name": "FormAT",
       "kind": "chat",
       "summary": "A chat and agent workspace for the Claude API, with a terminal, artifacts and documents.",
       "repository": "https://github.com/nodemode-dev/format",
       "launcher": "format",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -37,7 +37,7 @@
       "summary": "CAD studio: 2D drafting, parametric parts, NURBS surfaces and automation on OpenCascade.",
       "repository": "https://github.com/nodemode-dev/formCAD",
       "launcher": "formCAD",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -49,7 +49,19 @@
       "summary": "Spreadsheets on your own machine, with Excel files in and out.",
       "repository": "https://github.com/nodemode-dev/formcel",
       "launcher": "formcel",
-      "state": "prelaunch",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formcraft",
+      "app": "formcraft",
+      "name": "FormCraft",
+      "kind": "generation",
+      "summary": "The generation studio: AI images, video, audio, 3D and worlds in canvases, scenes and a timeline, on your own keys.",
+      "repository": "https://github.com/nodemode-dev/formcraft",
+      "launcher": "formcraft",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -97,7 +109,7 @@
       "summary": "Convert, compress and export media in batches, with presets.",
       "repository": "https://github.com/nodemode-dev/formencoder",
       "launcher": "formencoder",
-      "state": "public",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -121,7 +133,7 @@
       "summary": "Garment pattern design and cloth simulation: draw patterns, sew, drape and export.",
       "repository": "https://github.com/nodemode-dev/formfabric",
       "launcher": "formfabric",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -142,7 +154,7 @@
       "app": "form.md",
       "name": "Form.md",
       "kind": "notes",
-      "summary": "Notes, docs and databases built on plain Markdown files.",
+      "summary": "Documents and databases in one Go binary with one SQLite file, self-hosted.",
       "repository": "https://github.com/nodemode-dev/form.md",
       "launcher": "form-md",
       "state": "live",
@@ -157,9 +169,9 @@
       "summary": "Animation studio: draw frame by frame, keyframe or perform live on a timeline.",
       "repository": "https://github.com/nodemode-dev/formmorpheus",
       "launcher": "formmorpheus",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
-      "mcp": false
+      "mcp": true
     },
     {
       "id": "formnet",
@@ -169,7 +181,7 @@
       "summary": "The network tab for the whole computer: what websites, apps and the machine actually send.",
       "repository": "https://github.com/nodemode-dev/formNET",
       "launcher": "formnet",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -193,7 +205,19 @@
       "summary": "A PDF editor that runs on your computer: view, comment, fill, sign and edit.",
       "repository": "https://github.com/nodemode-dev/formpdf",
       "launcher": "formpdf",
-      "state": "prelaunch",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formpromo",
+      "app": "formpromo",
+      "name": "FormPromo",
+      "kind": "promo",
+      "summary": "Promo films from your own media, style and sourced claims: render a film or hand off an editable project.",
+      "repository": "https://github.com/nodemode-dev/formpromo",
+      "launcher": "formpromo",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -205,7 +229,7 @@
       "summary": "Open FormWeb sites, check every route, package them and prepare them for hosts.",
       "repository": "https://github.com/nodemode-dev/formpublisher",
       "launcher": "formpublisher",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -217,7 +241,19 @@
       "summary": "Reference boards for images, ideas and creative work.",
       "repository": "https://github.com/nodemode-dev/formref",
       "launcher": "formref",
-      "state": "prelaunch",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formrig",
+      "app": "formrig",
+      "name": "FormRig",
+      "kind": "rigging",
+      "summary": "Character rigging: skeleton, skin, controls, face and retargeting from any mesh, on a Rust engine.",
+      "repository": "https://github.com/nodemode-dev/formrig",
+      "launcher": "formrig",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -229,19 +265,19 @@
       "summary": "3D sculpting and modeling, with a Rust engine and a command set agents can drive.",
       "repository": "https://github.com/nodemode-dev/formsculpt",
       "launcher": "formsculpt",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
     {
       "id": "formskills",
       "app": "formskills",
-      "name": "formskills",
+      "name": "FormSkills",
       "kind": "skill",
-      "summary": "The Form apps' released skills: read them, download them, keep your own edits.",
+      "summary": "The FormAI apps' released skills: read them, download them, keep your own edits.",
       "repository": "https://github.com/nodemode-dev/formskills",
       "launcher": "formskills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": false
     },
@@ -265,7 +301,7 @@
       "summary": "Codebase memory for coding agents: what is built, where it lives and the rules it follows.",
       "repository": "https://github.com/nodemode-dev/formslot",
       "launcher": "formslot",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -277,7 +313,7 @@
       "summary": "A code and text editor that runs Claude Code agents, each in its own git worktree.",
       "repository": "https://github.com/nodemode-dev/formsubstrate",
       "launcher": "formsubstrate",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -289,7 +325,7 @@
       "summary": "Paint textures and materials straight onto 3D models.",
       "repository": "https://github.com/nodemode-dev/formsurface",
       "launcher": "formsurface",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -301,7 +337,7 @@
       "summary": "Viewers for almost any file, batch image tools, 3D viewing and desktop utilities in one window.",
       "repository": "https://github.com/nodemode-dev/formtools",
       "launcher": "formtools",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -310,10 +346,10 @@
       "app": "formtray",
       "name": "FormTray",
       "kind": "launcher",
-      "summary": "One dock icon for every Form app: switch, launch and arrange the family.",
+      "summary": "One dock icon for every FormAI app: switch, launch and arrange the family.",
       "repository": "https://github.com/nodemode-dev/formtray",
       "launcher": "formtray",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": false
     },
@@ -325,7 +361,7 @@
       "summary": "Documents on your own machine: paginated and pageless, with .docx and .odt round trips.",
       "repository": "https://github.com/nodemode-dev/formtxt",
       "launcher": "formtxt",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     },
@@ -373,7 +409,7 @@
       "summary": "Design and publish web pages visually.",
       "repository": "https://github.com/nodemode-dev/formweb",
       "launcher": "formweb",
-      "state": "prelaunch",
+      "state": "live",
       "released": true,
       "mcp": true
     }
