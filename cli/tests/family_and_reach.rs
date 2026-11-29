@@ -167,3 +167,21 @@ fn make_executable(path: &std::path::Path) {
 
 #[cfg(not(unix))]
 fn make_executable(_: &std::path::Path) {}
+
+#[test]
+fn a_checkout_script_on_windows_runs_without_a_cmd_line_and_odd_paths_are_refused() {
+    use formmcp_core::reach::Route;
+    use std::path::PathBuf;
+    let dev = |path: &str| Route::Dev { checkout: PathBuf::from("C:\\dev\\formvis"), command: PathBuf::from(path) };
+
+    let (program, args, dir) = dev("C:\\dev\\R&D tools\\formvis\\formvis.bat").command_on(true).expect("a plain path is run");
+    assert_eq!(program, PathBuf::from("C:\\dev\\R&D tools\\formvis\\formvis.bat"));
+    assert_eq!(args, vec!["mcp".to_string()]);
+    assert_eq!(dir, Some(PathBuf::from("C:\\dev\\formvis")));
+
+    for odd in ["C:\\dev\\100%\\formvis\\formvis.bat", "C:\\dev\\a\nb\\formvis.bat", "C:\\dev\\a\u{7f}\\formvis.bat", "C:\\dev\\a\tb\\formvis.bat"] {
+        let refused = dev(odd).command_on(true);
+        assert!(refused.is_err(), "{odd:?} was run: {refused:?}");
+    }
+    assert!(dev("/home/me/dev/100%/formvis").command_on(false).is_ok());
+}

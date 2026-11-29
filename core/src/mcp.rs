@@ -28,6 +28,7 @@ pub struct Gateway {
     pool: Arc<Mutex<Pool>>,
     catalog_read: bool,
     list_changed: bool,
+    settings_problem: Option<String>,
 }
 
 type Shared = Arc<Mutex<AppServer>>;
@@ -46,13 +47,19 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl Gateway {
     pub fn new(family: Family, places: Places) -> Gateway {
-        let settings = Settings::load();
+        let (settings, settings_problem) = match Settings::try_load() {
+            Ok(settings) => (settings, None),
+            Err(problem) => {
+                log::record("settings", json!({ "error": problem }));
+                (Settings::load(), Some(problem))
+            }
+        };
         secrets::remember_all(&settings);
-        Gateway { family, places, settings, client: "other".into(), transport: "stdio", forced_client: false, pool: Arc::default(), catalog_read: false, list_changed: false }
+        Gateway { family, places, settings, client: "other".into(), transport: "stdio", forced_client: false, pool: Arc::default(), catalog_read: false, list_changed: false, settings_problem }
     }
 
     pub fn session(&self) -> Gateway {
-        Gateway { family: self.family.clone(), places: self.places.clone(), settings: self.settings.clone(), client: self.client.clone(), transport: self.transport, forced_client: self.forced_client, pool: Arc::clone(&self.pool), catalog_read: self.catalog_read, list_changed: false }
+        Gateway { family: self.family.clone(), places: self.places.clone(), settings: self.settings.clone(), client: self.client.clone(), transport: self.transport, forced_client: self.forced_client, pool: Arc::clone(&self.pool), catalog_read: self.catalog_read, list_changed: false, settings_problem: self.settings_problem.clone() }
     }
 
     pub fn absorb(&mut self, used: Gateway) {
@@ -61,6 +68,7 @@ impl Gateway {
             self.family = used.family;
         }
         self.settings = used.settings;
+        self.settings_problem = used.settings_problem;
     }
 
     pub fn force_client(&mut self, name: &str) {
@@ -74,7 +82,17 @@ impl Gateway {
     }
 
     pub fn reload_settings(&mut self) {
-        let fresh = Settings::load();
+        let fresh = match Settings::try_load() {
+            Ok(fresh) => fresh,
+            Err(problem) => {
+                if self.settings_problem.as_ref() != Some(&problem) {
+                    log::record("settings", json!({ "error": problem }));
+                }
+                self.settings_problem = Some(problem);
+                return;
+            }
+        };
+        self.settings_problem = None;
         if fresh.secrets != self.settings.secrets {
             secrets::remember_all(&fresh);
         }
@@ -155,6 +173,9 @@ impl Gateway {
     }
 
     fn server(&mut self, app: &App) -> Result<(String, Shared), String> {
+        if let Some(problem) = &self.settings_problem {
+            return Err(format!("formMCP does not use {} while its settings cannot be read: {problem}", app.name));
+        }
         let early = {
             let mut pool = lock(&self.pool);
             let stale = pool.running.get(&app.id).is_some_and(|(_, s)| s.try_lock().is_ok_and(|mut s| !s.alive()));
@@ -203,7 +224,7 @@ impl Gateway {
 
     pub fn start_early(&mut self) {
         let wanted = |m: &std::collections::BTreeMap<String, String>| m.values().any(|p| p == "session");
-        if !wanted(&self.settings.start) && !self.settings.profile_of(&self.client).is_some_and(|(_, p)| wanted(&p.start)) {
+        if self.settings_problem.is_some() || !wanted(&self.settings.start) && !self.settings.profile_of(&self.client).is_some_and(|(_, p)| wanted(&p.start)) {
             return;
         }
         self.ensure_catalog();
@@ -274,7 +295,7 @@ fn start_app_server(app: &App, places: &Places, policy: &str, settings: &Setting
         };
         return Err((format!("{} cannot be reached: {how}", app.name), false));
     };
-    let (program, args, dir) = route.command();
+    let (program, args, dir) = route.command().map_err(|e| (format!("{} was not started: {e}", app.name), false))?;
     let started = Instant::now();
     let wall = std::time::SystemTime::now();
     let span = |ok: bool, error: Option<&str>| {

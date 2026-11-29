@@ -344,3 +344,66 @@ fn a_session_whose_name_holds_antigravity_has_its_own_switches() {
         assert_eq!(listed, offered, "{name}: {answer}");
     }
 }
+
+#[test]
+fn a_settings_file_that_cannot_be_read_stops_app_calls_and_is_never_replaced() {
+    let s = Sandbox::new("broken-settings");
+    s.json(&["for", "other", "formvis", "off"], &[]);
+    let file = s.path("formmcp/settings.json");
+
+    let mut m = Stdio2::start(&s, &[]);
+    m.initialize();
+    let listed = m.call(2, "tools/call", json!({ "name": "family_apps", "arguments": {} }));
+    assert!(!text(&listed).contains("\"formvis\""), "{listed}");
+    let good = std::fs::read_to_string(&file).unwrap();
+    let broken = good.trim_end().trim_end_matches('}').to_string() + ",}\n";
+    std::fs::write(&file, &broken).unwrap();
+    let during = m.call(3, "tools/call", json!({ "name": "call_app", "arguments": { "app": "formvis", "tool": "get_document" } }));
+    assert!(during["result"]["isError"] == json!(true) && !text(&during).contains("cannot be reached"), "{during}");
+    drop(m);
+
+    let mut m = Stdio2::start(&s, &[]);
+    m.initialize();
+    let fresh = m.call(2, "tools/call", json!({ "name": "call_app", "arguments": { "app": "formpdf", "tool": "status" } }));
+    assert!(text(&fresh).contains("could not be read") && !text(&fresh).contains("cannot be reached"), "{fresh}");
+    drop(m);
+
+    let out = s.command().args(["structured", "on"]).output().unwrap();
+    assert!(!out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("could not be read"), "{}", String::from_utf8_lossy(&out.stderr));
+    let out = s.command().args(["for", "codex", "formcut", "off"]).output().unwrap();
+    assert!(!out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), broken);
+}
+
+#[test]
+fn a_window_that_keeps_beating_while_it_works_is_not_taken_for_closed() {
+    use std::io::Write;
+    let s = Sandbox::new("window-beat");
+    s.json(&["extensions", "take"], &[]);
+    let mut m = Stdio2::start(&s, &[]);
+    m.initialize();
+    m.send(json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "demo_open", "arguments": { "id": "window" } } }));
+
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let rid = loop {
+        let taken = s.json(&["extensions", "take"], &[]);
+        if let Some(rid) = taken.as_array().and_then(|l| l.first()).and_then(|r| r["rid"].as_str()) {
+            break rid.to_string();
+        }
+        assert!(Instant::now() < deadline, "the request never reached the window");
+        std::thread::sleep(Duration::from_millis(100));
+    };
+    let working = Instant::now();
+    while working.elapsed() < Duration::from_secs(12) {
+        let out = s.command().args(["extensions", "beat"]).output().unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        std::thread::sleep(Duration::from_millis(900));
+    }
+    let mut finish = s.command().args(["extensions", "finish", &rid]).stdin(std::process::Stdio::piped()).spawn().unwrap();
+    finish.stdin.take().unwrap().write_all(br#"{"result":{"shown":true}}"#).unwrap();
+    assert!(finish.wait().unwrap().success());
+
+    let reply = m.reply(2, Duration::from_secs(10));
+    assert!(reply["result"]["isError"] != json!(true) && text(&reply).contains("shown"), "{reply}");
+}

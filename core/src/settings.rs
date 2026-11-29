@@ -196,19 +196,36 @@ pub fn path() -> PathBuf {
 }
 
 impl Settings {
+    pub fn read() -> Result<Settings, String> {
+        let file = path();
+        match std::fs::read_to_string(&file) {
+            Ok(text) => serde_json::from_str(&text).map_err(|e| format!("{} could not be read as formMCP settings ({e}); fix or remove the file, formMCP changes nothing in it until then", file.display())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Settings::default()),
+            Err(e) => Err(format!("{} could not be read ({e}); formMCP changes nothing in it until it can be", file.display())),
+        }
+    }
+
     pub fn saved() -> Settings {
-        std::fs::read_to_string(path()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+        Settings::read().unwrap_or_default()
+    }
+
+    pub fn try_load() -> Result<Settings, String> {
+        Settings::read().map(Settings::with_env)
     }
 
     pub fn load() -> Settings {
-        let mut settings = Settings::saved();
-        if let Ok(list) = std::env::var("FORMMCP_EXPOSE") {
-            settings.expose = list.split(',').map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty()).collect();
+        Settings::saved().with_env()
+    }
+
+    fn with_env(self) -> Settings {
+        match std::env::var("FORMMCP_EXPOSE") {
+            Ok(list) => Settings { expose: list.split(',').map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty()).collect(), ..self },
+            Err(_) => self,
         }
-        settings
     }
 
     pub fn save(&self) -> Result<PathBuf, String> {
+        Settings::read()?;
         let file = path();
         if let Some(parent) = file.parent() {
             std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;

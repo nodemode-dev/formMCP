@@ -313,3 +313,19 @@ fn antigravity_older_file_is_reported_and_left_alone() {
     assert_eq!(fs::read_to_string(&older).unwrap(), original);
     assert_eq!(clients::state(Client::Antigravity).note, None);
 }
+
+#[test]
+fn the_launcher_never_names_a_temporary_copy_of_the_app() {
+    let moved = Launcher::for_exe(PathBuf::from("/private/var/folders/ab/T/AppTranslocation/0A1B/d/FormMCP.app/Contents/MacOS/formmcp"), None);
+    assert!(moved.as_ref().is_err_and(|e| e.contains("Applications")), "{:?}", moved.map(|l| l.program));
+
+    let inside = PathBuf::from("/tmp/.mount_FormMCa1b2/usr/bin/formmcp");
+    let image = PathBuf::from("/opt/apps/FormMCP.AppImage");
+    let from_image = Launcher::for_exe(inside.clone(), Some(image.clone())).expect("the AppImage itself is named");
+    assert_eq!(from_image.program, image);
+    assert_eq!(from_image.args, vec!["mcp".to_string()]);
+    assert!(Launcher::for_exe(inside, None).is_err());
+
+    let installed = PathBuf::from("/Applications/FormMCP.app/Contents/MacOS/formmcp");
+    assert_eq!(Launcher::for_exe(installed.clone(), None).map(|l| l.program), Ok(installed));
+}

@@ -660,7 +660,11 @@ export function mountExtensions(o: Options): void {
 
   let serving = false;
   const serveAgents = async (): Promise<void> => {
-    if (serving) return;
+    if (serving) {
+      if (tauri && o.invoke) await o.invoke("extension_beat").catch(() => undefined);
+      else await fetchJson("/api/extensions/beat", { method: "POST" }).catch(() => undefined);
+      return;
+    }
     serving = true;
     try {
       const asked = (tauri && o.invoke ? await o.invoke("extension_requests") : await fetchJson("/api/extensions/requests")) as Request[] | null;

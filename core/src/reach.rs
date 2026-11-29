@@ -20,16 +20,20 @@ impl Route {
         }
     }
 
-    pub fn command(&self) -> (PathBuf, Vec<String>, Option<PathBuf>) {
+    pub fn command(&self) -> Result<(PathBuf, Vec<String>, Option<PathBuf>), String> {
+        self.command_on(cfg!(windows))
+    }
+
+    pub fn command_on(&self, windows: bool) -> Result<(PathBuf, Vec<String>, Option<PathBuf>), String> {
         match self {
             Route::Dev { checkout, command } => {
-                if cfg!(windows) {
-                    (PathBuf::from("cmd"), vec!["/c".into(), command.to_string_lossy().into_owned(), "mcp".into()], Some(checkout.clone()))
-                } else {
-                    (command.clone(), vec!["mcp".into()], Some(checkout.clone()))
+                let shown = command.to_string_lossy();
+                if windows && shown.chars().any(|c| c.is_ascii_control() || c == '%') {
+                    return Err(format!("the checkout script {shown:?} has a control character or % in its path, which a Windows script cannot be started from; move the checkout to a plain folder"));
                 }
+                Ok((command.clone(), vec!["mcp".into()], Some(checkout.clone())))
             }
-            Route::Formportal { program, product } => (program.clone(), vec!["app-mcp".into(), product.clone()], None),
+            Route::Formportal { program, product } => Ok((program.clone(), vec!["app-mcp".into(), product.clone()], None)),
         }
     }
 }
