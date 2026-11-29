@@ -110,6 +110,10 @@ fn extensions_command(command: &str, rest: &[String]) -> ExitCode {
             println!("{}", serde_json::Value::Array(extensions::take()));
             ExitCode::SUCCESS
         }
+        Some("beat") => {
+            extensions::beat();
+            ExitCode::SUCCESS
+        }
         Some("finish") => {
             let mut text = String::new();
             if std::io::Read::read_to_string(&mut std::io::stdin(), &mut text).is_err() {
@@ -123,7 +127,7 @@ fn extensions_command(command: &str, rest: &[String]) -> ExitCode {
                 Err(e) => fail(format!("the outcome is not JSON ({e})")),
             }
         }
-        Some(other) => fail(format!("extensions {other:?}: use list, window [BASE], stamp, file ADDRESS, take or finish RID")),
+        Some(other) => fail(format!("extensions {other:?}: use list, window [BASE], stamp, file ADDRESS, take, beat or finish RID")),
     }
 }
 

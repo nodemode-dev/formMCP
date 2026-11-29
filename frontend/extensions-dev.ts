@@ -74,6 +74,10 @@ async function handle(req: IncomingMessage, res: ServerResponse, next: () => voi
     if (path === "/api/extensions" && req.method === "GET") return send(res, 200, await run(["extensions", "window", "/api/extensions/files"]));
     if (path === "/api/extensions/stamp" && req.method === "GET") return send(res, 200, await run(["extensions", "stamp"]));
     if (path === "/api/extensions/requests" && req.method === "GET" && local) return send(res, 200, await run(["extensions", "take"]));
+    if (path === "/api/extensions/beat" && req.method === "POST" && local) {
+      await run(["extensions", "beat"]);
+      return send(res, 200, "null");
+    }
     const finish = path.match(/^\/api\/extensions\/requests\/([0-9a-f]{1,64})$/);
     if (finish && req.method === "POST" && local) {
       await run(["extensions", "finish", finish[1]], await body(req));

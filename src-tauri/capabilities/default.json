@@ -9,6 +9,6 @@
     "allow-http-token", "allow-http-rotate", "allow-connect", "allow-log-tail", "allow-set-start", "allow-profile-use", "allow-profile-save",
     "allow-profile-delete", "allow-profile-export", "allow-profile-import", "allow-safety", "allow-secret-set", "allow-secret-remove", "allow-safety-switch",
     "allow-hook-set", "allow-telemetry-set", "allow-verify-trust", "allow-extensions-list", "allow-extensions-stamp", "allow-extension-requests",
-    "allow-extension-finish", "allow-extension-save", "allow-open-portal", "allow-settings-mark", "allow-settings-restore", "allow-open-demo"
+    "allow-extension-beat", "allow-extension-finish", "allow-extension-save", "allow-open-portal", "allow-settings-mark", "allow-settings-restore", "allow-open-demo"
   ]
 }
