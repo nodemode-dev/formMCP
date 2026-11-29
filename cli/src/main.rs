@@ -181,9 +181,9 @@ fn main() -> ExitCode {
         };
     }
     if command == "settings" {
-        let saved = Settings::saved();
+        let read = Settings::read();
         let port = Settings::load().port();
-        print(&json!({ "file": settings::path(), "settings": saved, "http": { "address": http::address(port), "token_file": settings::token_path() } }));
+        print(&json!({ "file": settings::path(), "error": read.as_ref().err(), "settings": read.clone().unwrap_or_default(), "http": { "address": http::address(port), "token_file": settings::token_path() } }));
         return ExitCode::SUCCESS;
     }
     if command == "extensions" || command == "extension" {
