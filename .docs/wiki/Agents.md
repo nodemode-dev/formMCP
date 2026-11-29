@@ -23,7 +23,7 @@ Claude Code is set up with `claude mcp add --scope user formmcp` (only a user-sc
 
 An agent counts as connected only while the program its entry starts is still there. When that program has been moved or deleted, or sat on a disk that is no longer attached, the agent's card says Not found with the program's path, `agents status` reports `missing` with the path in `program`, and Connect (or `agents install`) writes this copy of formMCP in its place; `agents remove` takes the entry out.
 
-On macOS, formMCP will not connect an agent while it runs from a disk image (a mounted `.dmg` under `/Volumes`), because the agent could no longer start it once the image is ejected: drag formMCP to Applications, open it from there and press Connect again. Running from an external drive under `/Volumes` is fine. A volume counts as a disk image when macOS mounted it quarantined (as it does for a downloaded `.dmg`) or read-only with a Mac file system; a read-only FAT, exFAT or NTFS drive counts as an external drive.
+On macOS, formMCP will not connect an agent while it runs from a disk image (a mounted `.dmg` under `/Volumes`), because the agent could no longer start it once the image is ejected: drag formMCP to Applications, open it from there and press Connect again. Disconnect (and `agents remove`) still works from a disk image. Running from an external drive under `/Volumes` is fine. A volume counts as a disk image when macOS mounted it quarantined (as it does for a downloaded `.dmg`) or read-only with a Mac file system; a read-only FAT, exFAT or NTFS drive counts as an external drive.
 
 ## Tools
 

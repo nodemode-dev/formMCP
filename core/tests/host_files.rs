@@ -344,7 +344,7 @@ fn an_entry_whose_program_is_gone_shows_not_found_with_the_path() {
     let cursor = config(&scratch, Client::Cursor);
     fs::write(&cursor, serde_json::json!({"mcpServers": {"formmcp": {"command": gone, "args": ["mcp"]}}}).to_string()).unwrap();
     let codex = config(&scratch, Client::Codex);
-    fs::write(&codex, format!("[mcp_servers.formmcp]\ncommand = \"{gone}\"\nargs = [\"mcp\"]\n")).unwrap();
+    fs::write(&codex, format!("[mcp_servers.formmcp]\ncommand = '{gone}'\nargs = [\"mcp\"]\n")).unwrap();
 
     for client in [Client::Cursor, Client::Codex] {
         let state = clients::state(client);
@@ -390,13 +390,20 @@ fn a_volume_is_told_apart_from_a_disk_image_by_its_mount() {
 #[test]
 fn the_launcher_refuses_a_disk_image_and_takes_an_external_drive() {
     let exe = PathBuf::from("/Volumes/FormMCP/FormMCP.app/Contents/MacOS/formmcp");
-    let image = Launcher::for_exe_on(exe.clone(), None, Some(&mount("/Volumes/FormMCP", "hfs", true, true)));
+    let image = Launcher::for_exe_on(exe.clone(), None, Some(&mount("/Volumes/FormMCP", "hfs", true, true)), true);
     assert!(image.as_ref().is_err_and(|e| e.contains("disk image") && e.contains("install") && e.contains("Applications")), "{:?}", image.map(|l| l.program));
 
     let drive = PathBuf::from("/Volumes/Work/FormMCP.app/Contents/MacOS/formmcp");
-    let external = Launcher::for_exe_on(drive.clone(), None, Some(&mount("/Volumes/Work", "apfs", false, false)));
+    let external = Launcher::for_exe_on(drive.clone(), None, Some(&mount("/Volumes/Work", "apfs", false, false)), true);
     assert_eq!(external.map(|l| l.program), Ok(drive.clone()));
-    assert_eq!(Launcher::for_exe_on(drive.clone(), None, None).map(|l| l.program), Ok(drive));
+    assert_eq!(Launcher::for_exe_on(drive.clone(), None, None, true).map(|l| l.program), Ok(drive));
+}
+
+#[test]
+fn an_agent_can_still_be_disconnected_while_running_from_a_disk_image() {
+    let exe = PathBuf::from("/Volumes/FormMCP/FormMCP.app/Contents/MacOS/formmcp");
+    let image = mount("/Volumes/FormMCP", "hfs", true, true);
+    assert_eq!(Launcher::for_exe_on(exe.clone(), None, Some(&image), false).map(|l| l.program), Ok(exe));
 }
 
 #[cfg(target_os = "macos")]

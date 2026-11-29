@@ -3,7 +3,7 @@
 ## Unreleased
 
 - An agent no longer shows Connected when the program its entry starts has gone, for example after FormMCP was moved or deleted, or the disk it ran from was ejected. The card says Not found with that program's path, and `formmcp-cli agents status` reports `missing` with the path. Press Connect to point the agent at the FormMCP you are running.
-- On macOS, FormMCP will not connect an agent while it runs from a disk image: install it first by dragging it to Applications, then open it from there and press Connect. Running it from an external drive still works.
+- On macOS, FormMCP will not connect an agent while it runs from a disk image: install it first by dragging it to Applications, then open it from there and press Connect. Disconnect still works from a disk image, and running it from an external drive still works.
 
 ## v0.14.1 · 2026-11-20
 

@@ -69,20 +69,26 @@ pub struct Launcher {
 
 impl Launcher {
     pub fn current() -> Result<Launcher, String> {
+        Launcher::current_for(true)
+    }
+
+    pub fn current_for(on: bool) -> Result<Launcher, String> {
         if let Some(p) = std::env::var_os("FORMMCP_LAUNCHER") {
             return Ok(Launcher { program: PathBuf::from(p), args: vec!["mcp".to_string()] });
         }
         let image = std::env::var_os("APPIMAGE").filter(|_| cfg!(target_os = "linux")).map(PathBuf::from).filter(|p| p.is_file());
-        Launcher::for_exe(std::env::current_exe().map_err(|e| e.to_string())?, image)
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let mount = if exe.starts_with("/Volumes") { mounts::mount_of(&exe) } else { None };
+        Launcher::for_exe_on(exe, image, mount.as_ref(), on)
     }
 
     pub fn for_exe(exe: PathBuf, image: Option<PathBuf>) -> Result<Launcher, String> {
         let mount = if exe.starts_with("/Volumes") { mounts::mount_of(&exe) } else { None };
-        Launcher::for_exe_on(exe, image, mount.as_ref())
+        Launcher::for_exe_on(exe, image, mount.as_ref(), true)
     }
 
-    pub fn for_exe_on(exe: PathBuf, image: Option<PathBuf>, mount: Option<&Mount>) -> Result<Launcher, String> {
-        if let Some(m) = mount.filter(|m| m.volume() == Volume::DiskImage) {
+    pub fn for_exe_on(exe: PathBuf, image: Option<PathBuf>, mount: Option<&Mount>, on: bool) -> Result<Launcher, String> {
+        if let Some(m) = mount.filter(|m| on && m.volume() == Volume::DiskImage) {
             return Err(format!("{APP_NAME} is running from a disk image, {}; install {APP_NAME} first by dragging it to Applications, open it from there and connect again", m.point));
         }
         let parts: Vec<String> = exe.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
