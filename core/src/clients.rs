@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, Value};
 
+use crate::extensions::APP_NAME;
 use crate::{host_json, programs};
 
 pub const SERVER_NAME: &str = "formmcp";
@@ -65,11 +66,26 @@ pub struct Launcher {
 
 impl Launcher {
     pub fn current() -> Result<Launcher, String> {
-        let program = match std::env::var_os("FORMMCP_LAUNCHER") {
-            Some(p) => PathBuf::from(p),
-            None => std::env::current_exe().map_err(|e| e.to_string())?,
-        };
-        Ok(Launcher { program, args: vec!["mcp".to_string()] })
+        if let Some(p) = std::env::var_os("FORMMCP_LAUNCHER") {
+            return Ok(Launcher { program: PathBuf::from(p), args: vec!["mcp".to_string()] });
+        }
+        let image = std::env::var_os("APPIMAGE").filter(|_| cfg!(target_os = "linux")).map(PathBuf::from).filter(|p| p.is_file());
+        Launcher::for_exe(std::env::current_exe().map_err(|e| e.to_string())?, image)
+    }
+
+    pub fn for_exe(exe: PathBuf, image: Option<PathBuf>) -> Result<Launcher, String> {
+        let parts: Vec<String> = exe.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
+        let part = |test: fn(&str) -> bool| parts.iter().any(|c| test(c));
+        if part(|c| c == "AppTranslocation") {
+            return Err(format!("{APP_NAME} is running from a temporary copy macOS made; move {APP_NAME} to Applications, open it from there and connect again"));
+        }
+        if part(|c| c.starts_with(".mount_")) {
+            return match image {
+                Some(program) => Ok(Launcher { program, args: vec!["mcp".to_string()] }),
+                None => Err(format!("{APP_NAME} is running from a temporary AppImage folder, {}; open the AppImage file itself and connect again", exe.display())),
+            };
+        }
+        Ok(Launcher { program: exe, args: vec!["mcp".to_string()] })
     }
 }
 
