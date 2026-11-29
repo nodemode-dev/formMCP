@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- An agent no longer shows Connected when the program its entry starts has gone, for example after FormMCP was moved or deleted, or the disk it ran from was ejected. The card says Not found with that program's path, and `formmcp-cli agents status` reports `missing` with the path. Press Connect to point the agent at the FormMCP you are running.
+- On macOS, FormMCP will not connect an agent while it runs from a disk image: install it first by dragging it to Applications, then open it from there and press Connect. Running it from an external drive still works.
+
 ## v0.14.1 · 2026-11-20
 
 - Demo 2 shows what FormMCP says when only an older Antigravity file is there: its virtual home starts with `~/.gemini/antigravity-cli/mcp_config.json`, the file earlier Antigravity versions used, and no file at `~/.gemini/config/mcp_config.json`. As in the app, the Antigravity card's Connect button tells you the older file was seen and left alone and where FormMCP writes; the Agent setup pane says the same under the file's name. The older file is never changed.

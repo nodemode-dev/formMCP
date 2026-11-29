@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 use formmcp_core::clients::{self, Client, Launcher, Link};
+use formmcp_core::mounts::{Mount, Volume};
 
 static ENV: Mutex<()> = Mutex::new(());
 
@@ -29,11 +30,17 @@ fn scratch(name: &str) -> Scratch {
     for key in ["FORMMCP_DEV_ROOTS", "FORMPORTAL_ROOT", "FORMPORTAL_BIN", "FORMMCP_CATALOG", "FORMAI_CATALOG_PUBKEY", "FORMMCP_LAUNCHER"] {
         std::env::remove_var(key);
     }
+    fs::create_dir_all(dir.join("FormMCP")).unwrap();
+    fs::write(dir.join("FormMCP").join("formmcp"), "stand-in").unwrap();
     Scratch { dir, _guard: guard }
 }
 
+fn program() -> String {
+    PathBuf::from(std::env::var_os("HOME").expect("a scratch home")).join("FormMCP").join("formmcp").to_string_lossy().into_owned()
+}
+
 fn launcher() -> Launcher {
-    Launcher { program: PathBuf::from("/x/formmcp"), args: vec!["mcp".to_string()] }
+    Launcher { program: PathBuf::from(program()), args: vec!["mcp".to_string()] }
 }
 
 fn config(scratch: &Scratch, client: Client) -> PathBuf {
@@ -73,7 +80,7 @@ fn codex_header_text_inside_a_multi_line_string_is_not_a_section() {
         assert!(text.starts_with(&original), "the string was changed:\n{text}");
         let doc = parses(&text);
         assert_eq!(doc["profiles"]["a"]["note"].as_str(), Some("[mcp_servers.formmcp]\ncommand = \"/x/formmcp\"\n"));
-        assert_eq!(doc["mcp_servers"]["formmcp"]["command"].as_str(), Some("/x/formmcp"));
+        assert_eq!(doc["mcp_servers"]["formmcp"]["command"].as_str(), Some(program().as_str()));
 
         assert_eq!(connect(Client::Codex, false), Ok(Link::NotConnected));
         assert_eq!(fs::read_to_string(&path).unwrap().trim_end(), original.trim_end());
@@ -87,12 +94,12 @@ fn codex_section_holding_a_multi_line_string_is_replaced_whole() {
     let original = "[mcp_servers.formmcp]\ncommand = \"/old/formmcp\"\nnote = \"\"\"\n[profiles.b]\nx = 1\n\"\"\"\n\n# context7\n[mcp_servers.context7]\ncommand = \"npx\"\n";
     fs::write(&path, original).unwrap();
 
-    assert_eq!(clients::state(Client::Codex).state, Link::Connected);
+    assert_eq!(clients::state(Client::Codex).state, Link::Missing);
     assert_eq!(connect(Client::Codex, true), Ok(Link::Connected));
 
     let text = fs::read_to_string(&path).unwrap();
     let doc = parses(&text);
-    assert_eq!(doc["mcp_servers"]["formmcp"]["command"].as_str(), Some("/x/formmcp"));
+    assert_eq!(doc["mcp_servers"]["formmcp"]["command"].as_str(), Some(program().as_str()));
     assert!(doc.get("profiles").is_none(), "text from the old string was left behind:\n{text}");
     assert!(text.ends_with("\n# context7\n[mcp_servers.context7]\ncommand = \"npx\"\n"), "the next section changed:\n{text}");
 }
@@ -130,7 +137,7 @@ fn cursor_connect_and_remove_keep_every_other_byte() {
     assert!(text.starts_with(&head), "the text before the new entry changed:\n{text}");
     assert!(text.ends_with("\n    },\n    \"aaa\": 2.50\n}\n"), "the text after the new entry changed:\n{text}");
     let data: serde_json::Value = serde_json::from_str(&text).unwrap();
-    assert_eq!(data["mcpServers"]["formmcp"]["command"], "/x/formmcp");
+    assert_eq!(data["mcpServers"]["formmcp"]["command"], program());
 
     assert_eq!(connect(Client::Cursor, true), Ok(Link::Connected));
     assert_eq!(fs::read_to_string(&path).unwrap(), text, "a second Connect changed the file");
@@ -147,13 +154,13 @@ fn cursor_reconnect_replaces_only_the_formmcp_value() {
     let tail = ",\n\t\t\"last\": {\"command\": \"z\"}\n\t}\n}";
     fs::write(&path, format!("{head}{{\"command\": \"/old/formmcp\", \"args\": []}}{tail}")).unwrap();
 
-    assert_eq!(clients::state(Client::Cursor).state, Link::Connected);
+    assert_eq!(clients::state(Client::Cursor).state, Link::Missing);
     assert_eq!(connect(Client::Cursor, true), Ok(Link::Connected));
 
     let text = fs::read_to_string(&path).unwrap();
     assert!(text.starts_with(&head) && text.ends_with(tail), "text outside the formmcp value changed:\n{text}");
     let data: serde_json::Value = serde_json::from_str(&text).unwrap();
-    assert_eq!(data["mcpServers"]["formmcp"]["command"], "/x/formmcp");
+    assert_eq!(data["mcpServers"]["formmcp"]["command"], program());
 }
 
 #[test]
@@ -187,7 +194,7 @@ fn cursor_compact_crlf_and_byte_order_mark_files_round_trip() {
         assert_eq!(connect(Client::Cursor, true), Ok(Link::Connected), "shape {n}");
         let text = fs::read_to_string(&path).unwrap();
         let mut data: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).unwrap_or_else(|e| panic!("shape {n}: {e}\n{text}"));
-        assert_eq!(data["mcpServers"]["formmcp"]["command"], "/x/formmcp", "shape {n}");
+        assert_eq!(data["mcpServers"]["formmcp"]["command"], program(), "shape {n}");
         assert!(!original.contains("\r\n") || !text.replace("\r\n", "").contains('\n'), "shape {n} mixed line endings:\n{text:?}");
         data["mcpServers"].as_object_mut().unwrap().remove("formmcp");
         let before: serde_json::Value = serde_json::from_str(original.trim_start_matches('\u{feff}')).unwrap();
@@ -215,7 +222,7 @@ fn cursor_remove_gives_back_a_file_that_had_no_mcp_servers() {
         assert_eq!(connect(Client::Cursor, true), Ok(Link::Connected), "shape {n}");
         let text = fs::read_to_string(&path).unwrap();
         let data: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).unwrap_or_else(|e| panic!("shape {n}: {e}\n{text}"));
-        assert_eq!(data["mcpServers"]["formmcp"]["command"], "/x/formmcp", "shape {n}");
+        assert_eq!(data["mcpServers"]["formmcp"]["command"], program(), "shape {n}");
 
         assert_eq!(connect(Client::Cursor, false), Ok(Link::NotConnected), "shape {n}");
         assert_eq!(fs::read_to_string(&path).unwrap().as_bytes(), original.as_bytes(), "shape {n} did not round trip");
@@ -248,7 +255,7 @@ fn antigravity_is_the_fourth_client_and_its_file_is_under_gemini_config() {
 
     assert_eq!(connect(Client::Antigravity, true), Ok(Link::Connected));
     let data: serde_json::Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(data, serde_json::json!({"mcpServers": {"formmcp": {"command": "/x/formmcp", "args": ["mcp"]}}}));
+    assert_eq!(data, serde_json::json!({"mcpServers": {"formmcp": {"command": program(), "args": ["mcp"]}}}));
 }
 
 #[test]
@@ -262,7 +269,7 @@ fn antigravity_connect_and_remove_keep_every_other_byte() {
     assert_eq!(connect(Client::Antigravity, true), Ok(Link::Connected));
     let text = fs::read_to_string(&path).unwrap();
     let data: serde_json::Value = serde_json::from_str(&text).unwrap();
-    assert_eq!(data["mcpServers"]["formmcp"], serde_json::json!({"command": "/x/formmcp", "args": ["mcp"]}));
+    assert_eq!(data["mcpServers"]["formmcp"], serde_json::json!({"command": program(), "args": ["mcp"]}));
     assert_eq!(data["mcpServers"]["other"]["disabled"], true);
     assert_eq!(data["mcpServers"]["tool"]["timeoutSeconds"], 30);
     assert_eq!(data["last"], serde_json::json!([1, 2]));
@@ -328,4 +335,74 @@ fn the_launcher_never_names_a_temporary_copy_of_the_app() {
 
     let installed = PathBuf::from("/Applications/FormMCP.app/Contents/MacOS/formmcp");
     assert_eq!(Launcher::for_exe(installed.clone(), None).map(|l| l.program), Ok(installed));
+}
+
+#[test]
+fn an_entry_whose_program_is_gone_shows_not_found_with_the_path() {
+    let scratch = scratch("program-gone");
+    let gone = scratch.dir.join("Ejected").join("formmcp").to_string_lossy().into_owned();
+    let cursor = config(&scratch, Client::Cursor);
+    fs::write(&cursor, serde_json::json!({"mcpServers": {"formmcp": {"command": gone, "args": ["mcp"]}}}).to_string()).unwrap();
+    let codex = config(&scratch, Client::Codex);
+    fs::write(&codex, format!("[mcp_servers.formmcp]\ncommand = \"{gone}\"\nargs = [\"mcp\"]\n")).unwrap();
+
+    for client in [Client::Cursor, Client::Codex] {
+        let state = clients::state(client);
+        assert_eq!(state.state, Link::Missing, "{client:?}");
+        assert_eq!(state.program.as_deref(), Some(gone.as_str()), "{client:?}");
+        assert!(state.note.as_deref().is_some_and(|n| n.contains(&gone)), "{client:?} note: {:?}", state.note);
+        assert_eq!(serde_json::to_value(&state).unwrap()["state"], "missing");
+    }
+
+    assert_eq!(connect(Client::Cursor, true), Ok(Link::Connected));
+    let data: serde_json::Value = serde_json::from_str(&fs::read_to_string(&cursor).unwrap()).unwrap();
+    assert_eq!(data["mcpServers"]["formmcp"]["command"], program());
+    let connected = clients::state(Client::Cursor);
+    assert_eq!((connected.program, connected.note), (Some(program()), None));
+
+    assert_eq!(connect(Client::Codex, false), Ok(Link::NotConnected));
+    assert!(parses(&fs::read_to_string(&codex).unwrap()).get("mcp_servers").is_none());
+}
+
+#[test]
+fn an_entry_somebody_else_wrote_names_no_program() {
+    let scratch = scratch("program-taken");
+    let path = config(&scratch, Client::Cursor);
+    fs::write(&path, "{\"mcpServers\": {\"formmcp\": {\"command\": \"/somebody/else\"}}}").unwrap();
+    let state = clients::state(Client::Cursor);
+    assert_eq!((state.state, state.program), (Link::Taken, None));
+}
+
+fn mount(point: &str, fstype: &str, read_only: bool, quarantined: bool) -> Mount {
+    Mount { point: point.to_string(), fstype: fstype.to_string(), read_only, quarantined }
+}
+
+#[test]
+fn a_volume_is_told_apart_from_a_disk_image_by_its_mount() {
+    assert_eq!(mount("/", "apfs", true, false).volume(), Volume::Startup);
+    assert_eq!(mount("/Volumes/FormMCP", "hfs", true, false).volume(), Volume::DiskImage);
+    assert_eq!(mount("/Volumes/FormMCP", "apfs", false, true).volume(), Volume::DiskImage);
+    assert_eq!(mount("/Volumes/Work", "apfs", false, false).volume(), Volume::External);
+    assert_eq!(mount("/Volumes/Stick", "exfat", false, false).volume(), Volume::External);
+    assert_eq!(mount("/Volumes/Old Drive", "ntfs", true, false).volume(), Volume::External);
+}
+
+#[test]
+fn the_launcher_refuses_a_disk_image_and_takes_an_external_drive() {
+    let exe = PathBuf::from("/Volumes/FormMCP/FormMCP.app/Contents/MacOS/formmcp");
+    let image = Launcher::for_exe_on(exe.clone(), None, Some(&mount("/Volumes/FormMCP", "hfs", true, true)));
+    assert!(image.as_ref().is_err_and(|e| e.contains("disk image") && e.contains("install") && e.contains("Applications")), "{:?}", image.map(|l| l.program));
+
+    let drive = PathBuf::from("/Volumes/Work/FormMCP.app/Contents/MacOS/formmcp");
+    let external = Launcher::for_exe_on(drive.clone(), None, Some(&mount("/Volumes/Work", "apfs", false, false)));
+    assert_eq!(external.map(|l| l.program), Ok(drive.clone()));
+    assert_eq!(Launcher::for_exe_on(drive.clone(), None, None).map(|l| l.program), Ok(drive));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn the_startup_disk_reads_as_neither_an_image_nor_a_drive() {
+    let root = formmcp_core::mounts::mount_of(std::path::Path::new("/")).expect("statfs answers for /");
+    assert_eq!(root.point, "/");
+    assert_eq!(root.volume(), Volume::Startup);
 }

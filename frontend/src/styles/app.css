@@ -256,6 +256,10 @@ html.booting body {
   color: var(--live);
 }
 
+.client[data-link="missing"] .client-state {
+  color: var(--fault);
+}
+
 .btn {
   grid-row: 1 / span 2;
   grid-column: 2;

@@ -5,6 +5,15 @@ Living log for formMCP's window. Source files stay comment-free; what they would
 Current build version: v0.14.1
 Last updated: 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
 
+## Unreleased · a gone program {#unreleased}
+
+### main.ts, app.css · Not found with the path
+- refers-to: frontend/src/main.ts :: ClientState, LINK, showClients · frontend/src/styles/app.css :: .client[data-link="missing"] .client-state
+- kind: change
+- logged: unreleased · 2026-11-29
+
+A card whose state is `missing` reads "Not found: <path>" in `--fault`, cut with an ellipsis in the same one-line state box (no layout shift), and the full path is the state's title. Its button says Connect, which writes this program in place of the gone one. `program` is optional in the type, so the demo shim, which sends none, still compiles.
+
 ## v0.13.0 · Antigravity is its own choice, FormVis's surfaces {#v0-13-0}
 
 ### styles/tokens.css · the window takes FormVis's surfaces, text, borders, radii and shadows
