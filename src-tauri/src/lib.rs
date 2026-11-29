@@ -413,6 +413,11 @@ fn demos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
 }
 
 #[tauri::command]
+async fn notices(app: tauri::AppHandle) -> Result<String, String> {
+    formmcp_core::notices::text(app.path().resource_dir().ok().as_deref())
+}
+
+#[tauri::command]
 fn log_tail(from: u64) -> Value {
     let (events, next) = log::tail(from);
     json!({ "events": events, "next": next })
@@ -455,7 +460,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![reveal::app_ready, snapshot, set_expose, set_for, tool_list, tool_load, set_tool, http_switch, http_token, http_rotate, connect, log_tail, set_start, profile_use, profile_save, profile_delete, profile_export, profile_import, safety, secret_set, secret_remove, safety_switch, hook_set, telemetry_set, verify_trust, extensions_list, extensions_stamp, extension_requests, extension_beat, extension_finish, extension_save, open_portal, settings_mark, settings_restore, open_demo])
+        .invoke_handler(tauri::generate_handler![reveal::app_ready, snapshot, set_expose, set_for, tool_list, tool_load, set_tool, http_switch, http_token, http_rotate, connect, log_tail, set_start, profile_use, profile_save, profile_delete, profile_export, profile_import, safety, secret_set, secret_remove, safety_switch, hook_set, telemetry_set, verify_trust, extensions_list, extensions_stamp, extension_requests, extension_beat, extension_finish, extension_save, open_portal, settings_mark, settings_restore, open_demo, notices])
         .run(tauri::generate_context!())
         .expect("formMCP could not start its window");
 }

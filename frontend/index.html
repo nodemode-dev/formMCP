@@ -164,8 +164,13 @@
         </div>
         <ol class="log-list" id="log"></ol>
       </section>
+      <section class="notices" id="notices" aria-label="Licences" hidden>
+        <p class="notices-note">formMCP is free software under the GNU General Public License 3.0 only. Below are the licences of the third-party work it ships: the Rust crates, the window's script, the extension kit, the demo media and the Linux libraries.</p>
+        <pre class="notices-text" id="notices-text" tabindex="0">Loading the notices...</pre>
+      </section>
       <footer class="foot">
         <span translate="no">by nodemode.ai</span>
+        <button class="btn btn-small notices-toggle" id="notices-toggle" type="button" aria-expanded="false" aria-controls="notices">Licences</button>
         <span class="source" id="source"></span>
       </footer>
     </div>
