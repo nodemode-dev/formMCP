@@ -295,7 +295,7 @@ fn start_app_server(app: &App, places: &Places, policy: &str, settings: &Setting
         };
         return Err((format!("{} cannot be reached: {how}", app.name), false));
     };
-    let (program, args, dir) = route.command();
+    let (program, args, dir) = route.command().map_err(|e| (format!("{} was not started: {e}", app.name), false))?;
     let started = Instant::now();
     let wall = std::time::SystemTime::now();
     let span = |ok: bool, error: Option<&str>| {
