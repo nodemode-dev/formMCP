@@ -224,7 +224,7 @@ impl Gateway {
 
     pub fn start_early(&mut self) {
         let wanted = |m: &std::collections::BTreeMap<String, String>| m.values().any(|p| p == "session");
-        if !wanted(&self.settings.start) && !self.settings.profile_of(&self.client).is_some_and(|(_, p)| wanted(&p.start)) {
+        if self.settings_problem.is_some() || !wanted(&self.settings.start) && !self.settings.profile_of(&self.client).is_some_and(|(_, p)| wanted(&p.start)) {
             return;
         }
         self.ensure_catalog();

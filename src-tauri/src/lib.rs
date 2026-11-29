@@ -333,7 +333,7 @@ fn open_portal() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn settings_mark() -> String {
+fn settings_mark() -> Result<String, String> {
     extensions::settings_mark()
 }
 

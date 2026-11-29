@@ -487,8 +487,8 @@ pub fn open_portal() -> Result<(), String> {
     command.spawn().map(|_| ()).map_err(|e| format!("FormPortal could not be opened ({e}); install it from formai.studio"))
 }
 
-pub fn settings_mark() -> String {
-    serde_json::to_string(&settings::Settings::saved()).unwrap_or_default()
+pub fn settings_mark() -> Result<String, String> {
+    serde_json::to_string(&settings::Settings::read()?).map_err(|e| e.to_string())
 }
 
 pub fn settings_restore(text: &str) -> Result<(), String> {

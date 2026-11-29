@@ -50,8 +50,8 @@ pub fn set(app: &str, name: &str, value: &str) -> Result<(), String> {
     if value.is_empty() || value.len() > LONGEST {
         return Err(format!("a secret is 1 to {LONGEST} bytes"));
     }
+    let mut settings = Settings::read()?;
     entry(app, name)?.set_password(value).map_err(store_error)?;
-    let mut settings = Settings::saved();
     let names = settings.secrets.entry(app.to_string()).or_default();
     if !names.iter().any(|n| n == name) {
         names.push(name.to_string());
@@ -63,7 +63,7 @@ pub fn set(app: &str, name: &str, value: &str) -> Result<(), String> {
 }
 
 pub fn remove(app: &str, name: &str) -> Result<(), String> {
-    let mut settings = Settings::saved();
+    let mut settings = Settings::read()?;
     let listed = settings.secrets.get(app).is_some_and(|l| l.iter().any(|n| n == name));
     match entry(app, name)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => {}
