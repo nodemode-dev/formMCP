@@ -15,11 +15,15 @@ For every project, add it to your user account instead: in the formMCP window, p
 ```bash
 ./formmcp cli agents install                 # Claude Code, Codex, Cursor and Antigravity
 ./formmcp cli agents install codex,cursor    # some of them: claude, codex, cursor, antigravity
-./formmcp cli agents status                  # connected, not connected, taken by another server, or no client
+./formmcp cli agents status                  # connected, missing, not connected, taken by another server, or no client
 ./formmcp cli agents remove
 ```
 
 Claude Code is set up with `claude mcp add --scope user formmcp` (only a user-scope entry counts as connected; a project's `.mcp.json`, like this repository's, is left alone); Codex gets `[mcp_servers.formmcp]` in `~/.codex/config.toml` (or `$CODEX_HOME`); Cursor gets `mcpServers.formmcp` in `~/.cursor/mcp.json`; Antigravity (Google's `agy` program) gets `mcpServers.formmcp` in `~/.gemini/config/mcp_config.json`, edited the way Cursor's file is (an older `~/.gemini/antigravity-cli/mcp_config.json` is never read or changed; the status says when only that one exists). formMCP finds the `claude` program on the PATH it was started with, in the known install folders, or on your shell's PATH, so the window finds it however it was opened; `FORMMCP_CLAUDE_BIN` names it when it is somewhere else. Each file is copied to `<name>.bak-<time>` before it changes, other servers are left as they are (in mcp.json only the `formmcp` entry's text changes, every other byte stays), and a server named `formmcp` that formMCP did not write is reported `taken` and left alone. A config.toml that is not valid TOML, and an mcp.json that is not plain JSON (comments or trailing commas), are never changed; the status says why. The entry starts the `./formmcp` launcher of this checkout and carries the formMCP settings that are set in your shell (`FORMMCP_DEV_ROOTS`, `FORMPORTAL_ROOT`, `FORMPORTAL_BIN`, `FORMMCP_CATALOG`, `FORMAI_CATALOG_PUBKEY`).
+
+An agent counts as connected only while the program its entry starts is still there. When that program has been moved or deleted, or sat on a disk that is no longer attached, the agent's card says Not found with the program's path, `agents status` reports `missing` with the path in `program`, and Connect (or `agents install`) writes this copy of formMCP in its place; `agents remove` takes the entry out.
+
+On macOS, formMCP will not connect an agent while it runs from a disk image (a mounted `.dmg` under `/Volumes`), because the agent could no longer start it once the image is ejected: drag formMCP to Applications, open it from there and press Connect again. Disconnect (and `agents remove`) still works from a disk image. Running from an external drive under `/Volumes` is fine. A volume counts as a disk image when macOS mounted it quarantined (as it does for a downloaded `.dmg`) or read-only with a Mac file system; a read-only FAT, exFAT or NTFS drive counts as an external drive.
 
 ## Tools
 

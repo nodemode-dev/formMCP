@@ -87,8 +87,19 @@ fn the_tests_reach_only_a_stand_in_for_claude_code() {
     assert_eq!(s.agent_starts(), ["mcp get formmcp"]);
 
     let other = s.path("elsewhere/claude-dev");
-    stand_in(&other, &format!("#!/bin/sh\necho \"chosen $*\" >> '{}'\necho 'Scope: User config'\necho 'Command: /x/formmcp'\n", s.path(AGENT_STARTS).display()));
-    let status = s.json(&["agents", "status", "claude"], &[("FORMMCP_CLAUDE_BIN", other.to_str().unwrap())]);
+    let server = s.path("installed/formmcp");
+    stand_in(&server, "#!/bin/sh\n");
+    stand_in(&other, &format!("#!/bin/sh\necho \"chosen $*\" >> '{}'\necho 'Scope: User config'\necho 'Command: {}'\n", s.path(AGENT_STARTS).display(), server.display()));
+    let chosen = [("FORMMCP_CLAUDE_BIN", other.to_str().unwrap())];
+    let status = s.json(&["agents", "status", "claude"], &chosen);
     assert_eq!(status["clients"][0]["state"], json!("connected"), "{status}");
+    assert_eq!(status["clients"][0]["note"], json!(null), "{status}");
     assert_eq!(s.agent_starts(), ["mcp get formmcp", "chosen mcp get formmcp"]);
+
+    std::fs::remove_file(&server).unwrap();
+    let status = s.json(&["agents", "status", "claude"], &chosen);
+    assert_eq!(status["clients"][0]["state"], json!("missing"), "{status}");
+    let note = status["clients"][0]["note"].as_str().unwrap_or_default();
+    assert!(note.contains(&format!("{}, is not on this computer any more", server.display())), "{status}");
+    assert_eq!(s.agent_starts(), ["mcp get formmcp", "chosen mcp get formmcp", "chosen mcp get formmcp"]);
 }
