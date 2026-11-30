@@ -72,7 +72,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
       - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
-      - name: Family list, catalogue, reach, MCP over stdio and HTTP, family layers
+      - name: Third-party notices cover what ships
+        run: python3 -I setup/notices.py --check
+      - name: Family list, catalogue, reach, MCP over stdio and HTTP, family layers, notices
         run: cargo test --locked -p formmcp-core -p formmcp-cli
 
   scripts:
@@ -86,7 +88,7 @@ jobs:
             bash -n "$f"
           done
       - name: Python compiles
-        run: python3 -m py_compile setup/family.py
+        run: python3 -m py_compile setup/family.py setup/notices.py setup/notices_crates.py
       - name: Family list matches the family spec
         run: python3 -I setup/family.py --family setup/family.spec.json --check
       - name: No em dash in tracked markdown, no emoji in tracked text

@@ -797,6 +797,44 @@ html.booting body {
   font-size: var(--fs-s);
 }
 
+.notices {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sp-2);
+  flex-shrink: 0;
+  height: 260px;
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-m);
+  background: var(--pane);
+}
+
+.notices[hidden] {
+  display: none;
+}
+
+.notices-note {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
+.notices-text {
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  color: var(--ink-soft);
+  font: var(--fs-s) / 1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notices-toggle[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .source {
   flex: 1;
   min-width: 0;

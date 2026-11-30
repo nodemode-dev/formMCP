@@ -42,6 +42,7 @@ const HELP: &str = "formmcp-cli: formMCP without the window
   extension <id> <command> [args JSON]
                         run an extension's command in the formMCP window, which must be open; it asks for consent there
   settings              what settings.json holds now, with the HTTP address (JSON)
+  notices               the licence texts of the third-party work formMCP ships (THIRD-PARTY-NOTICES.txt)
   mcp [--client AGENT]  serve formMCP's MCP tools on stdin and stdout; --client names the agent (else its own name decides)
   serve [--port N]      serve formMCP over HTTP on 127.0.0.1 only, at http://127.0.0.1:5625/mcp, until stopped
   http token|rotate     print the HTTP access token, or make a new one (the old one stops working)
@@ -192,6 +193,18 @@ fn main() -> ExitCode {
     }
     if command == "extensions" || command == "extension" {
         return extensions_command(command, &args[1..]);
+    }
+    if command == "notices" {
+        return match formmcp_core::notices::text(None) {
+            Ok(text) => {
+                print!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("formmcp: {e}");
+                ExitCode::FAILURE
+            }
+        };
     }
     if matches!(command, "version" | "--version" | "-V") {
         println!("formMCP {CORE_VERSION}");

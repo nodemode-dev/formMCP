@@ -5,6 +5,15 @@ Living log for formMCP's window. Source files stay comment-free; what they would
 Current build version: v0.14.1
 Last updated: 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
 
+## Unreleased · Licences in the footer {#notices}
+
+### index.html, notices.ts, styles/app.css · the third-party notices in the window
+- refers-to: frontend/index.html :: #notices, #notices-toggle · frontend/src/notices.ts :: mountNotices · frontend/src/main.ts · frontend/src/styles/app.css :: .notices, .notices-note, .notices-text, .notices-toggle
+- kind: change
+- logged: unreleased · 2026-11-29
+
+The window has no settings pane, so the notices sit behind a Licences button in the footer: the panel is in the page from the first frame and only toggles `hidden`, and the text is read once, through the `notices` command, the first time it opens. In a browser preview there is no command, so the panel says where the file is instead. Colours, spaces and radii come from the tokens; the panel is a fixed 260 px with the text scrolling inside it.
+
 ## Unreleased · a gone program {#unreleased}
 
 ### main.ts, app.css · Not found with the path
