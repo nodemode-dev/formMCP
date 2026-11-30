@@ -207,7 +207,7 @@ fn set_expose(id: String, on: bool) -> Result<Vec<String>, String> {
 async fn connect(client: String, on: bool) -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let which = Client::parse(&client).ok_or_else(|| format!("there is no client {client:?}"))?;
-        let launcher = Launcher::current()?;
+        let launcher = Launcher::current_for(on)?;
         match clients::connect(&[which], &launcher, on).into_iter().next() {
             Some(Ok(state)) => Ok(json!(state)),
             Some(Err((_, e))) => Err(e),

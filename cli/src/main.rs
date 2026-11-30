@@ -478,7 +478,7 @@ fn main() -> ExitCode {
                     ExitCode::SUCCESS
                 }
                 "install" | "remove" => {
-                    let launcher = match Launcher::current() {
+                    let launcher = match Launcher::current_for(action == "install") {
                         Ok(l) => l,
                         Err(e) => {
                             eprintln!("formmcp: {e}");

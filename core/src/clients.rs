@@ -4,6 +4,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::extensions::APP_NAME;
+use crate::mounts::{self, Mount, Volume};
 use crate::{host_json, programs};
 
 pub const SERVER_NAME: &str = "formmcp";
@@ -45,6 +46,7 @@ impl Client {
 #[serde(rename_all = "kebab-case")]
 pub enum Link {
     Connected,
+    Missing,
     NotConnected,
     Taken,
     NoClient,
@@ -56,6 +58,7 @@ pub struct ClientState {
     pub label: &'static str,
     pub state: Link,
     pub config: Option<PathBuf>,
+    pub program: Option<String>,
     pub note: Option<String>,
 }
 
@@ -66,14 +69,28 @@ pub struct Launcher {
 
 impl Launcher {
     pub fn current() -> Result<Launcher, String> {
+        Launcher::current_for(true)
+    }
+
+    pub fn current_for(on: bool) -> Result<Launcher, String> {
         if let Some(p) = std::env::var_os("FORMMCP_LAUNCHER") {
             return Ok(Launcher { program: PathBuf::from(p), args: vec!["mcp".to_string()] });
         }
         let image = std::env::var_os("APPIMAGE").filter(|_| cfg!(target_os = "linux")).map(PathBuf::from).filter(|p| p.is_file());
-        Launcher::for_exe(std::env::current_exe().map_err(|e| e.to_string())?, image)
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let mount = if exe.starts_with("/Volumes") { mounts::mount_of(&exe) } else { None };
+        Launcher::for_exe_on(exe, image, mount.as_ref(), on)
     }
 
     pub fn for_exe(exe: PathBuf, image: Option<PathBuf>) -> Result<Launcher, String> {
+        let mount = if exe.starts_with("/Volumes") { mounts::mount_of(&exe) } else { None };
+        Launcher::for_exe_on(exe, image, mount.as_ref(), true)
+    }
+
+    pub fn for_exe_on(exe: PathBuf, image: Option<PathBuf>, mount: Option<&Mount>, on: bool) -> Result<Launcher, String> {
+        if let Some(m) = mount.filter(|m| on && m.volume() == Volume::DiskImage) {
+            return Err(format!("{APP_NAME} is running from a disk image, {}; install {APP_NAME} first by dragging it to Applications, open it from there and connect again", m.point));
+        }
         let parts: Vec<String> = exe.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
         let part = |test: fn(&str) -> bool| parts.iter().any(|c| test(c));
         if part(|c| c == "AppTranslocation") {
@@ -376,52 +393,78 @@ fn passed_env() -> Vec<(String, String)> {
     PASSED_ENV.iter().filter_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty()).map(|v| (k.to_string(), v))).collect()
 }
 
-pub fn state(client: Client) -> ClientState {
-    let label = client.label();
-    let taken = |s: Link| (s == Link::Taken).then(|| format!("another server named {SERVER_NAME} is set up; left alone"));
-    match client {
-        Client::Claude => match which("claude") {
-            None => ClientState { client, label, state: Link::NoClient, config: None, note: Some("the claude command is not installed on this computer".into()) },
-            Some(claude) => match programs::command(&claude).args(["mcp", "get", SERVER_NAME]).current_dir(home()).output() {
-                Ok(out) if out.status.success() && String::from_utf8_lossy(&out.stdout).contains("Scope: User") => {
-                    let shown = String::from_utf8_lossy(&out.stdout);
-                    let s = if shown.lines().find_map(|l| l.trim().strip_prefix("Command:")).is_some_and(|c| ours(c.trim())) { Link::Connected } else { Link::Taken };
-                    ClientState { client, label, state: s, config: None, note: taken(s) }
-                }
-                _ => ClientState { client, label, state: Link::NotConnected, config: None, note: None },
-            },
-        },
-        Client::Codex => {
-            let path = codex_config();
-            let (s, note) = match read_host(&path).and_then(|text| toml_doc(&path, &text).map(|doc| (text, doc))) {
-                Err(e) => (Link::NotConnected, Some(e)),
-                Ok((text, doc)) => {
-                    let s = match toml_entry(&doc) {
-                        None => Link::NotConnected,
-                        Some(entry) if toml_section(&text, SERVER_NAME).is_some() && entry.get("command").and_then(toml_edit::Item::as_str).is_some_and(ours) => Link::Connected,
-                        Some(_) => Link::Taken,
-                    };
-                    (s, taken(s))
-                }
-            };
-            ClientState { client, label, state: s, config: Some(path), note }
+fn recorded(command: Option<&str>) -> (Link, Option<String>) {
+    match command {
+        Some(c) if ours(c) => {
+            let path = Path::new(c);
+            let s = if path.is_absolute() && !path.is_file() { Link::Missing } else { Link::Connected };
+            (s, Some(c.to_string()))
         }
-        Client::Cursor | Client::Antigravity => {
-            let path = json_config(client);
-            let (s, note) = match read_host(&path).and_then(|text| cursor_data(&path, &text)) {
-                Err(e) => (Link::NotConnected, Some(e)),
-                Ok(data) => {
-                    let s = match data.get("mcpServers").and_then(|m| m.get(SERVER_NAME)) {
-                        Some(entry) if entry.get("command").and_then(Value::as_str).is_some_and(ours) => Link::Connected,
-                        Some(_) => Link::Taken,
-                        None => Link::NotConnected,
-                    };
-                    (s, taken(s).or_else(|| older_seen(client)))
-                }
+        _ => (Link::Taken, None),
+    }
+}
+
+fn noted(s: Link, program: Option<&str>) -> Option<String> {
+    match (s, program) {
+        (Link::Taken, _) => Some(format!("another server named {SERVER_NAME} is set up; left alone")),
+        (Link::Missing, Some(p)) => Some(format!("the program this agent starts, {p}, is not on this computer any more; connect again to start this {APP_NAME}")),
+        _ => None,
+    }
+}
+
+fn claude_state() -> (Link, Option<String>, Option<String>) {
+    let Some(claude) = which("claude") else {
+        return (Link::NoClient, None, Some("the claude command is not installed on this computer".into()));
+    };
+    match programs::command(&claude).args(["mcp", "get", SERVER_NAME]).current_dir(home()).output() {
+        Ok(out) if out.status.success() && String::from_utf8_lossy(&out.stdout).contains("Scope: User") => {
+            let shown = String::from_utf8_lossy(&out.stdout);
+            let (s, program) = recorded(shown.lines().find_map(|l| l.trim().strip_prefix("Command:")).map(str::trim));
+            (s, program.clone(), noted(s, program.as_deref()))
+        }
+        _ => (Link::NotConnected, None, None),
+    }
+}
+
+fn codex_state(path: &Path) -> (Link, Option<String>, Option<String>) {
+    match read_host(path).and_then(|text| toml_doc(path, &text).map(|doc| (text, doc))) {
+        Err(e) => (Link::NotConnected, None, Some(e)),
+        Ok((text, doc)) => {
+            let (s, program) = match toml_entry(&doc) {
+                None => (Link::NotConnected, None),
+                Some(entry) if toml_section(&text, SERVER_NAME).is_some() => recorded(entry.get("command").and_then(toml_edit::Item::as_str)),
+                Some(_) => (Link::Taken, None),
             };
-            ClientState { client, label, state: s, config: Some(path), note }
+            (s, program.clone(), noted(s, program.as_deref()))
         }
     }
+}
+
+fn json_state(client: Client, path: &Path) -> (Link, Option<String>, Option<String>) {
+    match read_host(path).and_then(|text| cursor_data(path, &text)) {
+        Err(e) => (Link::NotConnected, None, Some(e)),
+        Ok(data) => {
+            let (s, program) = match data.get("mcpServers").and_then(|m| m.get(SERVER_NAME)) {
+                Some(entry) => recorded(entry.get("command").and_then(Value::as_str)),
+                None => (Link::NotConnected, None),
+            };
+            (s, program.clone(), noted(s, program.as_deref()).or_else(|| older_seen(client)))
+        }
+    }
+}
+
+pub fn state(client: Client) -> ClientState {
+    let config = match client {
+        Client::Claude => None,
+        Client::Codex => Some(codex_config()),
+        Client::Cursor | Client::Antigravity => Some(json_config(client)),
+    };
+    let (state, program, note) = match (client, &config) {
+        (Client::Codex, Some(path)) => codex_state(path),
+        (_, Some(path)) => json_state(client, path),
+        (_, None) => claude_state(),
+    };
+    ClientState { client, label: client.label(), state, config, program, note }
 }
 
 fn write(client: Client, launcher: &Launcher) -> Result<(), String> {
@@ -546,8 +589,8 @@ pub fn connect(clients: &[Client], launcher: &Launcher, on: bool) -> Vec<Result<
             let before = state(client);
             let older = older_seen(client);
             let done = match (on, before.state) {
-                (true, Link::NotConnected) | (true, Link::Connected) => write(client, launcher),
-                (false, Link::Connected) => remove(client),
+                (true, Link::NotConnected | Link::Connected | Link::Missing) => write(client, launcher),
+                (false, Link::Connected | Link::Missing) => remove(client),
                 _ => Ok(()),
             };
             done.map(|_| {

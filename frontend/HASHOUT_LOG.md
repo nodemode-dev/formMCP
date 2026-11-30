@@ -14,6 +14,15 @@ Last updated: 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes
 
 The window has no settings pane, so the notices sit behind a Licences button in the footer: the panel is in the page from the first frame and only toggles `hidden`, and the text is read once, through the `notices` command, the first time it opens. In a browser preview there is no command, so the panel says where the file is instead. Colours, spaces and radii come from the tokens; the panel is a fixed 260 px with the text scrolling inside it.
 
+## Unreleased · a gone program {#unreleased}
+
+### main.ts, app.css · Not found with the path
+- refers-to: frontend/src/main.ts :: ClientState, LINK, showClients · frontend/src/styles/app.css :: .client[data-link="missing"] .client-state
+- kind: change
+- logged: unreleased · 2026-11-29
+
+A card whose state is `missing` reads "Not found: <path>" in `--fault`, cut with an ellipsis in the same one-line state box (no layout shift), and the full path is the state's title. Its button says Connect, which writes this program in place of the gone one. `program` is optional in the type, so the demo shim, which sends none, still compiles.
+
 ## v0.13.0 · Antigravity is its own choice, FormVis's surfaces {#v0-13-0}
 
 ### styles/tokens.css · the window takes FormVis's surfaces, text, borders, radii and shadows
