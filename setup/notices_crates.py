@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Tuple
 ROOT_CRATES = ("formmcp", "formmcp-cli")
 LICENCE_PREFIXES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE", "AUTHORS")
 METADATA_TIMEOUT = 900
+VENDORED = os.path.join("setup", "licence_texts")
 Crate = Tuple[str, str]
 
 
@@ -63,19 +64,57 @@ def _from_manifest(path: str) -> dict:
             "repository": package.get("repository"), "manifest_path": path}
 
 
-def describe(crate: Crate, metadata: Dict[Crate, dict]) -> dict:
+def describe(crate: Crate, metadata: Dict[Crate, dict], vendored: Optional[Dict[Crate, dict]] = None) -> dict:
     meta = metadata.get(crate)
     if meta is None:
         manifest = _registry_manifest(crate)
         meta = _from_manifest(manifest) if manifest else {}
     folder = os.path.dirname(meta["manifest_path"]) if meta.get("manifest_path") else None
     files = _licence_files(folder, meta.get("license_file")) if folder and os.path.isdir(folder) else []
+    state = "files" if files else ("no-files" if folder and os.path.isdir(folder) else "missing")
+    texts = (vendored or {}).get(crate)
+    if state == "no-files" and texts:
+        files, state = texts["files"], "vendored"
     return {
         "licence": meta.get("license") or ("see licence file" if meta.get("license_file") else "unknown here"),
         "source": meta.get("repository") or f"https://crates.io/crates/{crate[0]}/{crate[1]}",
         "files": files,
-        "state": "files" if files else ("no-files" if folder and os.path.isdir(folder) else "missing"),
+        "state": state,
+        "note": texts["note"] if state == "vendored" else "",
     }
+
+
+def vendored_texts(repo: str) -> Dict[Crate, dict]:
+    """Licence texts kept in the repo for crates whose published crate carries none."""
+    index_path = os.path.join(repo, VENDORED, "INDEX.json")
+    if not os.path.isfile(index_path):
+        return {}
+    with open(index_path, encoding="utf-8") as handle:
+        entries = json.load(handle)["crates"]
+    texts = {}
+    for entry in entries:
+        folder = os.path.join(repo, VENDORED, entry["folder"])
+        files = []
+        for name in entry["files"]:
+            if name == "SOURCE.txt":
+                continue
+            with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as handle:
+                files.append((name, handle.read()))
+        texts[(entry["name"], entry["version"])] = {"files": files, "note": _vendored_note(entry)}
+    return texts
+
+
+def _vendored_note(entry: dict) -> str:
+    source, where = entry["source"], f"{VENDORED}/{entry['folder']}/SOURCE.txt".replace(os.sep, "/")
+    if source["kind"] == "reconstructed":
+        holders = ", ".join(source.get("holders", [])) or "none named"
+        return (f"The published crate carries no licence file and none exists upstream, so the text below is "
+                f"reconstructed from the SPDX standard text ({', '.join(source['spdx'])}, spdx/license-list-data "
+                f"{source['spdx_ref']}: {' '.join(source['urls'])}); copyright holders: {holders}, from "
+                f"{source['holders_from']}. Details in {where}.")
+    refs = ", ".join([source["ref"], *source.get("extra_refs", [])])
+    return (f"The published crate carries no licence file; the texts below are the upstream files from "
+            f"{source['repository']} at {refs}: {' '.join(source['urls'])}. Details in {where}.")
 
 
 def _licence_files(folder: str, named: Optional[str]) -> List[Tuple[str, str]]:

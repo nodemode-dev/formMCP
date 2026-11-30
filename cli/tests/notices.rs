@@ -125,3 +125,28 @@ fn the_command_line_prints_the_notices() {
     assert!(out.status.success(), "{}", said(&out));
     assert_eq!(String::from_utf8_lossy(&out.stdout), std::fs::read_to_string(repo().join(NOTICES)).unwrap());
 }
+
+#[test]
+fn crates_without_a_published_licence_file_carry_the_kept_texts() {
+    let text = std::fs::read_to_string(repo().join(NOTICES)).unwrap();
+    assert!(!text.contains("its SPDX licence and repository are given above"), "a crate is still listed without its licence text");
+    let objc2 = text.split("\ncrate: objc2 0.6.5\n").nth(1).expect("objc2 is listed").split("\n\n").next().unwrap();
+    assert!(objc2.contains("the texts below are the upstream files from https://github.com/madsmtm/objc2"), "{objc2}");
+    assert!(objc2.contains("[[ file LICENSE-MIT.txt") || objc2.contains("[[ begin file LICENSE-MIT.txt"), "{objc2}");
+    let selectors = text.split("\ncrate: selectors 0.38.0\n").nth(1).expect("selectors is listed").split("\n\n").next().unwrap();
+    assert!(selectors.contains("reconstructed from the SPDX standard text"), "{selectors}");
+}
+
+#[test]
+fn a_kept_licence_text_for_a_crate_that_no_longer_ships_fails_the_check() {
+    let root = copy_of_the_checked_files("kept");
+    let kept = root.join("setup/licence_texts");
+    std::fs::create_dir_all(kept.join("gone-crate-1.0.0")).unwrap();
+    std::fs::write(kept.join("gone-crate-1.0.0/LICENSE"), "MIT text\n").unwrap();
+    let index = r#"{"crates": [{"name": "gone-crate", "version": "1.0.0", "folder": "gone-crate-1.0.0", "files": ["LICENSE"],
+        "source": {"kind": "upstream", "repository": "https://example.invalid/gone", "ref": "abc", "urls": []}}]}"#;
+    std::fs::write(kept.join("INDEX.json"), index).unwrap();
+    let out = check(&root);
+    assert_eq!(out.status.code(), Some(1), "{}", said(&out));
+    assert!(said(&out).contains("setup/licence_texts/gone-crate-1.0.0 is kept but the crate no longer ships"), "{}", said(&out));
+}
