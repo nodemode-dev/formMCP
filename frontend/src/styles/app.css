@@ -871,16 +871,81 @@ html.booting body {
   top: calc(100% + var(--sp-1));
   right: 0;
   z-index: var(--z-overlay);
-  display: grid;
+  display: flex;
+  flex-direction: column;
   min-width: 15em;
   max-width: 24em;
-  max-height: 60vh;
-  overflow-y: auto;
+  overflow: hidden;
   padding: var(--sp-1);
   border: 1px solid var(--edge-strong);
   border-radius: var(--radius-s);
   background: var(--float);
   box-shadow: var(--shadow);
+}
+
+@property --menu-more {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.ext-menu-list {
+  --menu-more: 0;
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - min(88px, 40%)), rgb(0 0 0 / calc(1 - var(--menu-more))) calc(100% - min(22px, 10%)));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - min(88px, 40%)), rgb(0 0 0 / calc(1 - var(--menu-more))) calc(100% - min(22px, 10%)));
+  transition: --menu-more 160ms ease-out;
+}
+
+.ext-menu-more {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 12px;
+  margin-left: -28px;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-pill);
+  background: var(--float);
+  color: var(--ink-soft);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.ext-menu-more svg {
+  width: 12px;
+  height: 8px;
+}
+
+.ext-menu.has-more > .ext-menu-list {
+  --menu-more: 1;
+  scroll-padding-block-end: min(88px, 40%);
+  transition-duration: 490ms;
+}
+
+.ext-menu.has-more > .ext-menu-more {
+  opacity: 1;
+  transition-duration: 490ms;
+}
+
+.ext-menu.no-fade > .ext-menu-list,
+.ext-menu.no-fade > .ext-menu-more {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ext-menu-list,
+  .ext-menu-more {
+    transition: none;
+  }
 }
 
 .ext-item {

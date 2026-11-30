@@ -14,6 +14,35 @@ Last updated: 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes
 
 The window has no settings pane, so the notices sit behind a Licences button in the footer: the panel is in the page from the first frame and only toggles `hidden`, and the text is read once, through the `notices` command, the first time it opens. In a browser preview there is no command, so the panel says where the file is instead. Colours, spaces and radii come from the tokens; the panel is a fixed 260 px with the text scrolling inside it.
 
+## v0.15.0 · the Extensions menu keeps inside the window {#v0-15-0}
+
+### ext/extensions.ts, app.css · the Extensions menu takes the cap and the more-below hint
+- refers-to: frontend/src/ext/extensions.ts :: MENU_SHARE, MENU_PAD, menuCap, the menu's construction, showMore, fitMenu, openMenu, buildMenu, the toggle's click · frontend/src/styles/app.css :: .ext-menu, .ext-menu-list, .ext-menu-more
+- kind: fix
+- logged: v0.15.0 · 2026-11-30
+
+FORM-MENU-OVERLAP-FIX 1.2.0, section 3b (group D: the window has no in-window menu bar). The Extensions menu hangs from its toolbar button (CSS `top: calc(100% + var(--sp-1))`, unchanged) and lists every ready extension's commands, so it can grow long. Its cap was `max-height: 60vh` from the stylesheet, which ignores where the button sits: in a 480 px window, with the button about 250 px down, a 288 px menu ran past the bottom edge. Its floor is the button's bottom edge plus the gap, where the stylesheet already puts it. On opening it is unhidden at `visibility: hidden`, given an inline `max-height` of `menuCap(top)` (three quarters of the window, never past the bottom less 4 px, from its own measured top), scrolled to its first row, given the hint state at once (`showMore(true)`), then shown. A window resize while it is open recomputes the cap. The rows now live in `.ext-menu-list`, the scroller, inside the card, which no longer scrolls; the card holds the pill `.ext-menu-more`. The mask fades the bottom rows into the card's own `--float` background while rows remain; the pill uses the card's `--float`, `--edge-strong`, `--ink-soft` and `--radius-pill`. `buildMenu` fills the list and refreshes the hint; the keyboard handler still finds the rows as the menu's buttons. Placement, colours, border and padding are unchanged.
+
+Removed from app.css `.ext-menu`:
+
+```css
+  display: grid;
+  max-height: 60vh;
+  overflow-y: auto;
+```
+
+Removed from extensions.ts (the toggle's click and buildMenu):
+
+```ts
+  toggle.addEventListener("click", () => {
+    const open = menu.hidden;
+    menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("button") as HTMLButtonElement | null)?.focus();
+  });
+    menu.replaceChildren(...items);
+```
+
 ## Unreleased · a gone program {#unreleased}
 
 ### main.ts, app.css · Not found with the path
