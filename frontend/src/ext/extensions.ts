@@ -13,6 +13,9 @@ const SOURCES: Record<string, string> = { catalogue: "Catalogue", sideload: "Fil
 const AGENT_LABELS: Record<string, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", antigravity: "Antigravity", other: "other agents" };
 const MUTATING = new Set(["set_for", "set_expose", "set_start", "set_tool", "tool_load", "profile_save", "profile_use", "profile_delete", "profile_import", "http_switch", "http_rotate", "connect", "safety_switch", "secret_set", "secret_remove", "hook_set", "telemetry_set", "verify_trust", "settings_restore"]);
 const FILES_MAX = 200 * 1024 * 1024;
+const MENU_SHARE = 0.75;
+const MENU_PAD = 4;
+const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
 
 type Entry = { id: string; title: string; args?: Record<string, string>; reads?: boolean; window?: boolean };
 const CATALOGUE: Entry[] = [
@@ -99,6 +102,18 @@ export function mountExtensions(o: Options): void {
   menu.setAttribute("role", "menu");
   menu.setAttribute("aria-label", "Extensions");
   menu.hidden = true;
+  const menuList = el("div", "ext-menu-list");
+  menuList.setAttribute("role", "none");
+  const menuMore = el("div", "ext-menu-more");
+  menuMore.setAttribute("aria-hidden", "true");
+  const svgNs = "http://www.w3.org/2000/svg";
+  const chevron = document.createElementNS(svgNs, "svg");
+  chevron.setAttribute("viewBox", "0 0 12 8");
+  const chevronPath = document.createElementNS(svgNs, "path");
+  for (const [k, v] of [["d", "M1.5 1.5 6 6l4.5-4.5"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "1.5"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]) chevronPath.setAttribute(k, v);
+  chevron.append(chevronPath);
+  menuMore.append(chevron);
+  menu.append(menuList, menuMore);
   wrap.append(toggle, menu);
   const undo = button("Undo", "btn btn-small ext-undo");
   undo.id = "ext-undo";
@@ -439,6 +454,31 @@ export function mountExtensions(o: Options): void {
     toggle.setAttribute("aria-expanded", "false");
   };
 
+  const showMore = (instant = false): void => {
+    const more = !menu.hidden && menuList.scrollHeight - menuList.clientHeight - menuList.scrollTop > 1;
+    if (instant) menu.classList.add("no-fade");
+    menu.classList.toggle("has-more", more);
+    if (instant) {
+      void getComputedStyle(menuMore).opacity;
+      menu.classList.remove("no-fade");
+    }
+  };
+
+  const fitMenu = (): void => {
+    menu.style.maxHeight = `${menuCap(Math.max(MENU_PAD, menu.getBoundingClientRect().top))}px`;
+  };
+
+  const openMenu = (): void => {
+    menu.style.visibility = "hidden";
+    menu.hidden = false;
+    fitMenu();
+    menuList.scrollTop = 0;
+    showMore(true);
+    menu.style.visibility = "";
+    toggle.setAttribute("aria-expanded", "true");
+    (menu.querySelector("button") as HTMLButtonElement | null)?.focus();
+  };
+
   const closePanel = (): void => {
     panel.hidden = true;
   };
@@ -531,7 +571,8 @@ export function mountExtensions(o: Options): void {
     }
     if (items.length) items.push(el("hr", "ext-sep"));
     items.push(menuItem("Extensions Panel", () => showPanel()), menuItem("Reload Extensions", () => void reload(true)), menuItem("Manage in FormPortal", portal));
-    menu.replaceChildren(...items);
+    menuList.replaceChildren(...items);
+    showMore();
   };
 
   const fillRow = (li: HTMLLIElement, r: ExtensionRecord): void => {
@@ -707,11 +748,12 @@ export function mountExtensions(o: Options): void {
     panel.hidden = false;
   };
 
-  toggle.addEventListener("click", () => {
-    const open = menu.hidden;
-    menu.hidden = !open;
-    toggle.setAttribute("aria-expanded", String(open));
-    if (open) (menu.querySelector("button") as HTMLButtonElement | null)?.focus();
+  toggle.addEventListener("click", () => (menu.hidden ? openMenu() : closeMenu()));
+  menuList.addEventListener("scroll", () => showMore(), { passive: true });
+  window.addEventListener("resize", () => {
+    if (menu.hidden) return;
+    fitMenu();
+    showMore();
   });
   menu.addEventListener("keydown", (e) => {
     const items = Array.from(menu.querySelectorAll<HTMLButtonElement>("button"));

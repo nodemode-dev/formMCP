@@ -2,8 +2,8 @@
 
 Living log for formMCP's window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.14.1
-Last updated: 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
+Current build version: v0.15.0
+Last updated: 2026-11-30 · v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
 
 ## Unreleased · Licences in the footer {#notices}
 
@@ -13,6 +13,35 @@ Last updated: 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes
 - logged: unreleased · 2026-11-29
 
 The window has no settings pane, so the notices sit behind a Licences button in the footer: the panel is in the page from the first frame and only toggles `hidden`, and the text is read once, through the `notices` command, the first time it opens. In a browser preview there is no command, so the panel says where the file is instead. Colours, spaces and radii come from the tokens; the panel is a fixed 260 px with the text scrolling inside it.
+
+## v0.15.0 · the Extensions menu keeps inside the window {#v0-15-0}
+
+### ext/extensions.ts, app.css · the Extensions menu takes the cap and the more-below hint
+- refers-to: frontend/src/ext/extensions.ts :: MENU_SHARE, MENU_PAD, menuCap, the menu's construction, showMore, fitMenu, openMenu, buildMenu, the toggle's click · frontend/src/styles/app.css :: .ext-menu, .ext-menu-list, .ext-menu-more
+- kind: fix
+- logged: v0.15.0 · 2026-11-30
+
+FORM-MENU-OVERLAP-FIX 1.2.0, section 3b (group D: the window has no in-window menu bar). The Extensions menu hangs from its toolbar button (CSS `top: calc(100% + var(--sp-1))`, unchanged) and lists every ready extension's commands, so it can grow long. Its cap was `max-height: 60vh` from the stylesheet, which ignores where the button sits: in a 480 px window, with the button about 250 px down, a 288 px menu ran past the bottom edge. Its floor is the button's bottom edge plus the gap, where the stylesheet already puts it. On opening it is unhidden at `visibility: hidden`, given an inline `max-height` of `menuCap(top)` (three quarters of the window, never past the bottom less 4 px, from its own measured top), scrolled to its first row, given the hint state at once (`showMore(true)`), then shown. A window resize while it is open recomputes the cap. The rows now live in `.ext-menu-list`, the scroller, inside the card, which no longer scrolls; the card holds the pill `.ext-menu-more`. The mask fades the bottom rows into the card's own `--float` background while rows remain; the pill uses the card's `--float`, `--edge-strong`, `--ink-soft` and `--radius-pill`. `buildMenu` fills the list and refreshes the hint; the keyboard handler still finds the rows as the menu's buttons. Placement, colours, border and padding are unchanged.
+
+Removed from app.css `.ext-menu`:
+
+```css
+  display: grid;
+  max-height: 60vh;
+  overflow-y: auto;
+```
+
+Removed from extensions.ts (the toggle's click and buildMenu):
+
+```ts
+  toggle.addEventListener("click", () => {
+    const open = menu.hidden;
+    menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("button") as HTMLButtonElement | null)?.focus();
+  });
+    menu.replaceChildren(...items);
+```
 
 ## Unreleased · a gone program {#unreleased}
 

@@ -1,9 +1,18 @@
 # Changelog
 
-## Unreleased
+## v0.15.0 · 2026-11-30
 
+- The Extensions menu stays inside the window. With many extension commands, or in a short window, it used to run past the bottom edge; it is now at most three quarters of the window tall, never past the bottom, and scrolls the rest. It still opens under its button.
+- When the Extensions menu has more commands below, its bottom rows fade out and a small down arrow shows at its bottom. Both go when you reach the last command and come back when you scroll up.
 - An agent no longer shows Connected when the program its entry starts has gone, for example after FormMCP was moved or deleted, or the disk it ran from was ejected. The card says Not found with that program's path, and `formmcp-cli agents status` reports `missing` with the path. Press Connect to point the agent at the FormMCP you are running.
 - On macOS, FormMCP will not connect an agent while it runs from a disk image: install it first by dragging it to Applications, then open it from there and press Connect. Disconnect still works from a disk image, and running it from an external drive still works.
+- FormMCP ships the licence texts of the third-party work it includes, in `THIRD-PARTY-NOTICES.txt` beside the app. A Licences button in the window's footer shows them, and `formmcp-cli notices` prints them.
+- A settings file that cannot be read is kept as it is. FormMCP no longer writes defaults over your hooks, profiles, switches and secret names; it keeps its last good settings, starts no app until the file is fixed, and `formmcp settings` shows the error. Secrets are not stored or removed while the file cannot be read.
+- Connecting an agent never writes a path that goes away later: an AppImage records the AppImage file itself, and on macOS a temporary copy made on first launch is refused with a note to move the app to Applications.
+- An extension command that waits on your consent, or runs longer than ten seconds, is no longer reported to the agent as failed while the window still runs it.
+- A development checkout's Windows script is started directly, and a path with a control character or `%` is refused with the reason.
+- The family list is updated to the latest Form app releases.
+- All three demos are rebuilt for this version.
 
 ## v0.14.1 · 2026-11-20
 
