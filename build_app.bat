@@ -29,7 +29,12 @@ if "%CLEAN%"=="1" (
 echo.
 echo [formmcp] == building the desktop app and the installers ^(msi and setup.exe^)
 echo [formmcp] the first build compiles a few hundred Rust crates
+call frontend\node_modules\.bin\tauri.cmd build --bundles msi,nsis && goto :built
+echo.
+echo [formmcp] the build stopped; trying once more in 15 seconds, since a tool Tauri downloads for the installers can arrive damaged ^(hash mismatch^) and the Rust side is already built
+ping -n 16 127.0.0.1 >nul
 call frontend\node_modules\.bin\tauri.cmd build --bundles msi,nsis || goto :failed
+:built
 
 echo.
 echo [formmcp] done. The installers are in target\release\bundle\msi and target\release\bundle\nsis
