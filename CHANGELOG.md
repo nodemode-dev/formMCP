@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.15.1 · 2026-11-30
+
+A small fix release for Windows. 0.15.0 was never published, so this release also carries everything listed under 0.15.0 below.
+
+- On Windows the build tries once more when it stops. A tool that Tauri downloads to make the setup.exe installer can arrive damaged; the 0.15.0 Windows release stopped with "hash mismatch of downloaded file" for that reason.
+
 ## v0.15.0 · 2026-11-30
 
 - The Extensions menu stays inside the window. With many extension commands, or in a short window, it used to run past the bottom edge; it is now at most three quarters of the window tall, never past the bottom, and scrolls the rest. It still opens under its button.
