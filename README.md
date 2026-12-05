@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://formmcp.formai.studio/"><b>Download FormMCP on formai.studio</b></a> ·
+  <a href="https://formmcp.formai.tools/"><b>Download FormMCP on formai.tools</b></a> ·
   <a href="#run-it-from-source">Run it from source</a>
 </p>
 
@@ -105,13 +105,13 @@ FormMCP loads extensions made to the Form Extension Contract (API 1): FormPortal
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormMCP for macOS](https://formai.studio/get/formmcp/macos) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
-| Windows | [Download FormMCP for Windows](https://formai.studio/get/formmcp/windows) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
-| Linux | [Download FormMCP for Linux](https://formai.studio/get/formmcp/linux) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
+| macOS | [Download FormMCP for macOS](https://formai.tools/get/formmcp/macos) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
+| Windows | [Download FormMCP for Windows](https://formai.tools/get/formmcp/windows) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
+| Linux | [Download FormMCP for Linux](https://formai.tools/get/formmcp/linux) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
 
 All FormMCP builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 
-**Updates come through FormPortal.** FormMCP does not update itself: install [FormPortal](https://formai.studio/formportal/) and it keeps FormMCP up to date, or download the new version from the links above.
+**Updates come through FormPortal.** FormMCP does not update itself: install [FormPortal](https://formai.tools/formportal/) and it keeps FormMCP up to date, or download the new version from the links above.
 
 ## Demo
 

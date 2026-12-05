@@ -1,6 +1,6 @@
 # Extensions in formMCP
 
-formMCP loads extensions made to the Form Extension Contract, API 1 (`api: "1"`, product id `formmcp`). FormPortal installs them, form.ext makes them, formai.studio lists them. This page is what an extension can rely on in formMCP. The contract itself is the Form Extension Contract kit's `CONTRACT.md`.
+formMCP loads extensions made to the Form Extension Contract, API 1 (`api: "1"`, product id `formmcp`). FormPortal installs them, form.ext makes them, formai.tools lists them. This page is what an extension can rely on in formMCP. The contract itself is the Form Extension Contract kit's `CONTRACT.md`.
 
 formMCP has no open file. Its "document" is the state the person edits in the window: the Form family list, which apps are offered to which agent, which apps always show their tools, each app's start policy, single tools turned off, and profiles. An extension reads that state and changes it through the window's own commands, so it can never do more than the window does, and less: the safety settings, secrets, hooks, tracing, the HTTP token, agent connections and exports are not open to extensions.
 
