@@ -54,6 +54,18 @@
       "mcp": true
     },
     {
+      "id": "formcite",
+      "app": "formcite",
+      "name": "FormCite",
+      "kind": "citations",
+      "summary": "Reference library and citation formatting: import, organize and cite in any CSL style.",
+      "repository": "https://github.com/nodemode-dev/formcite",
+      "launcher": "formcite",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
       "id": "formcraft",
       "app": "formcraft",
       "name": "FormCraft",
@@ -136,6 +148,18 @@
       "state": "live",
       "released": true,
       "mcp": true
+    },
+    {
+      "id": "formledger",
+      "app": "formledger",
+      "name": "FormLedger",
+      "kind": "ledger",
+      "summary": "Books for a small company: sales, purchases, payments and stock as numbered documents that post to shared ledgers, local-first.",
+      "repository": "https://github.com/nodemode-dev/formledger",
+      "launcher": "formledger",
+      "state": "live",
+      "released": true,
+      "mcp": false
     },
     {
       "id": "formlit",
@@ -229,6 +253,18 @@
       "summary": "Open FormWeb sites, check every route, package them and prepare them for hosts.",
       "repository": "https://github.com/nodemode-dev/formpublisher",
       "launcher": "formpublisher",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formrec",
+      "app": "formrec",
+      "name": "FormREC",
+      "kind": "recording",
+      "summary": "Recording for walkthroughs, podcasts, corporate messages and live feeds, by a person or by an agent.",
+      "repository": "https://github.com/nodemode-dev/formREC",
+      "launcher": "formrec",
       "state": "live",
       "released": true,
       "mcp": true
