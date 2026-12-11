@@ -97,6 +97,7 @@ const rows = family.apps.map((app) => ({ app, node: row(app) }));
 list.append(...rows.map((r) => r.node));
 
 (document.getElementById("version") as HTMLElement).textContent = `v${__APP_VERSION__}`;
+setText(document.getElementById("about-version"), `v${__APP_VERSION__}`);
 (document.getElementById("source") as HTMLElement).textContent = `List from ${family.source.repository}`;
 
 const chips = Array.from(document.querySelectorAll<HTMLButtonElement>(".chip"));

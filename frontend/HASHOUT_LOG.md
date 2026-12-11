@@ -49,6 +49,13 @@ Settings has an Interface size row: the family presets (75, 90, 100, 110, 125, 1
 
 At start the window asks `desktop_entry_status` once. When the shell has just added the entry (`added`), one notice says so, with Remove (turns it off through `desktop_entry_set(false)`, which also takes the entry and its icons out) and Close. formMCP had no toast or notice component, so the notice is one fixed card at the bottom of the window on the `--z-toast` layer: it covers nothing that moves and shifts no layout when it appears. Settings gets a Linux row with the switch "Add to the applications menu (AppImage)", shown only when the shell says the window runs from an AppImage; the row sits in the Settings panel, closed at start, so showing it moves nothing on screen. In a browser preview and in the demos (no Settings row there) nothing is asked.
 
+### index.html, main.ts, app.css · About shows the version
+- refers-to: frontend/index.html :: #notices, .notices-about, #about-version, #notices-toggle · frontend/src/main.ts :: __APP_VERSION__ · frontend/src/styles/app.css :: .notices, .notices-about
+- kind: change
+- logged: unreleased · 2026-12-11
+
+formMCP has one window and no home or start screen, so the family's home side panel header does not apply. Its footer's Licences panel becomes About and licences: a first line names FormMCP, its version (`__APP_VERSION__`, the version the header already shows, taken from package.json at build time) and nodemode.ai, above the licence note and the notices. The panel gained a grid row for that line; its height is unchanged.
+
 ## Unreleased · Licences in the footer {#notices}
 
 ### index.html, notices.ts, styles/app.css · the third-party notices in the window
