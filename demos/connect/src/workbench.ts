@@ -8,6 +8,7 @@ import {
   changed,
   diffLines,
   fileOf,
+  isToml,
   nextPlan,
   olderSeen,
   pathOf,
@@ -21,8 +22,8 @@ import {
 } from "./world";
 
 const LINK: Record<Link, string> = { connected: "Connected", "not-connected": "Not connected", taken: "Another server uses the name", "no-client": "Not installed" };
-const CLIENTS: ClientKey[] = ["claude", "codex", "cursor", "antigravity"];
-const AGENTS = ["claude", "codex", "cursor", "antigravity", "other"];
+const CLIENTS: ClientKey[] = ["claude", "codex", "cursor", "antigravity", "grok"];
+const AGENTS = ["claude", "codex", "cursor", "antigravity", "grok", "other"];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -232,8 +233,8 @@ function buildSetup(): { pane: HTMLElement; paint: () => void } {
     openBtn.hidden = isClaude;
     const samples = isClaude
       ? [["Pretend claude is missing", () => (world.claudeInstalled = !world.claudeInstalled)]]
-      : cur === "codex"
-        ? [["No file yet", () => (world.codex = null)], ["Empty file", () => (world.codex = "")]]
+      : isToml(cur)
+        ? [["No file yet", () => setFile(cur, null)], ["Empty file", () => setFile(cur, "")]]
         : [["Taken by another server", () => setFile(cur, '{\n  "mcpServers": {\n    "formmcp": {\n      "command": "node",\n      "args": ["server.js"]\n    }\n  }\n}\n')], ["Not valid JSON", () => setFile(cur, '{ "mcpServers": { "team-docs": ')], ["No file yet", () => setFile(cur, null)]];
     [sampleA, sampleB, sampleC].forEach((b, i) => {
       const s = samples[i] as [string, () => unknown] | undefined;
@@ -300,7 +301,7 @@ function buildSetup(): { pane: HTMLElement; paint: () => void } {
   saveBtn.addEventListener("click", () => {
     const next = nextPlan(cur);
     const text = next.plan.text ?? fileOf(cur) ?? "";
-    download(cur === "codex" ? "config.toml" : cur === "antigravity" ? "mcp_config.json" : "mcp.json", text, cur === "codex" ? "text/plain" : "application/json");
+    download(isToml(cur) ? "config.toml" : cur === "antigravity" ? "mcp_config.json" : "mcp.json", text, isToml(cur) ? "text/plain" : "application/json");
   });
   return { pane, paint };
 }
@@ -553,7 +554,7 @@ function buildView(): { pane: HTMLElement; paint: () => void } {
     }
     if (!started.has(agentKey)) {
       started.add(agentKey);
-      initialize(agentKey, "stdio", agentKey === "other" ? "some-agent" : { claude: "claude-code", codex: "codex-mcp-client", cursor: "cursor-vscode", antigravity: "antigravity" }[agentKey] ?? agentKey, "1.0.0");
+      initialize(agentKey, "stdio", agentKey === "other" ? "some-agent" : { claude: "claude-code", codex: "codex-mcp-client", cursor: "cursor-vscode", antigravity: "antigravity", grok: "grok" }[agentKey] ?? agentKey, "1.0.0");
     }
     const answer = toolsCall(agentKey, "stdio", toolPick.value, parsed);
     const first = (answer.content as { text: string }[])[0]?.text ?? "";
