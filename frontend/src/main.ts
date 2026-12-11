@@ -5,6 +5,7 @@ import { mountNotices } from "./notices";
 import { applyTheme } from "./family-themes";
 import { mountScaleKeys, mountSettings } from "./settings";
 import { bootScale } from "./ui-scale";
+import { mountDesktopEntry } from "./desktop-entry";
 
 bootScale();
 applyTheme();
@@ -783,6 +784,7 @@ mountDemos(invoke, (text) => setText(status, text));
 mountNotices(invoke);
 mountSettings((text) => setText(status, text));
 mountScaleKeys();
+mountDesktopEntry(invoke, (text) => setText(status, text));
 mountExtensions({ invoke, refresh, family: family.apps, appVersion: __APP_VERSION__, own: demoCommand });
 document.documentElement.classList.remove("booting");
 if (invoke) requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => void invoke("app_ready").catch(() => undefined))));

@@ -161,6 +161,12 @@
               <span class="settings-hint">% · Ctrl or Cmd with + - 0</span>
             </div>
           </div>
+          <div class="safety-row" id="menu-row" hidden>
+            <span class="safety-label">Linux</span>
+            <div class="safety-switches">
+              <button class="switch" id="menu-switch" type="button" role="switch" aria-checked="false" disabled title="Keeps FormMCP in your applications menu, pointing at this AppImage"><span class="switch-track"></span><span class="switch-label">Add to the applications menu (AppImage)</span></button>
+            </div>
+          </div>
         </div>
       </section>
       <section class="demos" id="demos" aria-label="Demos" hidden data-demos>
@@ -204,6 +210,11 @@
         <p class="notices-note">formMCP is free software under the GNU General Public License 3.0 only. Below are the licences of the third-party work it ships: the Rust crates, the window's script, the extension kit, the demo media and the Linux libraries.</p>
         <pre class="notices-text" id="notices-text" tabindex="0">Loading the notices...</pre>
       </section>
+      <div class="menu-notice" id="menu-notice" role="status" hidden>
+        <span class="menu-notice-text">FormMCP was added to your applications menu. You can remove it now or turn this off at any time in Settings.</span>
+        <button class="btn btn-small" id="menu-notice-remove" type="button">Remove</button>
+        <button class="btn btn-small" id="menu-notice-close" type="button">Close</button>
+      </div>
       <footer class="foot">
         <span translate="no">by nodemode.ai</span>
         <button class="btn btn-small notices-toggle" id="notices-toggle" type="button" aria-expanded="false" aria-controls="notices">Licences</button>

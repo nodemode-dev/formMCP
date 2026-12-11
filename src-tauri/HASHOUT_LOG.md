@@ -35,6 +35,13 @@ The family's `ui_scale.rs`, copied as it is: the scale (50 to 200%) is kept in `
 
 formMCP sets a menu on macOS only (Linux and Windows windows have no menu bar, and the keys and Settings cover them). The default menu's View submenu is found by its title and gets a separator and the three items; a click sends `formmcp:zoom` with `in`, `out` or `reset` to the main window, which changes the scale through the same code as the keys. The items have no accelerators: the window's own key handler answers Cmd `+`, `-` and `0`, and a menu accelerator as well would zoom twice. When the default menu has no View submenu nothing is added.
 
+### desktop_entry.rs, lib.rs, Cargo.toml, build.rs, capabilities · the AppImage adds itself to the applications menu
+- refers-to: src/desktop_entry.rs :: Spec, Outcome, DesktopEntry, sync, status, set_enabled · src/lib.rs :: DESKTOP, desktop_entry_status, desktop_entry_set, run (setup) · Cargo.toml :: serde · build.rs :: COMMANDS · capabilities/default.json :: allow-desktop-entry-status, allow-desktop-entry-set
+- kind: change
+- logged: unreleased · 2026-12-11
+
+The family's `desktop_entry.rs`, copied as it is (it needs `serde`'s derive, already in the lock file through the core, so `Cargo.lock` only gains the edge). `DESKTOP` names the bundle identifier `ai.nodemode.formmcp`, FormMCP, a one-line comment (the catalogue's summary names three agents, so the comment names the five) and `Development;Utility;`. On Linux the state is managed and `sync` runs in `setup`, which comes after the Wayland restart in `run`; from a deb or rpm, or without `APPIMAGE`, it does nothing. Both commands exist on every system: elsewhere they answer `{ outcome: none, appimage: false, enabled: false, path: "" }`. `desktop_entry_set` answers with the status after the change, so the window shows one shape.
+
 ## Unreleased · the notices ship with the app {#notices}
 
 ### tauri.conf.json, lib.rs, build.rs, capabilities · THIRD-PARTY-NOTICES.txt is a resource and a command

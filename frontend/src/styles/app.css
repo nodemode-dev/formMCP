@@ -612,6 +612,34 @@ html.booting body {
   flex: 0 0 5.5em;
 }
 
+.menu-notice {
+  position: fixed;
+  bottom: var(--sp-5);
+  left: 50%;
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--sp-5));
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-m);
+  background: var(--float);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+.menu-notice-text {
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.menu-notice .btn {
+  grid-row: auto;
+  grid-column: auto;
+}
+
 .settings-hint {
   min-width: 0;
   overflow: hidden;

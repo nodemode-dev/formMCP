@@ -42,6 +42,13 @@ The family's `ui-scale.ts`, copied as it is. In the app the shell applies the sc
 
 Settings has an Interface size row: the family presets (75, 90, 100, 110, 125, 150%) in a select, with Custom, and a number field for any size from 50 to 200% (a value out of range is pulled in and shown as applied). The field always shows the current size, so nothing appears or goes when Custom is picked. Ctrl or Cmd with `+`, `-` and `0` go through `scaleChord` everywhere in the window, the demos included; formMCP has no canvas or other use for those keys. The macOS menu's Zoom items send `formmcp:zoom` and the window runs the same `zoomIn`, `zoomOut` and `zoomReset`, so the keys and the menu share one path and the menu items carry no accelerators of their own (the key would otherwise zoom twice). Each change and the startup read (`syncScale`) update both controls in place. Checked in a browser at 75% and 150% (the 150% case as the minimum 560 by 560 window, which the page zoom makes a 373 px wide page): the two Settings rows wrap there, and the rows are a column of fixed-size boxes rather than grid rows, because grid rows took the height of the unwrapped line and the second line overlapped the next row.
 
+### desktop-entry.ts, index.html, main.ts, app.css · the applications menu notice and switch
+- refers-to: frontend/src/desktop-entry.ts :: mountDesktopEntry · frontend/index.html :: #menu-row, #menu-switch, #menu-notice, #menu-notice-remove, #menu-notice-close · frontend/src/main.ts :: mountDesktopEntry · frontend/src/styles/app.css :: .menu-notice, .menu-notice-text
+- kind: change
+- logged: unreleased · 2026-12-11
+
+At start the window asks `desktop_entry_status` once. When the shell has just added the entry (`added`), one notice says so, with Remove (turns it off through `desktop_entry_set(false)`, which also takes the entry and its icons out) and Close. formMCP had no toast or notice component, so the notice is one fixed card at the bottom of the window on the `--z-toast` layer: it covers nothing that moves and shifts no layout when it appears. Settings gets a Linux row with the switch "Add to the applications menu (AppImage)", shown only when the shell says the window runs from an AppImage; the row sits in the Settings panel, closed at start, so showing it moves nothing on screen. In a browser preview and in the demos (no Settings row there) nothing is asked.
+
 ## Unreleased · Licences in the footer {#notices}
 
 ### index.html, notices.ts, styles/app.css · the third-party notices in the window
