@@ -5,6 +5,15 @@ Living log for the offline demo. Source files stay comment-free; what they would
 Current build version: v0.15.1
 Last updated: 2026-11-30 · v0.15.1 rebuilt for the version it shows (no demo changes); v0.15.0 rebuilt for the version it shows and the window's Extensions menu cap and hint (no demo changes); 2026-11-20 · v0.14.1 the README's hero picture is made from this demo by setup/hero.py; v0.14.0 rebuilt for the version it shows (no demo changes); v0.13.0 Antigravity in demo 1, rebuilt with FormVis's surfaces; 2026-11-07 · v0.9.1 rebuilt for the version it shows (Greg's README note on FormPortal updates, no demo changes); v0.9.0 the shim marks and restores settings, and gives tool_list's loaded in seconds; the three-demo link row; real media: icons, screenshot reel and Lab flows; before that the offline demo: the real window on a Tauri shim, and the Lab
 
+## Unreleased · Grok in demo 1 {#form-suite}
+
+### gateway.ts, shim.ts, flows.ts, lab.ts, src/index.html, README.md · a fifth agent card and switch
+- refers-to: demo/src/gateway.ts :: CLIENT_KEYS · demo/src/shim.ts :: snapshot · demo/src/flows.ts :: AGENTS · demo/src/lab.ts :: AGENTS · demo/src/index.html :: .sub, .clients, #agent · demo/README.md
+- kind: change
+- logged: unreleased · 2026-12-11
+
+Demo 1 runs the window's own `main.ts`, so it already takes the window's new look (FORM-DARK, the accent, the stacked client cards, the zoom keys); its page copy gets the Grok card, the Grok row in Apps for, and the five names under the title, and the shim reports Grok like the other four. Its page has no Settings panel, no applications menu notice and no About line, the same way it already leaves out the Demos and Licences parts, so those modules find nothing to mount. Demos 2 and 3 replay what formMCP writes for and records from four agents in a prepared world; Grok is not added to those worlds in this release, so they keep their four cards and their own lines.
+
 ## v0.14.1 · the README's hero picture comes from this demo {#v0-14-1}
 
 ### setup/hero.py · docs/images/formmcp-hero.png remade from demo 1
