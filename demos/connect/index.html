@@ -6,8 +6,8 @@
     <meta name="color-scheme" content="dark light" />
     <title>FormMCP demo: connecting agents</title>
     <link rel="icon" href="./assets/formmcp-wnnLTqps.png" />
-    <script defer src="./assets/index-COooafOs.js"></script>
-    <link rel="stylesheet" href="./assets/style-CfDfYfBd.css">
+    <script defer src="./assets/index-DzTLD4kc.js"></script>
+    <link rel="stylesheet" href="./assets/style-DDgiXPkN.css">
   </head>
   <body>
     <div class="shell">
@@ -23,7 +23,7 @@
         <img class="mark" src="./assets/formmcp-wnnLTqps.png" width="32" height="32" alt="" />
         <div class="title">
           <h1 translate="no">formMCP</h1>
-          <p class="sub">One connection from Claude Code, Codex, Cursor and Antigravity to the Form family</p>
+          <p class="sub">One connection from Claude Code, Codex, Cursor, Antigravity and Grok to the Form family</p>
         </div>
         <span class="version" id="version" translate="no"></span>
       </header>
@@ -45,6 +45,11 @@
         </div>
         <div class="client" data-client="antigravity">
           <span class="client-name" translate="no">Antigravity</span>
+          <span class="client-state" data-state></span>
+          <button class="btn" type="button" data-connect disabled>Connect</button>
+        </div>
+        <div class="client" data-client="grok">
+          <span class="client-name" translate="no">Grok</span>
           <span class="client-state" data-state></span>
           <button class="btn" type="button" data-connect disabled>Connect</button>
         </div>
@@ -77,6 +82,7 @@
             <option value="codex">Codex</option>
             <option value="cursor">Cursor</option>
             <option value="antigravity">Antigravity</option>
+            <option value="grok">Grok</option>
             <option value="other">Other agents</option>
           </select>
         </label>
