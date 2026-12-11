@@ -28,6 +28,13 @@ The AppImage carries libwayland-client, -cursor, -egl and -server from the build
 
 The family's `ui_scale.rs`, copied as it is: the scale (50 to 200%) is kept in `ui-scale.json` in the app's config folder and applied with the web view's own zoom, so text stays sharp and each monitor's scaling still applies on top. `on_page_load` applies it to every web view as its page loads (the main window, a reload, a demo window), so nothing paints at the wrong size first; the splash is left at 100%, because it is a fixed 360 by 200 card that a larger zoom would clip. The window had no page load handler before, so there is nothing to chain.
 
+### lib.rs · Zoom In, Zoom Out and Actual Size in the macOS View menu
+- refers-to: src/lib.rs :: ZOOM_ITEMS, demos_menu
+- kind: change
+- logged: unreleased · 2026-12-11
+
+formMCP sets a menu on macOS only (Linux and Windows windows have no menu bar, and the keys and Settings cover them). The default menu's View submenu is found by its title and gets a separator and the three items; a click sends `formmcp:zoom` with `in`, `out` or `reset` to the main window, which changes the scale through the same code as the keys. The items have no accelerators: the window's own key handler answers Cmd `+`, `-` and `0`, and a menu accelerator as well would zoom twice. When the default menu has no View submenu nothing is added.
+
 ## Unreleased · the notices ship with the app {#notices}
 
 ### tauri.conf.json, lib.rs, build.rs, capabilities · THIRD-PARTY-NOTICES.txt is a resource and a command

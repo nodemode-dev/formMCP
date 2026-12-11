@@ -590,8 +590,35 @@ html.booting body {
   cursor: pointer;
 }
 
+.settings .safety-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings .safety-row {
+  flex-shrink: 0;
+}
+
+.settings .safety-form {
+  flex-wrap: wrap;
+}
+
 .settings .safety-form select {
   flex: 0 1 14em;
+  min-width: 9em;
+}
+
+.settings .safety-form input[type="number"] {
+  flex: 0 0 5.5em;
+}
+
+.settings-hint {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .safety-form input:focus-visible,

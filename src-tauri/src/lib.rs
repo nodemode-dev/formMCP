@@ -395,7 +395,10 @@ fn open_demo(app: tauri::AppHandle, id: String) -> Result<(), String> {
     demo_window(&app, &id)
 }
 
+const ZOOM_ITEMS: [(&str, &str); 3] = [("in", "Zoom In"), ("out", "Zoom Out"), ("reset", "Actual Size")];
+
 fn demos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
+    use tauri::Emitter;
     use tauri::menu::{Menu, MenuItem, MenuItemKind, PredefinedMenuItem, HELP_SUBMENU_ID};
     let menu = Menu::default(app)?;
     if let Some(MenuItemKind::Submenu(help)) = menu.get(HELP_SUBMENU_ID) {
@@ -406,10 +409,25 @@ fn demos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
             help.append(&MenuItem::with_id(app, format!("demo-{id}"), title.replace("FormMCP demo: ", "Demo: "), true, None::<&str>)?)?;
         }
     }
+    let view = menu.items()?.into_iter().find_map(|item| match item {
+        MenuItemKind::Submenu(sub) if sub.text().is_ok_and(|t| t == "View") => Some(sub),
+        _ => None,
+    });
+    if let Some(view) = view {
+        if !view.items()?.is_empty() {
+            view.append(&PredefinedMenuItem::separator(app)?)?;
+        }
+        for (id, title) in ZOOM_ITEMS {
+            view.append(&MenuItem::with_id(app, format!("zoom-{id}"), title, true, None::<&str>)?)?;
+        }
+    }
     app.set_menu(menu)?;
     app.on_menu_event(|app, event| {
-        if let Some(id) = event.id().as_ref().strip_prefix("demo-") {
+        let id = event.id().as_ref();
+        if let Some(id) = id.strip_prefix("demo-") {
             let _ = demo_window(app, id);
+        } else if let Some(which) = id.strip_prefix("zoom-") {
+            let _ = app.emit_to("main", "formmcp:zoom", which);
         }
     });
     Ok(())

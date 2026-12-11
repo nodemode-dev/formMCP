@@ -35,6 +35,13 @@ The window had one dark look and followed the system's light setting. It now off
 
 The family's `ui-scale.ts`, copied as it is. In the app the shell applies the scale before the page paints, so `bootScale` does nothing there; in a browser preview it sets CSS zoom from localStorage. `bootScale` runs first in `main.ts`, before the theme and before any node is built. formMCP had no zoom or size setting of its own, so there is nothing to carry over.
 
+### settings.ts, index.html, main.ts, app.css · Interface size in Settings, and the zoom keys
+- refers-to: frontend/src/settings.ts :: mountScale, mountScaleKeys · frontend/index.html :: #scale-pick, #scale-custom, .settings-hint · frontend/src/main.ts :: mountScaleKeys · frontend/src/styles/app.css :: .settings .safety-body, .settings .safety-row, .settings .safety-form, .settings-hint
+- kind: change
+- logged: unreleased · 2026-12-11
+
+Settings has an Interface size row: the family presets (75, 90, 100, 110, 125, 150%) in a select, with Custom, and a number field for any size from 50 to 200% (a value out of range is pulled in and shown as applied). The field always shows the current size, so nothing appears or goes when Custom is picked. Ctrl or Cmd with `+`, `-` and `0` go through `scaleChord` everywhere in the window, the demos included; formMCP has no canvas or other use for those keys. The macOS menu's Zoom items send `formmcp:zoom` and the window runs the same `zoomIn`, `zoomOut` and `zoomReset`, so the keys and the menu share one path and the menu items carry no accelerators of their own (the key would otherwise zoom twice). Each change and the startup read (`syncScale`) update both controls in place. Checked in a browser at 75% and 150% (the 150% case as the minimum 560 by 560 window, which the page zoom makes a 373 px wide page): the two Settings rows wrap there, and the rows are a column of fixed-size boxes rather than grid rows, because grid rows took the height of the unwrapped line and the second line overlapped the next row.
+
 ## Unreleased · Licences in the footer {#notices}
 
 ### index.html, notices.ts, styles/app.css · the third-party notices in the window
