@@ -17,9 +17,10 @@ pub enum Client {
     Codex,
     Cursor,
     Antigravity,
+    Grok,
 }
 
-pub const CLIENTS: [Client; 4] = [Client::Claude, Client::Codex, Client::Cursor, Client::Antigravity];
+pub const CLIENTS: [Client; 5] = [Client::Claude, Client::Codex, Client::Cursor, Client::Antigravity, Client::Grok];
 
 impl Client {
     pub fn label(self) -> &'static str {
@@ -28,6 +29,7 @@ impl Client {
             Client::Codex => "Codex",
             Client::Cursor => "Cursor",
             Client::Antigravity => "Antigravity",
+            Client::Grok => "Grok",
         }
     }
 
@@ -37,6 +39,7 @@ impl Client {
             "codex" => Some(Client::Codex),
             "cursor" => Some(Client::Cursor),
             "antigravity" | "agy" => Some(Client::Antigravity),
+            "grok" | "grok-build" | "grok build" => Some(Client::Grok),
             _ => None,
         }
     }
@@ -112,6 +115,14 @@ fn home() -> PathBuf {
 
 fn codex_config() -> PathBuf {
     std::env::var_os("CODEX_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".codex")).join("config.toml")
+}
+
+fn grok_config() -> PathBuf {
+    home().join(".grok").join("config.toml")
+}
+
+fn toml_config(client: Client) -> PathBuf {
+    if client == Client::Grok { grok_config() } else { codex_config() }
 }
 
 fn cursor_config() -> PathBuf {
@@ -465,11 +476,11 @@ fn json_state(client: Client, path: &Path) -> (Link, Option<String>, Option<Stri
 pub fn state(client: Client) -> ClientState {
     let config = match client {
         Client::Claude => None,
-        Client::Codex => Some(codex_config()),
+        Client::Codex | Client::Grok => Some(toml_config(client)),
         Client::Cursor | Client::Antigravity => Some(json_config(client)),
     };
     let (state, program, note) = match (client, &config) {
-        (Client::Codex, Some(path)) => codex_state(path),
+        (Client::Codex | Client::Grok, Some(path)) => codex_state(path),
         (_, Some(path)) => json_state(client, path),
         (_, None) => claude_state(),
     };
@@ -495,8 +506,8 @@ fn write(client: Client, launcher: &Launcher) -> Result<(), String> {
                 return Err(format!("claude mcp add failed: {}", String::from_utf8_lossy(&out.stderr).trim()));
             }
         }
-        Client::Codex => {
-            let path = codex_config();
+        Client::Codex | Client::Grok => {
+            let path = toml_config(client);
             let text = read_host(&path)?;
             let doc = toml_doc(&path, &text)?;
             let list = launcher.args.iter().map(|a| quote(a)).collect::<Vec<_>>().join(", ");
@@ -556,8 +567,8 @@ fn remove(client: Client) -> Result<(), String> {
                 let _ = claude_with(&claude, &["mcp", "remove", SERVER_NAME, "--scope", "user"])?.output();
             }
         }
-        Client::Codex => {
-            let path = codex_config();
+        Client::Codex | Client::Grok => {
+            let path = toml_config(client);
             let text = read_host(&path)?;
             let doc = toml_doc(&path, &text)?;
             if let Some((a, b)) = toml_section(&text, SERVER_NAME) {

@@ -211,8 +211,7 @@ html.booting body {
 
 .clients {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
   gap: var(--sp-2);
   padding-bottom: var(--sp-2);
 }

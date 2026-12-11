@@ -5,6 +5,15 @@ Living log for formMCP's window. Source files stay comment-free; what they would
 Current build version: v0.15.1
 Last updated: 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
 
+## Unreleased · the FormAI suite release {#form-suite}
+
+### index.html, main.ts, ext/extensions.ts, styles/app.css · a fifth client card, Grok
+- refers-to: frontend/index.html :: .sub, .clients [data-client="grok"], #agent · frontend/src/main.ts :: AGENTS · frontend/src/ext/extensions.ts :: AGENT_LABELS, COMMANDS · frontend/src/styles/app.css :: .clients
+- kind: change
+- logged: unreleased · 2026-12-11
+
+Grok gets a card like the other four and a row in the Apps for picker; the extension commands that take an agent name it. Five cards in one row leave each about 100 px at the window's smallest width, so the row became a grid of columns at least 156 px wide: five side by side in the default 900 px window, three and two in a narrow one. The columns depend on the width only, so the cards never move while the window runs.
+
 ## Unreleased · Licences in the footer {#notices}
 
 ### index.html, notices.ts, styles/app.css · the third-party notices in the window

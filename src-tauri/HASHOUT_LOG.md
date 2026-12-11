@@ -5,6 +5,15 @@ Living log for formMCP's desktop shell. Source files stay comment-free; what the
 Current build version: v0.15.1
 Last updated: 2026-11-30 · v0.15.1 no shell changes beyond the version; v0.15.0 the notices ship with the app, and small command changes that follow the core's fixes since v0.14.1 (see those commits); 2026-11-20 · v0.14.1 no shell changes; v0.14.0 no shell changes; v0.13.0 no shell changes; 2026-11-19 · v0.12.0 the descriptions name four programs; 2026-11-19 · v0.11.0 no shell changes; 2026-11-11 · v0.10.4 no shell changes; 2026-11-10 · v0.10.3 profile_import stores app ids; 2026-11-10 · v0.10.2 no shell changes; 2026-11-09 · v0.10.0 demo windows, the Help menu and the command list; 2026-11-07 · v0.9.1 no shell changes (Greg's README note on FormPortal updates); v0.9.0 the formext protocol and the extension commands; v0.8.4 no shell changes (demos 2 and 3 in demos/); v0.8.3 the macos-private-api feature; v0.8.2 the splash, the rounded card and the reveal; v0.8.1 no shell changes (real media in the demo); v0.8.0 no shell changes (the browser demo in demo/); 2026-11-04 · v0.7.8 no shell changes (README in the Form family template, Mackin's #6, merged with main); v0.7.7 no shell changes (README only); 2026-11-03 · v0.7.6 the bundle names the publisher and the licence; 2026-10-25 · the safety commands; profiles and start policies; HTTP inside the window, agents and tool switches; the window's commands; the shell, and `formmcp mcp` without a window
 
+## Unreleased · the FormAI suite release {#form-suite}
+
+### tauri.conf.json, Cargo.toml · the descriptions name five programs
+- refers-to: tauri.conf.json :: bundle.shortDescription · Cargo.toml :: package.description
+- kind: change
+- logged: unreleased · 2026-12-11
+
+Grok joins Claude Code, Codex, Cursor and Antigravity in the bundle's short description and the crate's description. The shell's commands take the agent list from the core (`CLIENTS`, `CLIENT_KEYS`), so `snapshot`, `connect`, `set_for` and the profile commands know Grok with no change here.
+
 ## Unreleased · the notices ship with the app {#notices}
 
 ### tauri.conf.json, lib.rs, build.rs, capabilities · THIRD-PARTY-NOTICES.txt is a resource and a command

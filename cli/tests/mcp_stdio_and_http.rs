@@ -332,7 +332,7 @@ fn a_session_whose_name_holds_antigravity_has_its_own_switches() {
     let saved = s.json(&["for", "antigravity", "formvis", "off"], &[]);
     assert_eq!(saved["off"], json!({ "antigravity": ["formvis"] }), "{saved}");
     let refused = s.text(&["for", "gemini", "formvis", "off"], &[]);
-    assert!(refused.contains("claude, codex, cursor, antigravity or other"), "{refused}");
+    assert!(refused.contains("claude, codex, cursor, antigravity, grok or other"), "{refused}");
 
     for (name, offered) in [("Antigravity", false), ("ANTIGRAVITY-ide", false), ("some-agent", true), ("cursor-vscode", true), ("claude-code", true)] {
         let mut m = Stdio2::start(&s, &[]);

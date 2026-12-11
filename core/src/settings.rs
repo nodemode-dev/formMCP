@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-pub const CLIENT_KEYS: [&str; 5] = ["claude", "codex", "cursor", "antigravity", "other"];
+pub const CLIENT_KEYS: [&str; 6] = ["claude", "codex", "cursor", "antigravity", "grok", "other"];
 pub const HTTP_PORT: u16 = 5625;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -164,6 +164,9 @@ pub fn client_key(name: &str) -> &'static str {
     if lower.contains("antigravity") {
         return "antigravity";
     }
+    if lower.contains("grok") {
+        return "grok";
+    }
     CLIENT_KEYS.iter().copied().find(|k| *k != "other" && lower.contains(k)).unwrap_or("other")
 }
 
@@ -173,6 +176,7 @@ pub fn client_label(key: &str) -> &'static str {
         "codex" => "Codex",
         "cursor" => "Cursor",
         "antigravity" => "Antigravity",
+        "grok" => "Grok",
         _ => "other agents",
     }
 }

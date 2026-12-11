@@ -38,6 +38,7 @@ formMCP has no open file. Its "document" is the state the person edits in the wi
     { "client": "codex", "label": "Codex", "state": "not-connected", "profile": null },
     { "client": "cursor", "label": "Cursor", "state": "no-client", "profile": null },
     { "client": "antigravity", "label": "Antigravity", "state": "not-connected", "profile": null },
+    { "client": "grok", "label": "Grok", "state": "not-connected", "profile": null },
     { "client": "other", "label": "other agents", "state": null, "profile": null }
   ],
   "profiles": [{ "name": "quiet", "apps_off": 3, "tools_off": 0, "starts": 1, "used_by": ["codex"] }],
