@@ -15,6 +15,7 @@ const HOME_DIRS: &[&str] = &[
     ".local/bin",
     ".claude/local",
     ".claude/bin",
+    ".grok/bin",
     ".npm-global/bin",
     ".npm-packages/bin",
     ".volta/bin",
@@ -31,13 +32,14 @@ const MACOS_HOME_DIRS: &[&str] = &["Library/pnpm", "Library/Application Support/
 const LINUX_HOME_DIRS: &[&str] = &[".local/share/pnpm", ".local/share/fnm/aliases/default/bin", ".linuxbrew/bin"];
 const MACOS_DIRS: &[&str] = &["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"];
 const LINUX_DIRS: &[&str] = &["/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin", "/snap/bin"];
-const WINDOWS_HOME_DIRS: &[&str] = &[".local\\bin", ".claude\\local", ".claude\\bin", ".bun\\bin", ".volta\\bin", ".cargo\\bin", "scoop\\shims"];
+const WINDOWS_HOME_DIRS: &[&str] = &[".local\\bin", ".claude\\local", ".claude\\bin", ".grok\\bin", ".bun\\bin", ".volta\\bin", ".cargo\\bin", "scoop\\shims"];
 const WINDOWS_VAR_DIRS: &[(&str, &str)] = &[
     ("APPDATA", "npm"),
     ("LOCALAPPDATA", "pnpm"),
     ("LOCALAPPDATA", "Volta\\bin"),
     ("LOCALAPPDATA", "Microsoft\\WinGet\\Links"),
     ("LOCALAPPDATA", "Programs\\claude"),
+    ("LOCALAPPDATA", "Programs\\grok"),
     ("ProgramFiles", "nodejs"),
     ("NVM_SYMLINK", ""),
 ];
@@ -63,6 +65,28 @@ impl Os {
 
 pub fn override_var(program: &str) -> String {
     format!("FORMMCP_{}_BIN", program.to_uppercase().replace('-', "_"))
+}
+
+const INSTALL_LINES: &[(&str, &str, &str)] = &[
+    ("claude", "curl -fsSL https://claude.ai/install.sh | bash", "irm https://claude.ai/install.ps1 | iex"),
+    ("codex", "npm install -g @openai/codex", "npm install -g @openai/codex"),
+    ("cursor", "curl https://cursor.com/install -fsS | bash", "irm 'https://cursor.com/install?win32=true' | iex"),
+    ("antigravity", "curl -fsSL https://antigravity.google/cli/install.sh | bash", "irm https://antigravity.google/cli/install.ps1 | iex"),
+    ("grok", "curl -fsSL https://x.ai/cli/install.sh | bash", "irm https://x.ai/cli/install.ps1 | iex"),
+];
+
+pub fn install_line(program: &str, os: Os) -> Option<&'static str> {
+    INSTALL_LINES.iter().find(|(key, _, _)| *key == program).map(|(_, unix, windows)| if os == Os::Windows { *windows } else { *unix })
+}
+
+pub fn install_argv(program: &str, os: Os) -> Vec<String> {
+    let Some(line) = install_line(program, os) else { return Vec::new() };
+    if os == Os::Windows {
+        return ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", line].map(String::from).to_vec();
+    }
+    let fallback = if os == Os::Macos { "/bin/zsh" } else { "/bin/bash" };
+    let shell = std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| fallback.to_string());
+    vec![shell, "-l".into(), "-c".into(), line.to_string()]
 }
 
 fn version_key(name: &str) -> Vec<u64> {

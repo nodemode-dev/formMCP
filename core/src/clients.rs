@@ -414,7 +414,8 @@ fn noted(s: Link, program: Option<&str>) -> Option<String> {
 
 fn claude_state() -> (Link, Option<String>, Option<String>) {
     let Some(claude) = which("claude") else {
-        return (Link::NoClient, None, Some("the claude command is not installed on this computer".into()));
+        let how = programs::install_line("claude", programs::Os::current()).map(|line| format!("; install Claude Code with: {line}")).unwrap_or_default();
+        return (Link::NoClient, None, Some(format!("the claude command is not installed on this computer{how}")));
     };
     match programs::command(&claude).args(["mcp", "get", SERVER_NAME]).current_dir(home()).output() {
         Ok(out) if out.status.success() && String::from_utf8_lossy(&out.stdout).contains("Scope: User") => {
