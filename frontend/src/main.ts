@@ -2,6 +2,10 @@ import family from "../../core/data/family.json";
 import { mountExtensions, watchInvoke } from "./ext/extensions";
 import { demoCommand, mountDemos } from "./demos";
 import { mountNotices } from "./notices";
+import { applyTheme } from "./family-themes";
+import { mountSettings } from "./settings";
+
+applyTheme();
 
 type App = (typeof family.apps)[number];
 type Filter = "all" | "mcp";
@@ -775,6 +779,7 @@ if (invoke) {
 
 mountDemos(invoke, (text) => setText(status, text));
 mountNotices(invoke);
+mountSettings((text) => setText(status, text));
 mountExtensions({ invoke, refresh, family: family.apps, appVersion: __APP_VERSION__, own: demoCommand });
 document.documentElement.classList.remove("booting");
 if (invoke) requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => void invoke("app_ready").catch(() => undefined))));

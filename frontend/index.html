@@ -84,6 +84,7 @@
         </label>
         <button class="btn btn-small" id="profiles-toggle" type="button" aria-expanded="false" disabled>Profiles</button>
         <button class="btn btn-small" id="safety-toggle" type="button" aria-expanded="false" disabled>Safety</button>
+        <button class="btn btn-small" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
         <p class="count" id="count" aria-live="polite"></p>
       </div>
       <section class="profiles" id="profiles" aria-label="Profiles" hidden>
@@ -131,6 +132,19 @@
             </form>
           </div>
           <ul class="profile-list safety-list" id="safety-list"></ul>
+        </div>
+      </section>
+      <section class="safety settings" id="settings" aria-label="Settings" hidden>
+        <p class="profile-note">How this window looks on this computer. Agents and their settings are not affected.</p>
+        <div class="safety-body">
+          <div class="safety-row">
+            <span class="safety-label">Theme</span>
+            <div class="safety-form">
+              <select id="theme-pick" aria-label="Theme"></select>
+              <input id="accent-pick" type="color" aria-label="Accent colour" title="Accent colour" />
+              <button class="btn btn-small" id="accent-reset" type="button">Default accent</button>
+            </div>
+          </div>
         </div>
       </section>
       <section class="demos" id="demos" aria-label="Demos" hidden data-demos>

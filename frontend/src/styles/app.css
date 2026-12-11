@@ -584,6 +584,16 @@ html.booting body {
   flex: 0 1 9em;
 }
 
+.safety-form input[type="color"] {
+  flex: 0 0 44px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.settings .safety-form select {
+  flex: 0 1 14em;
+}
+
 .safety-form input:focus-visible,
 .safety-form select:focus-visible {
   outline: 2px solid var(--focus);
@@ -724,6 +734,7 @@ html.booting body {
 }
 
 .switch[aria-checked="true"] .switch-track::after {
+  background: var(--accent-ink);
   transform: translateX(12px);
 }
 
