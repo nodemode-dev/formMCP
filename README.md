@@ -3,18 +3,18 @@
 <h1 align="center">FormMCP</h1>
 
 <p align="center">
-  <b>Agent gateway; one MCP connection from Claude Code, Codex, Cursor and Antigravity to the Form family.</b><br>
+  <b>Agent gateway; one MCP connection from Claude Code, Codex, Cursor, Antigravity and Grok to the Form family.</b><br>
   Every Form app in one short list, an app's own tools loaded only when a task needs them,<br>
   and it never installs anything. Local, and yours.
 </p>
 
 <p align="center">
+  <img alt="Status: Live - v0.16.0" src="https://img.shields.io/badge/status-Live%20--%20v0.16.0-2ea043?style=flat-square">
   <img alt="version 0.15.1" src="https://img.shields.io/badge/version-0.15.1-eef0f4?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-stable-B7410E?style=flat-square&logo=rust&logoColor=white">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: released" src="https://img.shields.io/badge/status-released-d69e2e?style=flat-square">
 </p>
 
 <p align="center">
@@ -38,7 +38,7 @@
 <table>
   <tr>
     <td width="25%" valign="top"><h3>Cheap on context</h3>One line per app and no app's tools, so the family list stays small instead of loading every app's tools up front.</td>
-    <td width="25%" valign="top"><h3>You choose what each agent gets</h3>Turn an app or a single tool off for Claude Code, Codex, Cursor or Antigravity, and share the setup as a named profile.</td>
+    <td width="25%" valign="top"><h3>You choose what each agent gets</h3>Turn an app or a single tool off for Claude Code, Codex, Cursor, Antigravity or Grok, and share the setup as a named profile.</td>
     <td width="25%" valign="top"><h3>Safe by default</h3>Secrets live in the system keychain, results are scrubbed, and an installed app whose files changed is refused.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The same engine runs the window, a command line and an MCP server over stdio or local HTTP.</td>
   </tr>
@@ -70,8 +70,8 @@
 <table>
   <tr>
     <td width="33%" valign="top"><h4>11 MCP tools</h4>family_apps · suggest_app · app_tools · call_app · app_resources · read_app_resource · app_prompts · get_app_prompt · extensions_list · extension_command · demo_open</td>
-    <td width="33%" valign="top"><h4>Controls</h4>Apps per agent · single tools · profiles · start policies · hooks · secrets · tracing · activity log</td>
-    <td width="33%" valign="top"><h4>Transports</h4>stdio · local HTTP at <code>127.0.0.1:5625/mcp</code> with an access token · Claude Code, Codex, Cursor and Antigravity</td>
+    <td width="33%" valign="top"><h4>Controls</h4>Apps per agent · single tools · profiles · start policies · hooks · secrets · tracing · activity log · 26 themes · interface size</td>
+    <td width="33%" valign="top"><h4>Transports</h4>stdio · local HTTP at <code>127.0.0.1:5625/mcp</code> with an access token · Claude Code, Codex, Cursor, Antigravity and Grok</td>
   </tr>
 </table>
 
@@ -82,11 +82,11 @@ FormMCP suggests; FormPortal installs. The agent sees one short list and loads o
 ```sh
 ./formmcp cli apps                        # the family list as JSON
 ./formmcp cli reach                       # how each app's server would be started on this computer
-./formmcp cli agents install              # add FormMCP to Claude Code, Codex, Cursor and Antigravity
-./formmcp mcp                             # MCP server on stdio for Claude Code, Codex, Cursor and Antigravity
+./formmcp cli agents install              # add FormMCP to Claude Code, Codex, Cursor, Antigravity and Grok
+./formmcp mcp                             # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
 ```
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. See [`AGENTS.md`](AGENTS.md).
+`.mcp.json` (read by Claude Code and Grok), `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. See [`AGENTS.md`](AGENTS.md).
 
 ## Extensions
 
@@ -99,7 +99,7 @@ FormMCP loads extensions made to the Form Extension Contract (API 1): FormPortal
 - **Pass-through:** `call_app` returns an app's own result unchanged, so the tools are always the running app's.
 - **Window:** vanilla TypeScript and Vite with zero runtime dependencies, painted complete in its first frame.
 - **Local only:** HTTP binds 127.0.0.1, checks Host and Origin, and needs a token on every request.
-- **Tested:** 57 Rust tests (family list and its generator, catalogue keys, reach, the MCP server over stdio and HTTP, the agents' files, finding Claude Code).
+- **Tested:** 75 Rust tests (family list and its generator, catalogue keys, reach, the MCP server over stdio and HTTP, the agents' files, finding Claude Code).
 
 ## Download
 
@@ -150,7 +150,7 @@ On Windows run `formmcp_oc_install.bat`, then `formmcp.bat`. Form app checkouts 
 | `FORMMCP_HOME` | Where settings, the activity log and the access token are kept |
 
 > [!IMPORTANT]
-> **Status:** released. FormMCP is built and bundled for macOS, Windows and Linux and has been tested on all three. In a plain browser the window shows the family list only; its live panels need the desktop shell. See [`.docs/wiki/Architecture.md`](.docs/wiki/Architecture.md).
+> **Status:** live. FormMCP is built and released for macOS, Windows and Linux. In a plain browser the window shows the family list only; its live panels need the desktop shell. See [`.docs/wiki/Architecture.md`](.docs/wiki/Architecture.md).
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to formcompiler. See [`.docs/BRANCHING.md`](.docs/BRANCHING.md) and [`AGENTS.md`](AGENTS.md).
 
@@ -181,4 +181,4 @@ Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
 FormMCP is licensed under the GNU General Public License v3.0 ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md).
 
-<sub>Claude Code is a product of Anthropic, Codex of OpenAI, Cursor of Anysphere and Antigravity of Google; they are named only as the agent clients FormMCP connects to. FormMCP is not affiliated with or endorsed by them.</sub>
+<sub>Claude Code is a product of Anthropic, Codex of OpenAI, Cursor of Anysphere, Antigravity of Google and Grok of xAI; they are named only as the agent clients FormMCP connects to. FormMCP is not affiliated with or endorsed by them.</sub>
