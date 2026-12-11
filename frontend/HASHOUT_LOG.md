@@ -14,6 +14,13 @@ Last updated: 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions me
 
 Grok gets a card like the other four and a row in the Apps for picker; the extension commands that take an agent name it. Five cards in one row leave each about 100 px at the window's smallest width, so the row became a grid of columns at least 156 px wide: five side by side in the default 900 px window, three and two in a narrow one. The columns depend on the width only, so the cards never move while the window runs.
 
+### styles/app.css · each client card keeps its name whole
+- refers-to: frontend/src/styles/app.css :: .client, .client-name, .client .btn
+- kind: fix
+- logged: unreleased · 2026-12-11
+
+With five cards in the default window each is about 165 px wide, and the name beside the Connect button was cut ("Claude C..."). The name now has the card's first row to itself; the state and a smaller Connect button (24 px, small type) share the second. The card is 64 px tall, fixed, so a longer state or Disconnect never changes its size.
+
 ## Unreleased · Licences in the footer {#notices}
 
 ### index.html, notices.ts, styles/app.css · the third-party notices in the window
