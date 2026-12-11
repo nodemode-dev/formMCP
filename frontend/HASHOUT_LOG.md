@@ -2,57 +2,57 @@
 
 Living log for formMCP's window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.15.1
-Last updated: 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
+Current build version: v0.16.0
+Last updated: 2026-12-11 · v0.16.0 a fifth client card, Grok, and cards that keep their names whole; 26 themes, FORM-DARK and FormMCP's accent in a Settings panel; the interface size engine, its Settings row and the zoom keys; the applications menu notice and switch; About shows the version; 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
 
-## Unreleased · the FormAI suite release {#form-suite}
+## v0.16.0 · the FormAI suite release {#v0-16-0}
 
 ### index.html, main.ts, ext/extensions.ts, styles/app.css · a fifth client card, Grok
 - refers-to: frontend/index.html :: .sub, .clients [data-client="grok"], #agent · frontend/src/main.ts :: AGENTS · frontend/src/ext/extensions.ts :: AGENT_LABELS, COMMANDS · frontend/src/styles/app.css :: .clients
 - kind: change
-- logged: unreleased · 2026-12-11
+- logged: v0.16.0 · 2026-12-11
 
 Grok gets a card like the other four and a row in the Apps for picker; the extension commands that take an agent name it. Five cards in one row leave each about 100 px at the window's smallest width, so the row became a grid of columns at least 156 px wide: five side by side in the default 900 px window, three and two in a narrow one. The columns depend on the width only, so the cards never move while the window runs.
 
 ### styles/app.css · each client card keeps its name whole
 - refers-to: frontend/src/styles/app.css :: .client, .client-name, .client .btn
 - kind: fix
-- logged: unreleased · 2026-12-11
+- logged: v0.16.0 · 2026-12-11
 
 With five cards in the default window each is about 165 px wide, and the name beside the Connect button was cut ("Claude C..."). The name now has the card's first row to itself; the state and a smaller Connect button (24 px, small type) share the second. The card is 64 px tall, fixed, so a longer state or Disconnect never changes its size.
 
 ### family-themes.ts, settings.ts, main.ts, index.html, tokens.css, app.css · 26 themes, FORM-DARK and FormMCP's accent
 - refers-to: frontend/src/family-themes.ts :: THEMES, DEFAULT_THEME, DEFAULT_ACCENT, accentInk, applyTheme, setTheme, setAccent · frontend/src/settings.ts :: mountSettings, OTHERS · frontend/src/main.ts :: applyTheme, mountSettings · frontend/index.html :: #settings-toggle, #settings, #theme-pick, #accent-pick, #accent-reset · frontend/src/styles/tokens.css :: --accent-color, --accent-ink, --accent-soft, :root[data-oled], body.theme-light · frontend/src/styles/app.css :: .switch-track::after, .safety-form input[type="color"], .settings
 - kind: change
-- logged: unreleased · 2026-12-11
+- logged: v0.16.0 · 2026-12-11
 
 The window had one dark look and followed the system's light setting. It now offers the family's 26 themes (`family-themes.ts`, the family file with two app lines changed: `DEFAULT_ACCENT` is FormMCP's hue `#9fe7ff` from the family's app-hues list, and the theme kept under the id `github-dark` is labelled Harbor Dark, because CONTRIBUTING.md keeps other products' names out of theme names). formMCP had no themes of its own, so all 26 come from the family set: six light, FORM-DARK and AMOLED Black among them. FORM-DARK is the default. The family variables are formMCP's own (`--bg-*`, `--border-*`, `--text-*`), so they apply as they are; the light-only control and sheen values moved from the `prefers-color-scheme` block to `body.theme-light`, which `applyTheme` sets. The AMOLED themes (`data-oled`) also make the floating surfaces (`--float`, `--glass-solid`) `#000000`, so menus and dialogs are true black too. `--accent-soft` is mixed from the chosen accent; `--accent-ink` (black or white by contrast, from `accentInk`) colours the knob of a switch that is on, the one mark drawn on the full accent. The choice is kept in localStorage under the family key with the family's appearance version; formMCP saved no look before, so nobody has a choice to keep, and everyone starts in FORM-DARK, including people whose system is set to light (they pick Light, Paper or another light theme once). `applyTheme` runs first in `main.ts` while the body is still hidden by `booting`, so the first frame is already themed. Settings is a new panel beside Profiles and Safety, built from the Safety panel's classes, that works in a browser preview too; opening it closes Profiles, Safety and Demos, and opening one of those closes it. The demos run this same `main.ts`, and their pages have no Settings panel, so `mountSettings` does nothing there; they take the theme.
 
 ### ui-scale.ts, main.ts · the interface size engine
 - refers-to: frontend/src/ui-scale.ts :: UI_SCALE_PRESETS, clampScale, readScale, bootScale, setScale, syncScale, zoomIn, zoomOut, zoomReset, scaleChord · frontend/src/main.ts :: bootScale
 - kind: change
-- logged: unreleased · 2026-12-11
+- logged: v0.16.0 · 2026-12-11
 
 The family's `ui-scale.ts`, copied as it is. In the app the shell applies the scale before the page paints, so `bootScale` does nothing there; in a browser preview it sets CSS zoom from localStorage. `bootScale` runs first in `main.ts`, before the theme and before any node is built. formMCP had no zoom or size setting of its own, so there is nothing to carry over.
 
 ### settings.ts, index.html, main.ts, app.css · Interface size in Settings, and the zoom keys
 - refers-to: frontend/src/settings.ts :: mountScale, mountScaleKeys · frontend/index.html :: #scale-pick, #scale-custom, .settings-hint · frontend/src/main.ts :: mountScaleKeys · frontend/src/styles/app.css :: .settings .safety-body, .settings .safety-row, .settings .safety-form, .settings-hint
 - kind: change
-- logged: unreleased · 2026-12-11
+- logged: v0.16.0 · 2026-12-11
 
 Settings has an Interface size row: the family presets (75, 90, 100, 110, 125, 150%) in a select, with Custom, and a number field for any size from 50 to 200% (a value out of range is pulled in and shown as applied). The field always shows the current size, so nothing appears or goes when Custom is picked. Ctrl or Cmd with `+`, `-` and `0` go through `scaleChord` everywhere in the window, the demos included; formMCP has no canvas or other use for those keys. The macOS menu's Zoom items send `formmcp:zoom` and the window runs the same `zoomIn`, `zoomOut` and `zoomReset`, so the keys and the menu share one path and the menu items carry no accelerators of their own (the key would otherwise zoom twice). Each change and the startup read (`syncScale`) update both controls in place. Checked in a browser at 75% and 150% (the 150% case as the minimum 560 by 560 window, which the page zoom makes a 373 px wide page): the two Settings rows wrap there, and the rows are a column of fixed-size boxes rather than grid rows, because grid rows took the height of the unwrapped line and the second line overlapped the next row.
 
 ### desktop-entry.ts, index.html, main.ts, app.css · the applications menu notice and switch
 - refers-to: frontend/src/desktop-entry.ts :: mountDesktopEntry · frontend/index.html :: #menu-row, #menu-switch, #menu-notice, #menu-notice-remove, #menu-notice-close · frontend/src/main.ts :: mountDesktopEntry · frontend/src/styles/app.css :: .menu-notice, .menu-notice-text
 - kind: change
-- logged: unreleased · 2026-12-11
+- logged: v0.16.0 · 2026-12-11
 
 At start the window asks `desktop_entry_status` once. When the shell has just added the entry (`added`), one notice says so, with Remove (turns it off through `desktop_entry_set(false)`, which also takes the entry and its icons out) and Close. formMCP had no toast or notice component, so the notice is one fixed card at the bottom of the window on the `--z-toast` layer: it covers nothing that moves and shifts no layout when it appears. Settings gets a Linux row with the switch "Add to the applications menu (AppImage)", shown only when the shell says the window runs from an AppImage; the row sits in the Settings panel, closed at start, so showing it moves nothing on screen. In a browser preview and in the demos (no Settings row there) nothing is asked.
 
 ### index.html, main.ts, app.css · About shows the version
 - refers-to: frontend/index.html :: #notices, .notices-about, #about-version, #notices-toggle · frontend/src/main.ts :: __APP_VERSION__ · frontend/src/styles/app.css :: .notices, .notices-about
 - kind: change
-- logged: unreleased · 2026-12-11
+- logged: v0.16.0 · 2026-12-11
 
 formMCP has one window and no home or start screen, so the family's home side panel header does not apply. Its footer's Licences panel becomes About and licences: a first line names FormMCP, its version (`__APP_VERSION__`, the version the header already shows, taken from package.json at build time) and nodemode.ai, above the licence note and the notices. The panel gained a grid row for that line; its height is unchanged.
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.16.0 · 2026-12-11
+
+The FormAI suite release: Grok joins the agents, Windows starts are safer, and the window gets themes, an interface size and an applications menu entry on Linux.
+
+### Added
+
+- Grok (xAI's Grok Build) is the fifth agent FormMCP connects. Press Connect on the Grok card, or run `formmcp-cli agents install grok`: FormMCP writes its entry to `~/.grok/config.toml` the same careful way it writes Codex's file, keeping every other setting and a backup. Grok has its own switches and profiles in Apps for, and a session whose name holds "grok" counts as Grok. Grok also reads a project's `.mcp.json`, so this repository's serves it as it is.
+- 26 themes in a new Settings panel, six of them light, with FORM-DARK and AMOLED Black (true black, menus included). New windows start in FORM-DARK with FormMCP's own accent, a light cyan, and the accent can be changed or put back. Text and marks drawn on the accent turn black or white for contrast. FormMCP saved no look before and followed the system's light or dark setting; it now starts in FORM-DARK for everyone, and a light theme is one pick away in Settings.
+- Interface size in Settings: 75, 90, 100, 110, 125 or 150%, or any size from 50 to 200%. Ctrl or Cmd with `+`, `-` and `0` change it, and on macOS the View menu has Zoom In, Zoom Out and Actual Size. The size is kept and applied before the window first shows, with sharp text.
+- On Linux, the AppImage adds FormMCP to your applications menu, with its icons, the first time it starts, and keeps the entry pointing at the AppImage. A notice says so and offers Remove; the switch "Add to the applications menu (AppImage)" in Settings turns it off or on at any time. deb and rpm installs keep their own entry.
+- About and licences, in the footer, names FormMCP's version.
+- A Claude Code card that reads Not installed gives Claude Code's install line for your system. FormMCP knows each agent's official install line and looks for Grok in its install folders.
+- Demo 1 shows Grok. All three demos are rebuilt for this version.
+
+### Fixed
+
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMMCP_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- On Windows, FormMCP no longer hands unchecked words to the command interpreter when it runs `claude` (npm's `claude.cmd`): it starts the program the shim names directly, gives spaced paths by their short names, and otherwise refuses with the reason and names `FORMMCP_CLAUDE_BIN` to point at `claude.exe`.
+- Each agent card keeps its name whole with five cards in the window.
+
+FormMCP's own ports are unchanged (the window on 5620, HTTP on 5625), and the family list states no app ports, so the family's port moves need no change here.
+
 ## v0.15.1 · 2026-11-30
 
 A small fix release for Windows. 0.15.0 was never published, so this release also carries everything listed under 0.15.0 below.
