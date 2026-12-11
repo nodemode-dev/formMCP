@@ -5,7 +5,7 @@ import { RECORDING, SAMPLE_TOKENS, ctx, recordedLabel } from "./scenario";
 
 const ICONS = import.meta.glob("../../../demo/assets/media/icons/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const MINUTE = 60000;
-const AGENTS = ["claude", "codex", "cursor", "antigravity", "other"];
+const AGENTS = ["claude", "codex", "cursor", "antigravity", "grok", "other"];
 const CALLS = ["call_app", "app_tools", "family_apps", "suggest_app"];
 const pending: Promise<unknown>[] = [];
 
