@@ -21,6 +21,13 @@ Grok joins Claude Code, Codex, Cursor and Antigravity in the bundle's short desc
 
 The AppImage carries libwayland-client, -cursor, -egl and -server from the build machine; a newer system's Mesa EGL driver needs its own newer copy, and with the bundled one found first WebKitGTK stops at start with `EGL_BAD_PARAMETER`. The family's fix (FormVis 2.10.1) is copied as it is, with `FORMMCP_BUNDLED_WAYLAND=1` as the opt-out and `formmcp:` in its one message: when `APPDIR` is set and the AppImage carries a Wayland library the system also has for this processor, the window starts itself once more with the system's copies in `LD_PRELOAD`. It runs in `run` right after the `mcp` branch, so `formmcp mcp` from an AppImage (an agent's stdio server, no window) is never started twice, and before `reveal::mark_launch`, so the splash timing counts from the start that stays. deb, rpm and the other systems do nothing.
 
+### ui_scale.rs, lib.rs, build.rs, capabilities · the interface size is the window's page zoom
+- refers-to: src/ui_scale.rs :: saved, apply, ui_scale_get, ui_scale_set · src/lib.rs :: run (on_page_load, invoke_handler) · build.rs :: COMMANDS · capabilities/default.json :: allow-ui-scale-get, allow-ui-scale-set, core:webview:allow-set-webview-zoom
+- kind: change
+- logged: unreleased · 2026-12-11
+
+The family's `ui_scale.rs`, copied as it is: the scale (50 to 200%) is kept in `ui-scale.json` in the app's config folder and applied with the web view's own zoom, so text stays sharp and each monitor's scaling still applies on top. `on_page_load` applies it to every web view as its page loads (the main window, a reload, a demo window), so nothing paints at the wrong size first; the splash is left at 100%, because it is a fixed 360 by 200 card that a larger zoom would clip. The window had no page load handler before, so there is nothing to chain.
+
 ## Unreleased · the notices ship with the app {#notices}
 
 ### tauri.conf.json, lib.rs, build.rs, capabilities · THIRD-PARTY-NOTICES.txt is a resource and a command

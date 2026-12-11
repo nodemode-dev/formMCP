@@ -28,6 +28,13 @@ With five cards in the default window each is about 165 px wide, and the name be
 
 The window had one dark look and followed the system's light setting. It now offers the family's 26 themes (`family-themes.ts`, the family file with two app lines changed: `DEFAULT_ACCENT` is FormMCP's hue `#9fe7ff` from the family's app-hues list, and the theme kept under the id `github-dark` is labelled Harbor Dark, because CONTRIBUTING.md keeps other products' names out of theme names). formMCP had no themes of its own, so all 26 come from the family set: six light, FORM-DARK and AMOLED Black among them. FORM-DARK is the default. The family variables are formMCP's own (`--bg-*`, `--border-*`, `--text-*`), so they apply as they are; the light-only control and sheen values moved from the `prefers-color-scheme` block to `body.theme-light`, which `applyTheme` sets. The AMOLED themes (`data-oled`) also make the floating surfaces (`--float`, `--glass-solid`) `#000000`, so menus and dialogs are true black too. `--accent-soft` is mixed from the chosen accent; `--accent-ink` (black or white by contrast, from `accentInk`) colours the knob of a switch that is on, the one mark drawn on the full accent. The choice is kept in localStorage under the family key with the family's appearance version; formMCP saved no look before, so nobody has a choice to keep, and everyone starts in FORM-DARK, including people whose system is set to light (they pick Light, Paper or another light theme once). `applyTheme` runs first in `main.ts` while the body is still hidden by `booting`, so the first frame is already themed. Settings is a new panel beside Profiles and Safety, built from the Safety panel's classes, that works in a browser preview too; opening it closes Profiles, Safety and Demos, and opening one of those closes it. The demos run this same `main.ts`, and their pages have no Settings panel, so `mountSettings` does nothing there; they take the theme.
 
+### ui-scale.ts, main.ts · the interface size engine
+- refers-to: frontend/src/ui-scale.ts :: UI_SCALE_PRESETS, clampScale, readScale, bootScale, setScale, syncScale, zoomIn, zoomOut, zoomReset, scaleChord · frontend/src/main.ts :: bootScale
+- kind: change
+- logged: unreleased · 2026-12-11
+
+The family's `ui-scale.ts`, copied as it is. In the app the shell applies the scale before the page paints, so `bootScale` does nothing there; in a browser preview it sets CSS zoom from localStorage. `bootScale` runs first in `main.ts`, before the theme and before any node is built. formMCP had no zoom or size setting of its own, so there is nothing to carry over.
+
 ## Unreleased · Licences in the footer {#notices}
 
 ### index.html, notices.ts, styles/app.css · the third-party notices in the window

@@ -4,7 +4,9 @@ import { demoCommand, mountDemos } from "./demos";
 import { mountNotices } from "./notices";
 import { applyTheme } from "./family-themes";
 import { mountSettings } from "./settings";
+import { bootScale } from "./ui-scale";
 
+bootScale();
 applyTheme();
 
 type App = (typeof family.apps)[number];

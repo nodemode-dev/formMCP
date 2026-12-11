@@ -1,6 +1,7 @@
 mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
+mod ui_scale;
 
 use std::borrow::Cow;
 use std::sync::Mutex;
@@ -443,6 +444,11 @@ pub fn run() {
     reveal::mark_launch();
     tauri::Builder::default()
         .manage(Http::default())
+        .on_page_load(|webview, _| {
+            if webview.label() != "splash" {
+                ui_scale::apply(webview);
+            }
+        })
         .register_asynchronous_uri_scheme_protocol("formext", |_ctx, request, responder| {
             std::thread::spawn(move || responder.respond(formext_file(&request)));
         })
@@ -464,7 +470,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![reveal::app_ready, snapshot, set_expose, set_for, tool_list, tool_load, set_tool, http_switch, http_token, http_rotate, connect, log_tail, set_start, profile_use, profile_save, profile_delete, profile_export, profile_import, safety, secret_set, secret_remove, safety_switch, hook_set, telemetry_set, verify_trust, extensions_list, extensions_stamp, extension_requests, extension_beat, extension_finish, extension_save, open_portal, settings_mark, settings_restore, open_demo, notices])
+        .invoke_handler(tauri::generate_handler![reveal::app_ready, snapshot, set_expose, set_for, tool_list, tool_load, set_tool, http_switch, http_token, http_rotate, connect, log_tail, set_start, profile_use, profile_save, profile_delete, profile_export, profile_import, safety, secret_set, secret_remove, safety_switch, hook_set, telemetry_set, verify_trust, extensions_list, extensions_stamp, extension_requests, extension_beat, extension_finish, extension_save, open_portal, settings_mark, settings_restore, open_demo, notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set])
         .run(tauri::generate_context!())
         .expect("formMCP could not start its window");
 }
