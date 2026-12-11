@@ -14,6 +14,13 @@ Last updated: 2026-11-30 · v0.15.1 no shell changes beyond the version; v0.15.0
 
 Grok joins Claude Code, Codex, Cursor and Antigravity in the bundle's short description and the crate's description. The shell's commands take the agent list from the core (`CLIENTS`, `CLIENT_KEYS`), so `snapshot`, `connect`, `set_for` and the profile commands know Grok with no change here.
 
+### system_wayland.rs, lib.rs · the Linux AppImage uses the system's Wayland libraries
+- refers-to: src/system_wayland.rs :: use_system_wayland, system_dirs, fits, preloaded · src/lib.rs :: run
+- kind: fix
+- logged: unreleased · 2026-12-11
+
+The AppImage carries libwayland-client, -cursor, -egl and -server from the build machine; a newer system's Mesa EGL driver needs its own newer copy, and with the bundled one found first WebKitGTK stops at start with `EGL_BAD_PARAMETER`. The family's fix (FormVis 2.10.1) is copied as it is, with `FORMMCP_BUNDLED_WAYLAND=1` as the opt-out and `formmcp:` in its one message: when `APPDIR` is set and the AppImage carries a Wayland library the system also has for this processor, the window starts itself once more with the system's copies in `LD_PRELOAD`. It runs in `run` right after the `mcp` branch, so `formmcp mcp` from an AppImage (an agent's stdio server, no window) is never started twice, and before `reveal::mark_launch`, so the splash timing counts from the start that stays. deb, rpm and the other systems do nothing.
+
 ## Unreleased · the notices ship with the app {#notices}
 
 ### tauri.conf.json, lib.rs, build.rs, capabilities · THIRD-PARTY-NOTICES.txt is a resource and a command

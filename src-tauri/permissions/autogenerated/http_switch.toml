@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-http-switch"
+description = "Enables the http_switch command without any pre-configured scope."
+commands.allow = ["http_switch"]
+
+[[permission]]
+identifier = "deny-http-switch"
+description = "Denies the http_switch command without any pre-configured scope."
+commands.deny = ["http_switch"]

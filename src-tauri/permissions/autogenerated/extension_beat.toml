@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-extension-beat"
+description = "Enables the extension_beat command without any pre-configured scope."
+commands.allow = ["extension_beat"]
+
+[[permission]]
+identifier = "deny-extension-beat"
+description = "Denies the extension_beat command without any pre-configured scope."
+commands.deny = ["extension_beat"]

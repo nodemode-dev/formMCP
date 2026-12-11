@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-safety-switch"
+description = "Enables the safety_switch command without any pre-configured scope."
+commands.allow = ["safety_switch"]
+
+[[permission]]
+identifier = "deny-safety-switch"
+description = "Denies the safety_switch command without any pre-configured scope."
+commands.deny = ["safety_switch"]

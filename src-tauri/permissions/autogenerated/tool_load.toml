@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tool-load"
+description = "Enables the tool_load command without any pre-configured scope."
+commands.allow = ["tool_load"]
+
+[[permission]]
+identifier = "deny-tool-load"
+description = "Denies the tool_load command without any pre-configured scope."
+commands.deny = ["tool_load"]

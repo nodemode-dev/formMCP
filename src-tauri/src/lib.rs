@@ -1,4 +1,6 @@
 mod reveal;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 
 use std::borrow::Cow;
 use std::sync::Mutex;
@@ -436,6 +438,8 @@ pub fn run() {
         };
         std::process::exit(code);
     }
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     tauri::Builder::default()
         .manage(Http::default())

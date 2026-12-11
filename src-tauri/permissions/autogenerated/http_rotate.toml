@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-http-rotate"
+description = "Enables the http_rotate command without any pre-configured scope."
+commands.allow = ["http_rotate"]
+
+[[permission]]
+identifier = "deny-http-rotate"
+description = "Denies the http_rotate command without any pre-configured scope."
+commands.deny = ["http_rotate"]
