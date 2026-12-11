@@ -17,7 +17,7 @@
         <img class="mark" src="/formmcp.png" width="32" height="32" alt="" />
         <div class="title">
           <h1 translate="no">formMCP</h1>
-          <p class="sub">One connection from Claude Code, Codex, Cursor and Antigravity to the Form family</p>
+          <p class="sub">One connection from Claude Code, Codex, Cursor, Antigravity and Grok to the Form family</p>
         </div>
         <span class="version" id="version" translate="no"></span>
         <button class="btn btn-small demos-toggle" id="demos-toggle" type="button" aria-expanded="false" aria-controls="demos" data-demos-toggle>
@@ -46,6 +46,11 @@
           <span class="client-state" data-state></span>
           <button class="btn" type="button" data-connect disabled>Connect</button>
         </div>
+        <div class="client" data-client="grok">
+          <span class="client-name" translate="no">Grok</span>
+          <span class="client-state" data-state></span>
+          <button class="btn" type="button" data-connect disabled>Connect</button>
+        </div>
       </section>
       <section class="http" aria-label="HTTP">
         <span class="http-name">HTTP</span>
@@ -67,6 +72,7 @@
             <option value="codex">Codex</option>
             <option value="cursor">Cursor</option>
             <option value="antigravity">Antigravity</option>
+            <option value="grok">Grok</option>
             <option value="other">Other agents</option>
           </select>
         </label>
@@ -78,6 +84,7 @@
         </label>
         <button class="btn btn-small" id="profiles-toggle" type="button" aria-expanded="false" disabled>Profiles</button>
         <button class="btn btn-small" id="safety-toggle" type="button" aria-expanded="false" disabled>Safety</button>
+        <button class="btn btn-small" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
         <p class="count" id="count" aria-live="polite"></p>
       </div>
       <section class="profiles" id="profiles" aria-label="Profiles" hidden>
@@ -127,6 +134,41 @@
           <ul class="profile-list safety-list" id="safety-list"></ul>
         </div>
       </section>
+      <section class="safety settings" id="settings" aria-label="Settings" hidden>
+        <p class="profile-note">How this window looks on this computer. Agents and their settings are not affected.</p>
+        <div class="safety-body">
+          <div class="safety-row">
+            <span class="safety-label">Theme</span>
+            <div class="safety-form">
+              <select id="theme-pick" aria-label="Theme"></select>
+              <input id="accent-pick" type="color" aria-label="Accent colour" title="Accent colour" />
+              <button class="btn btn-small" id="accent-reset" type="button">Default accent</button>
+            </div>
+          </div>
+          <div class="safety-row">
+            <span class="safety-label">Interface size</span>
+            <div class="safety-form">
+              <select id="scale-pick" aria-label="Interface size">
+                <option value="0.75">75%</option>
+                <option value="0.9">90%</option>
+                <option value="1">100%</option>
+                <option value="1.1">110%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+                <option value="custom">Custom</option>
+              </select>
+              <input id="scale-custom" type="number" min="50" max="200" step="5" inputmode="numeric" aria-label="Interface size in percent, 50 to 200" title="Any size from 50 to 200%" />
+              <span class="settings-hint">% · Ctrl or Cmd with + - 0</span>
+            </div>
+          </div>
+          <div class="safety-row" id="menu-row" hidden>
+            <span class="safety-label">Linux</span>
+            <div class="safety-switches">
+              <button class="switch" id="menu-switch" type="button" role="switch" aria-checked="false" disabled title="Keeps FormMCP in your applications menu, pointing at this AppImage"><span class="switch-track"></span><span class="switch-label">Add to the applications menu (AppImage)</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
       <section class="demos" id="demos" aria-label="Demos" hidden data-demos>
         <p class="profile-note">Demos open in their own window: a sandboxed FormMCP that never reaches your agents, settings, keys or apps. Close it to leave.</p>
         <ul class="demo-cards">
@@ -164,13 +206,19 @@
         </div>
         <ol class="log-list" id="log"></ol>
       </section>
-      <section class="notices" id="notices" aria-label="Licences" hidden>
+      <section class="notices" id="notices" aria-label="About and licences" hidden>
+        <p class="notices-about"><span translate="no">FormMCP</span> <span id="about-version" translate="no"></span> · <span translate="no">by nodemode.ai</span></p>
         <p class="notices-note">formMCP is free software under the GNU General Public License 3.0 only. Below are the licences of the third-party work it ships: the Rust crates, the window's script, the extension kit, the demo media and the Linux libraries.</p>
         <pre class="notices-text" id="notices-text" tabindex="0">Loading the notices...</pre>
       </section>
+      <div class="menu-notice" id="menu-notice" role="status" hidden>
+        <span class="menu-notice-text">FormMCP was added to your applications menu. You can remove it now or turn this off at any time in Settings.</span>
+        <button class="btn btn-small" id="menu-notice-remove" type="button">Remove</button>
+        <button class="btn btn-small" id="menu-notice-close" type="button">Close</button>
+      </div>
       <footer class="foot">
         <span translate="no">by nodemode.ai</span>
-        <button class="btn btn-small notices-toggle" id="notices-toggle" type="button" aria-expanded="false" aria-controls="notices">Licences</button>
+        <button class="btn btn-small notices-toggle" id="notices-toggle" type="button" aria-expanded="false" aria-controls="notices">About and licences</button>
         <span class="source" id="source"></span>
       </footer>
     </div>

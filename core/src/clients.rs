@@ -17,9 +17,10 @@ pub enum Client {
     Codex,
     Cursor,
     Antigravity,
+    Grok,
 }
 
-pub const CLIENTS: [Client; 4] = [Client::Claude, Client::Codex, Client::Cursor, Client::Antigravity];
+pub const CLIENTS: [Client; 5] = [Client::Claude, Client::Codex, Client::Cursor, Client::Antigravity, Client::Grok];
 
 impl Client {
     pub fn label(self) -> &'static str {
@@ -28,6 +29,7 @@ impl Client {
             Client::Codex => "Codex",
             Client::Cursor => "Cursor",
             Client::Antigravity => "Antigravity",
+            Client::Grok => "Grok",
         }
     }
 
@@ -37,6 +39,7 @@ impl Client {
             "codex" => Some(Client::Codex),
             "cursor" => Some(Client::Cursor),
             "antigravity" | "agy" => Some(Client::Antigravity),
+            "grok" | "grok-build" | "grok build" => Some(Client::Grok),
             _ => None,
         }
     }
@@ -114,6 +117,14 @@ fn codex_config() -> PathBuf {
     std::env::var_os("CODEX_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".codex")).join("config.toml")
 }
 
+fn grok_config() -> PathBuf {
+    home().join(".grok").join("config.toml")
+}
+
+fn toml_config(client: Client) -> PathBuf {
+    if client == Client::Grok { grok_config() } else { codex_config() }
+}
+
 fn cursor_config() -> PathBuf {
     home().join(".cursor").join("mcp.json")
 }
@@ -137,6 +148,10 @@ fn older_seen(client: Client) -> Option<String> {
 
 fn which(program: &str) -> Option<PathBuf> {
     programs::find(program)
+}
+
+fn claude_with(claude: &Path, words: &[&str]) -> Result<std::process::Command, String> {
+    programs::start("claude", claude, &words.iter().map(|w| w.to_string()).collect::<Vec<_>>())
 }
 
 fn backup(path: &Path) -> Result<(), String> {
@@ -414,9 +429,14 @@ fn noted(s: Link, program: Option<&str>) -> Option<String> {
 
 fn claude_state() -> (Link, Option<String>, Option<String>) {
     let Some(claude) = which("claude") else {
-        return (Link::NoClient, None, Some("the claude command is not installed on this computer".into()));
+        let how = programs::install_line("claude", programs::Os::current()).map(|line| format!("; install Claude Code with: {line}")).unwrap_or_default();
+        return (Link::NoClient, None, Some(format!("the claude command is not installed on this computer{how}")));
     };
-    match programs::command(&claude).args(["mcp", "get", SERVER_NAME]).current_dir(home()).output() {
+    let mut asking = match claude_with(&claude, &["mcp", "get", SERVER_NAME]) {
+        Ok(started) => started,
+        Err(refused) => return (Link::NotConnected, None, Some(refused)),
+    };
+    match asking.current_dir(home()).output() {
         Ok(out) if out.status.success() && String::from_utf8_lossy(&out.stdout).contains("Scope: User") => {
             let shown = String::from_utf8_lossy(&out.stdout);
             let (s, program) = recorded(shown.lines().find_map(|l| l.trim().strip_prefix("Command:")).map(str::trim));
@@ -456,11 +476,11 @@ fn json_state(client: Client, path: &Path) -> (Link, Option<String>, Option<Stri
 pub fn state(client: Client) -> ClientState {
     let config = match client {
         Client::Claude => None,
-        Client::Codex => Some(codex_config()),
+        Client::Codex | Client::Grok => Some(toml_config(client)),
         Client::Cursor | Client::Antigravity => Some(json_config(client)),
     };
     let (state, program, note) = match (client, &config) {
-        (Client::Codex, Some(path)) => codex_state(path),
+        (Client::Codex | Client::Grok, Some(path)) => codex_state(path),
         (_, Some(path)) => json_state(client, path),
         (_, None) => claude_state(),
     };
@@ -473,20 +493,21 @@ fn write(client: Client, launcher: &Launcher) -> Result<(), String> {
     match client {
         Client::Claude => {
             let claude = which("claude").ok_or("the claude command is not installed")?;
-            let _ = programs::command(&claude).args(["mcp", "remove", SERVER_NAME, "--scope", "user"]).output();
-            let mut command = programs::command(&claude);
-            command.args(["mcp", "add", "--scope", "user", SERVER_NAME]);
+            let mut words: Vec<String> = ["mcp", "add", "--scope", "user", SERVER_NAME].map(String::from).to_vec();
             for (k, v) in &env {
-                command.arg("-e").arg(format!("{k}={v}"));
+                words.extend(["-e".to_string(), format!("{k}={v}")]);
             }
-            command.arg("--").arg(&exe).args(&launcher.args);
+            words.extend(["--".to_string(), exe.clone()]);
+            words.extend(launcher.args.iter().cloned());
+            let mut command = programs::start("claude", &claude, &words)?;
+            let _ = claude_with(&claude, &["mcp", "remove", SERVER_NAME, "--scope", "user"]).map(|mut c| c.output());
             let out = command.output().map_err(|e| e.to_string())?;
             if !out.status.success() {
                 return Err(format!("claude mcp add failed: {}", String::from_utf8_lossy(&out.stderr).trim()));
             }
         }
-        Client::Codex => {
-            let path = codex_config();
+        Client::Codex | Client::Grok => {
+            let path = toml_config(client);
             let text = read_host(&path)?;
             let doc = toml_doc(&path, &text)?;
             let list = launcher.args.iter().map(|a| quote(a)).collect::<Vec<_>>().join(", ");
@@ -543,11 +564,11 @@ fn remove(client: Client) -> Result<(), String> {
     match client {
         Client::Claude => {
             if let Some(claude) = which("claude") {
-                let _ = programs::command(&claude).args(["mcp", "remove", SERVER_NAME, "--scope", "user"]).output();
+                let _ = claude_with(&claude, &["mcp", "remove", SERVER_NAME, "--scope", "user"])?.output();
             }
         }
-        Client::Codex => {
-            let path = codex_config();
+        Client::Codex | Client::Grok => {
+            let path = toml_config(client);
             let text = read_host(&path)?;
             let doc = toml_doc(&path, &text)?;
             if let Some((a, b)) = toml_section(&text, SERVER_NAME) {

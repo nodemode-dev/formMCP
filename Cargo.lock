@@ -1172,11 +1172,12 @@ dependencies = [
 
 [[package]]
 name = "formmcp"
-version = "0.15.1"
+version = "0.16.0"
 dependencies = [
  "formmcp-core",
  "objc2",
  "objc2-app-kit",
+ "serde",
  "serde_json",
  "tauri",
  "tauri-build",
@@ -1184,7 +1185,7 @@ dependencies = [
 
 [[package]]
 name = "formmcp-cli"
-version = "0.15.1"
+version = "0.16.0"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -1194,7 +1195,7 @@ dependencies = [
 
 [[package]]
 name = "formmcp-core"
-version = "0.15.1"
+version = "0.16.0"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",

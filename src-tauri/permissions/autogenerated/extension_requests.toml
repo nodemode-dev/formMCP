@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-extension-requests"
+description = "Enables the extension_requests command without any pre-configured scope."
+commands.allow = ["extension_requests"]
+
+[[permission]]
+identifier = "deny-extension-requests"
+description = "Denies the extension_requests command without any pre-configured scope."
+commands.deny = ["extension_requests"]

@@ -2,8 +2,45 @@
 
 Living log for formMCP's desktop shell. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.15.1
-Last updated: 2026-11-30 · v0.15.1 no shell changes beyond the version; v0.15.0 the notices ship with the app, and small command changes that follow the core's fixes since v0.14.1 (see those commits); 2026-11-20 · v0.14.1 no shell changes; v0.14.0 no shell changes; v0.13.0 no shell changes; 2026-11-19 · v0.12.0 the descriptions name four programs; 2026-11-19 · v0.11.0 no shell changes; 2026-11-11 · v0.10.4 no shell changes; 2026-11-10 · v0.10.3 profile_import stores app ids; 2026-11-10 · v0.10.2 no shell changes; 2026-11-09 · v0.10.0 demo windows, the Help menu and the command list; 2026-11-07 · v0.9.1 no shell changes (Greg's README note on FormPortal updates); v0.9.0 the formext protocol and the extension commands; v0.8.4 no shell changes (demos 2 and 3 in demos/); v0.8.3 the macos-private-api feature; v0.8.2 the splash, the rounded card and the reveal; v0.8.1 no shell changes (real media in the demo); v0.8.0 no shell changes (the browser demo in demo/); 2026-11-04 · v0.7.8 no shell changes (README in the Form family template, Mackin's #6, merged with main); v0.7.7 no shell changes (README only); 2026-11-03 · v0.7.6 the bundle names the publisher and the licence; 2026-10-25 · the safety commands; profiles and start policies; HTTP inside the window, agents and tool switches; the window's commands; the shell, and `formmcp mcp` without a window
+Current build version: v0.16.0
+Last updated: 2026-12-11 · v0.16.0 the descriptions name five programs, the AppImage uses the system's Wayland libraries, the interface size engine and the macOS View menu's zoom items, the AppImage's applications menu entry; 2026-11-30 · v0.15.1 no shell changes beyond the version; v0.15.0 the notices ship with the app, and small command changes that follow the core's fixes since v0.14.1 (see those commits); 2026-11-20 · v0.14.1 no shell changes; v0.14.0 no shell changes; v0.13.0 no shell changes; 2026-11-19 · v0.12.0 the descriptions name four programs; 2026-11-19 · v0.11.0 no shell changes; 2026-11-11 · v0.10.4 no shell changes; 2026-11-10 · v0.10.3 profile_import stores app ids; 2026-11-10 · v0.10.2 no shell changes; 2026-11-09 · v0.10.0 demo windows, the Help menu and the command list; 2026-11-07 · v0.9.1 no shell changes (Greg's README note on FormPortal updates); v0.9.0 the formext protocol and the extension commands; v0.8.4 no shell changes (demos 2 and 3 in demos/); v0.8.3 the macos-private-api feature; v0.8.2 the splash, the rounded card and the reveal; v0.8.1 no shell changes (real media in the demo); v0.8.0 no shell changes (the browser demo in demo/); 2026-11-04 · v0.7.8 no shell changes (README in the Form family template, Mackin's #6, merged with main); v0.7.7 no shell changes (README only); 2026-11-03 · v0.7.6 the bundle names the publisher and the licence; 2026-10-25 · the safety commands; profiles and start policies; HTTP inside the window, agents and tool switches; the window's commands; the shell, and `formmcp mcp` without a window
+
+## v0.16.0 · the FormAI suite release {#v0-16-0}
+
+### tauri.conf.json, Cargo.toml · the descriptions name five programs
+- refers-to: tauri.conf.json :: bundle.shortDescription · Cargo.toml :: package.description
+- kind: change
+- logged: v0.16.0 · 2026-12-11
+
+Grok joins Claude Code, Codex, Cursor and Antigravity in the bundle's short description and the crate's description. The shell's commands take the agent list from the core (`CLIENTS`, `CLIENT_KEYS`), so `snapshot`, `connect`, `set_for` and the profile commands know Grok with no change here.
+
+### system_wayland.rs, lib.rs · the Linux AppImage uses the system's Wayland libraries
+- refers-to: src/system_wayland.rs :: use_system_wayland, system_dirs, fits, preloaded · src/lib.rs :: run
+- kind: fix
+- logged: v0.16.0 · 2026-12-11
+
+The AppImage carries libwayland-client, -cursor, -egl and -server from the build machine; a newer system's Mesa EGL driver needs its own newer copy, and with the bundled one found first WebKitGTK stops at start with `EGL_BAD_PARAMETER`. The family's fix (FormVis 2.10.1) is copied as it is, with `FORMMCP_BUNDLED_WAYLAND=1` as the opt-out and `formmcp:` in its one message: when `APPDIR` is set and the AppImage carries a Wayland library the system also has for this processor, the window starts itself once more with the system's copies in `LD_PRELOAD`. It runs in `run` right after the `mcp` branch, so `formmcp mcp` from an AppImage (an agent's stdio server, no window) is never started twice, and before `reveal::mark_launch`, so the splash timing counts from the start that stays. deb, rpm and the other systems do nothing.
+
+### ui_scale.rs, lib.rs, build.rs, capabilities · the interface size is the window's page zoom
+- refers-to: src/ui_scale.rs :: saved, apply, ui_scale_get, ui_scale_set · src/lib.rs :: run (on_page_load, invoke_handler) · build.rs :: COMMANDS · capabilities/default.json :: allow-ui-scale-get, allow-ui-scale-set, core:webview:allow-set-webview-zoom
+- kind: change
+- logged: v0.16.0 · 2026-12-11
+
+The family's `ui_scale.rs`, copied as it is: the scale (50 to 200%) is kept in `ui-scale.json` in the app's config folder and applied with the web view's own zoom, so text stays sharp and each monitor's scaling still applies on top. `on_page_load` applies it to every web view as its page loads (the main window, a reload, a demo window), so nothing paints at the wrong size first; the splash is left at 100%, because it is a fixed 360 by 200 card that a larger zoom would clip. The window had no page load handler before, so there is nothing to chain.
+
+### lib.rs · Zoom In, Zoom Out and Actual Size in the macOS View menu
+- refers-to: src/lib.rs :: ZOOM_ITEMS, demos_menu
+- kind: change
+- logged: v0.16.0 · 2026-12-11
+
+formMCP sets a menu on macOS only (Linux and Windows windows have no menu bar, and the keys and Settings cover them). The default menu's View submenu is found by its title and gets a separator and the three items; a click sends `formmcp:zoom` with `in`, `out` or `reset` to the main window, which changes the scale through the same code as the keys. The items have no accelerators: the window's own key handler answers Cmd `+`, `-` and `0`, and a menu accelerator as well would zoom twice. When the default menu has no View submenu nothing is added.
+
+### desktop_entry.rs, lib.rs, Cargo.toml, build.rs, capabilities · the AppImage adds itself to the applications menu
+- refers-to: src/desktop_entry.rs :: Spec, Outcome, DesktopEntry, sync, status, set_enabled · src/lib.rs :: DESKTOP, desktop_entry_status, desktop_entry_set, run (setup) · Cargo.toml :: serde · build.rs :: COMMANDS · capabilities/default.json :: allow-desktop-entry-status, allow-desktop-entry-set
+- kind: change
+- logged: v0.16.0 · 2026-12-11
+
+The family's `desktop_entry.rs`, copied as it is (it needs `serde`'s derive, already in the lock file through the core, so `Cargo.lock` only gains the edge). `DESKTOP` names the bundle identifier `ai.nodemode.formmcp`, FormMCP, a one-line comment (the catalogue's summary names three agents, so the comment names the five) and `Development;Utility;`. On Linux the state is managed and `sync` runs in `setup`, which comes after the Wayland restart in `run`; from a deb or rpm, or without `APPIMAGE`, it does nothing. Both commands exist on every system: elsewhere they answer `{ outcome: none, appimage: false, enabled: false, path: "" }`. `desktop_entry_set` answers with the status after the change, so the window shows one shape.
 
 ## Unreleased · the notices ship with the app {#notices}
 

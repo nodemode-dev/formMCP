@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-start"
+description = "Enables the set_start command without any pre-configured scope."
+commands.allow = ["set_start"]
+
+[[permission]]
+identifier = "deny-set-start"
+description = "Denies the set_start command without any pre-configured scope."
+commands.deny = ["set_start"]

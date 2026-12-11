@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-extension-save"
+description = "Enables the extension_save command without any pre-configured scope."
+commands.allow = ["extension_save"]
+
+[[permission]]
+identifier = "deny-extension-save"
+description = "Denies the extension_save command without any pre-configured scope."
+commands.deny = ["extension_save"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-settings-mark"
+description = "Enables the settings_mark command without any pre-configured scope."
+commands.allow = ["settings_mark"]
+
+[[permission]]
+identifier = "deny-settings-mark"
+description = "Denies the settings_mark command without any pre-configured scope."
+commands.deny = ["settings_mark"]

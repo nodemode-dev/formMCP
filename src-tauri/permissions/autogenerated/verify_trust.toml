@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-verify-trust"
+description = "Enables the verify_trust command without any pre-configured scope."
+commands.allow = ["verify_trust"]
+
+[[permission]]
+identifier = "deny-verify-trust"
+description = "Denies the verify_trust command without any pre-configured scope."
+commands.deny = ["verify_trust"]

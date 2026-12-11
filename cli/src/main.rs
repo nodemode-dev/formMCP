@@ -13,9 +13,9 @@ const HELP: &str = "formmcp-cli: formMCP without the window
   suggest <task...>     the apps that fit a task, best first, with the next step (JSON)
   catalog               where the family list comes from now: the signed catalogue, or the bundled list and why
   expose <id> on|off    always list that app's own tools in formMCP's tool list (saved in settings.json)
-  agents [status|install|remove] [claude,codex,cursor,antigravity]
-                        add formMCP to Claude Code, Codex, Cursor and Antigravity for this user account, or take it out
-  for <agent> <id> on|off   offer an app to one agent or not: claude, codex, cursor, antigravity or other (saved in settings.json)
+  agents [status|install|remove] [claude,codex,cursor,antigravity,grok]
+                        add formMCP to Claude Code, Codex, Cursor, Antigravity and Grok for this user account, or take it out
+  for <agent> <id> on|off   offer an app to one agent or not: claude, codex, cursor, antigravity, grok or other (saved in settings.json)
   tool <id> <tool> on|off   offer one of an app's tools or not, to every agent
   tools <id>            the app's tools formMCP last saw, and which are off (JSON)
   start <id> demand|session|keep   when the app's server starts: when first needed and stopped after
@@ -282,7 +282,7 @@ fn main() -> ExitCode {
             };
             if let Some(a) = agent {
                 if !settings::CLIENT_KEYS.contains(&a) {
-                    eprintln!("formmcp: there is no agent {a:?}; use claude, codex, cursor, antigravity or other");
+                    eprintln!("formmcp: there is no agent {a:?}; use claude, codex, cursor, antigravity, grok or other");
                     return ExitCode::FAILURE;
                 }
             }
@@ -414,7 +414,7 @@ fn main() -> ExitCode {
                     if !settings::profile_name_ok(name) {
                         Err(format!("{name:?}: 1 to 40 letters, digits, spaces, hyphens or underscores"))
                     } else if !agent_ok(&from) {
-                        Err(format!("there is no agent {from:?}; use claude, codex, cursor, antigravity or other"))
+                        Err(format!("there is no agent {from:?}; use claude, codex, cursor, antigravity, grok or other"))
                     } else {
                         let profile = saved.profile_from(&from);
                         saved.profiles.insert(name.to_string(), profile.clone());
@@ -466,7 +466,7 @@ fn main() -> ExitCode {
                 Some(list) => match list.split(',').map(|c| Client::parse(c).ok_or_else(|| c.to_string())).collect::<Result<Vec<_>, _>>() {
                     Ok(c) => c,
                     Err(bad) => {
-                        eprintln!("formmcp: there is no client {bad:?}; use claude, codex, cursor or antigravity");
+                        eprintln!("formmcp: there is no client {bad:?}; use claude, codex, cursor, antigravity or grok");
                         return ExitCode::FAILURE;
                     }
                 },

@@ -2,6 +2,13 @@ import family from "../../core/data/family.json";
 import { mountExtensions, watchInvoke } from "./ext/extensions";
 import { demoCommand, mountDemos } from "./demos";
 import { mountNotices } from "./notices";
+import { applyTheme } from "./family-themes";
+import { mountScaleKeys, mountSettings } from "./settings";
+import { bootScale } from "./ui-scale";
+import { mountDesktopEntry } from "./desktop-entry";
+
+bootScale();
+applyTheme();
 
 type App = (typeof family.apps)[number];
 type Filter = "all" | "mcp";
@@ -9,7 +16,7 @@ type Filter = "all" | "mcp";
 declare const __APP_VERSION__: string;
 
 const STATES: Record<string, string> = { live: "Live", public: "Public", prelaunch: "Coming" };
-const AGENTS: Record<string, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", antigravity: "Antigravity", other: "other agents" };
+const AGENTS: Record<string, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", antigravity: "Antigravity", grok: "Grok", other: "other agents" };
 const START_LABELS: [string, string][] = [["demand", "Start on demand"], ["session", "Start with the session"], ["keep", "Keep running"]];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""): HTMLElementTagNameMap[K] {
@@ -90,6 +97,7 @@ const rows = family.apps.map((app) => ({ app, node: row(app) }));
 list.append(...rows.map((r) => r.node));
 
 (document.getElementById("version") as HTMLElement).textContent = `v${__APP_VERSION__}`;
+setText(document.getElementById("about-version"), `v${__APP_VERSION__}`);
 (document.getElementById("source") as HTMLElement).textContent = `List from ${family.source.repository}`;
 
 const chips = Array.from(document.querySelectorAll<HTMLButtonElement>(".chip"));
@@ -775,6 +783,9 @@ if (invoke) {
 
 mountDemos(invoke, (text) => setText(status, text));
 mountNotices(invoke);
+mountSettings((text) => setText(status, text));
+mountScaleKeys();
+mountDesktopEntry(invoke, (text) => setText(status, text));
 mountExtensions({ invoke, refresh, family: family.apps, appVersion: __APP_VERSION__, own: demoCommand });
 document.documentElement.classList.remove("booting");
 if (invoke) requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => void invoke("app_ready").catch(() => undefined))));

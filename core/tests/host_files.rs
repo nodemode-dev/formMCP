@@ -245,7 +245,7 @@ fn cursor_remove_keeps_an_mcp_servers_object_the_person_wrote() {
 #[test]
 fn antigravity_is_the_fourth_client_and_its_file_is_under_gemini_config() {
     let scratch = scratch("antigravity-fresh");
-    assert_eq!(clients::CLIENTS.map(Client::label), ["Claude Code", "Codex", "Cursor", "Antigravity"]);
+    assert_eq!(clients::CLIENTS.map(Client::label), ["Claude Code", "Codex", "Cursor", "Antigravity", "Grok"]);
     assert_eq!(Client::parse("Antigravity"), Some(Client::Antigravity));
     assert_eq!(Client::parse("agy"), Some(Client::Antigravity));
     let path = config(&scratch, Client::Antigravity);

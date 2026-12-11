@@ -1,4 +1,9 @@
 mod reveal;
+#[cfg(target_os = "linux")]
+mod desktop_entry;
+#[cfg(target_os = "linux")]
+mod system_wayland;
+mod ui_scale;
 
 use std::borrow::Cow;
 use std::sync::Mutex;
@@ -392,7 +397,10 @@ fn open_demo(app: tauri::AppHandle, id: String) -> Result<(), String> {
     demo_window(&app, &id)
 }
 
+const ZOOM_ITEMS: [(&str, &str); 3] = [("in", "Zoom In"), ("out", "Zoom Out"), ("reset", "Actual Size")];
+
 fn demos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
+    use tauri::Emitter;
     use tauri::menu::{Menu, MenuItem, MenuItemKind, PredefinedMenuItem, HELP_SUBMENU_ID};
     let menu = Menu::default(app)?;
     if let Some(MenuItemKind::Submenu(help)) = menu.get(HELP_SUBMENU_ID) {
@@ -403,10 +411,25 @@ fn demos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
             help.append(&MenuItem::with_id(app, format!("demo-{id}"), title.replace("FormMCP demo: ", "Demo: "), true, None::<&str>)?)?;
         }
     }
+    let view = menu.items()?.into_iter().find_map(|item| match item {
+        MenuItemKind::Submenu(sub) if sub.text().is_ok_and(|t| t == "View") => Some(sub),
+        _ => None,
+    });
+    if let Some(view) = view {
+        if !view.items()?.is_empty() {
+            view.append(&PredefinedMenuItem::separator(app)?)?;
+        }
+        for (id, title) in ZOOM_ITEMS {
+            view.append(&MenuItem::with_id(app, format!("zoom-{id}"), title, true, None::<&str>)?)?;
+        }
+    }
     app.set_menu(menu)?;
     app.on_menu_event(|app, event| {
-        if let Some(id) = event.id().as_ref().strip_prefix("demo-") {
+        let id = event.id().as_ref();
+        if let Some(id) = id.strip_prefix("demo-") {
             let _ = demo_window(app, id);
+        } else if let Some(which) = id.strip_prefix("zoom-") {
+            let _ = app.emit_to("main", "formmcp:zoom", which);
         }
     });
     Ok(())
@@ -415,6 +438,40 @@ fn demos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
 #[tauri::command]
 async fn notices(app: tauri::AppHandle) -> Result<String, String> {
     formmcp_core::notices::text(app.path().resource_dir().ok().as_deref())
+}
+
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formmcp",
+    name: "FormMCP",
+    comment: "One MCP connection from Claude Code, Codex, Cursor, Antigravity and Grok to every FormAI app",
+    categories: "Development;Utility;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> Value {
+    json!(desktop_entry::status(&app, &state, &DESKTOP))
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>, on: bool) -> Result<Value, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)?;
+    Ok(json!(desktop_entry::status(&app, &state, &DESKTOP)))
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> Value {
+    json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> Value {
+    let _ = on;
+    desktop_entry_status()
 }
 
 #[tauri::command]
@@ -436,14 +493,26 @@ pub fn run() {
         };
         std::process::exit(code);
     }
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     tauri::Builder::default()
         .manage(Http::default())
+        .on_page_load(|webview, _| {
+            if webview.label() != "splash" {
+                ui_scale::apply(webview);
+            }
+        })
         .register_asynchronous_uri_scheme_protocol("formext", |_ctx, request, responder| {
             std::thread::spawn(move || responder.respond(formext_file(&request)));
         })
         .setup(|app| {
             let handle = app.handle().clone();
+            #[cfg(target_os = "linux")]
+            {
+                app.manage(desktop_entry::DesktopEntry::default());
+                desktop_entry::sync(&handle, &DESKTOP);
+            }
             reveal::round_splash(&handle);
             let window = WebviewWindowBuilder::new(&handle, "main", WebviewUrl::default())
                 .title("FormMCP")
@@ -460,7 +529,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![reveal::app_ready, snapshot, set_expose, set_for, tool_list, tool_load, set_tool, http_switch, http_token, http_rotate, connect, log_tail, set_start, profile_use, profile_save, profile_delete, profile_export, profile_import, safety, secret_set, secret_remove, safety_switch, hook_set, telemetry_set, verify_trust, extensions_list, extensions_stamp, extension_requests, extension_beat, extension_finish, extension_save, open_portal, settings_mark, settings_restore, open_demo, notices])
+        .invoke_handler(tauri::generate_handler![reveal::app_ready, snapshot, set_expose, set_for, tool_list, tool_load, set_tool, http_switch, http_token, http_rotate, connect, log_tail, set_start, profile_use, profile_save, profile_delete, profile_export, profile_import, safety, secret_set, secret_remove, safety_switch, hook_set, telemetry_set, verify_trust, extensions_list, extensions_stamp, extension_requests, extension_beat, extension_finish, extension_save, open_portal, settings_mark, settings_restore, open_demo, notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set, desktop_entry_status, desktop_entry_set])
         .run(tauri::generate_context!())
         .expect("formMCP could not start its window");
 }
