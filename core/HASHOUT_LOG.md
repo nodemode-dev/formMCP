@@ -14,6 +14,13 @@ Last updated: 2026-11-30 · v0.15.1 no engine changes beyond the version; v0.15.
 
 formMCP's finder is its own Rust port of the family's shared finder (`agent_lookup.py` 1.2.0 in the Python apps), so the family's 1.2.0 changes are made here by hand. Grok Build installs into `~/.grok/bin` on macOS and Linux, `%USERPROFILE%\.grok\bin` or `%LOCALAPPDATA%\Programs\grok` on Windows; those folders join the known ones. `INSTALL_LINES` holds each program's official install line per system, the same table as the shared finder's (Cursor's Windows line is `irm 'https://cursor.com/install?win32=true' | iex`). `install_argv` gives the words that run such a line in a terminal: PowerShell on Windows, the login shell elsewhere. formMCP opens no terminal, so it uses the lines only in words: a Claude Code card that reads Not installed now says how to install it.
 
+### programs.rs, clients.rs · a Windows start never goes through cmd.exe unchecked
+- refers-to: core/src/programs.rs :: shim_words, plain_name, batch_file, shim_target, cmd_safe, short_name, start · core/src/clients.rs :: claude_with, claude_state, write, remove
+- kind: change
+- logged: unreleased · 2026-12-11
+
+The only agent program formMCP starts is `claude` (`mcp get`, `mcp add`, `mcp remove`); Codex, Cursor, Antigravity and Grok are set up by editing their files. On Windows `claude` is often npm's `claude.cmd`, and Rust starts a `.cmd` or `.bat` through cmd.exe. `start` follows the shared finder's `start_argv`: anything that is not a batch file (any letter case, trailing dots or spaces, a `::$DATA` name) starts directly; an npm, pnpm or bun shim is read and started as the node or bun script (or the .exe) it names, with no command interpreter at all; any other batch file is started only when `cmd_safe` passes every word (none holds `& | < > ^ ( ) ! % "` or a control character, and a spaced program path is not followed by a spaced or empty word nor holds an `@`). When that check fails only for spaces, every spaced word is given by its Windows short (8.3) name, read with `GetShortPathNameW` from kernel32 (no new dependency); the words are refused only when that is not enough, and the refusal names `FORMMCP_CLAUDE_BIN` as the way to point at `claude.exe`. The words `mcp add` gets are the same as before and in the same order; `remove` before `add` still runs first, and a refusal is now shown where a failed start was ignored. Checked on Linux, and `programs.rs` alone checked for `x86_64-pc-windows-gnu` in a scratch crate (the whole engine needs a MinGW compiler for `ring`, which this machine has not).
+
 ## Unreleased · full third-party licence texts {#notices}
 
 ### setup/notices.py, notices.rs, cli main.rs · THIRD-PARTY-NOTICES.txt is generated and checked

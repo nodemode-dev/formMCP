@@ -139,6 +139,10 @@ fn which(program: &str) -> Option<PathBuf> {
     programs::find(program)
 }
 
+fn claude_with(claude: &Path, words: &[&str]) -> Result<std::process::Command, String> {
+    programs::start("claude", claude, &words.iter().map(|w| w.to_string()).collect::<Vec<_>>())
+}
+
 fn backup(path: &Path) -> Result<(), String> {
     if path.exists() {
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
@@ -417,7 +421,11 @@ fn claude_state() -> (Link, Option<String>, Option<String>) {
         let how = programs::install_line("claude", programs::Os::current()).map(|line| format!("; install Claude Code with: {line}")).unwrap_or_default();
         return (Link::NoClient, None, Some(format!("the claude command is not installed on this computer{how}")));
     };
-    match programs::command(&claude).args(["mcp", "get", SERVER_NAME]).current_dir(home()).output() {
+    let mut asking = match claude_with(&claude, &["mcp", "get", SERVER_NAME]) {
+        Ok(started) => started,
+        Err(refused) => return (Link::NotConnected, None, Some(refused)),
+    };
+    match asking.current_dir(home()).output() {
         Ok(out) if out.status.success() && String::from_utf8_lossy(&out.stdout).contains("Scope: User") => {
             let shown = String::from_utf8_lossy(&out.stdout);
             let (s, program) = recorded(shown.lines().find_map(|l| l.trim().strip_prefix("Command:")).map(str::trim));
@@ -474,13 +482,14 @@ fn write(client: Client, launcher: &Launcher) -> Result<(), String> {
     match client {
         Client::Claude => {
             let claude = which("claude").ok_or("the claude command is not installed")?;
-            let _ = programs::command(&claude).args(["mcp", "remove", SERVER_NAME, "--scope", "user"]).output();
-            let mut command = programs::command(&claude);
-            command.args(["mcp", "add", "--scope", "user", SERVER_NAME]);
+            let mut words: Vec<String> = ["mcp", "add", "--scope", "user", SERVER_NAME].map(String::from).to_vec();
             for (k, v) in &env {
-                command.arg("-e").arg(format!("{k}={v}"));
+                words.extend(["-e".to_string(), format!("{k}={v}")]);
             }
-            command.arg("--").arg(&exe).args(&launcher.args);
+            words.extend(["--".to_string(), exe.clone()]);
+            words.extend(launcher.args.iter().cloned());
+            let mut command = programs::start("claude", &claude, &words)?;
+            let _ = claude_with(&claude, &["mcp", "remove", SERVER_NAME, "--scope", "user"]).map(|mut c| c.output());
             let out = command.output().map_err(|e| e.to_string())?;
             if !out.status.success() {
                 return Err(format!("claude mcp add failed: {}", String::from_utf8_lossy(&out.stderr).trim()));
@@ -544,7 +553,7 @@ fn remove(client: Client) -> Result<(), String> {
     match client {
         Client::Claude => {
             if let Some(claude) = which("claude") {
-                let _ = programs::command(&claude).args(["mcp", "remove", SERVER_NAME, "--scope", "user"]).output();
+                let _ = claude_with(&claude, &["mcp", "remove", SERVER_NAME, "--scope", "user"])?.output();
             }
         }
         Client::Codex => {
