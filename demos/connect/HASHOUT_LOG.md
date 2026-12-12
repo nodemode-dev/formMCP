@@ -2,8 +2,17 @@
 
 Living log for demo 2. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.16.0
-Last updated: 2026-12-11 · v0.16.0 rebuilt for the version it shows and the window's new look (no demo changes; its world keeps four agents); 2026-11-30 · v0.15.1 rebuilt for the version it shows (no demo changes); v0.15.0 rebuilt for the version it shows and the window's Extensions menu cap and hint (no demo changes); 2026-11-20 · v0.14.1 the older Antigravity file note; v0.14.0 four agent programs and FormVis's surfaces; v0.9.1 rebuilt for the version it shows (no demo changes); v0.9.0 rebuilt with the window's Extensions button (empty list: no extension route in a file:// demo); first release of the connecting-agents demo
+Current build version: v0.16.1
+Last updated: 2026-12-11 · v0.16.1 Grok in demo 2; v0.16.0 rebuilt for the version it shows and the window's new look (no demo changes; its world keeps four agents); 2026-11-30 · v0.15.1 rebuilt for the version it shows (no demo changes); v0.15.0 rebuilt for the version it shows and the window's Extensions menu cap and hint (no demo changes); 2026-11-20 · v0.14.1 the older Antigravity file note; v0.14.0 four agent programs and FormVis's surfaces; v0.9.1 rebuilt for the version it shows (no demo changes); v0.9.0 rebuilt with the window's Extensions button (empty list: no extension route in a file:// demo); first release of the connecting-agents demo
+
+## v0.16.1 · Grok in demo 2 {#v0-16-1}
+
+### world.ts, workbench.ts, shim.ts, agent.ts, connect.css, src/index.html · Grok, the fifth agent
+- refers-to: demos/connect/src/world.ts :: ClientKey, LABELS, world.grok, grokPath, isToml, pathOf, fileOf, setFile, stateOf, planConnect, planRemove, baseGrok, reset · demos/connect/src/workbench.ts :: CLIENTS, AGENTS, buildSetup, buildView · demos/connect/src/shim.ts :: seedLog, patched · demos/connect/src/agent.ts :: AGENT_LABEL, clientKey · demos/connect/src/connect.css :: .wb-mrow · demos/connect/src/index.html :: .sub, .clients, #agent
+- kind: change
+- logged: v0.16.1 · 2026-12-11
+
+As in `clients.rs`, Grok's `~/.grok/config.toml` goes through the Codex code path pointed at another file: `isToml` picks the TOML branch of `stateOf`, `planConnect` and `planRemove` for codex and grok, which now read and write through `fileOf` and `setFile` instead of `world.codex`. The virtual home starts with a Grok file holding another server (`team-docs`, with `enabled = true`) and connects Grok on opening, so the file shows `[mcp_servers.formmcp]` beside it; "No file yet" and "Empty file" work for Grok as for Codex, and Save result names it `config.toml`. The window copy has a fifth client card, Grok in Apps for and the five names under the title. The Activity log gains a Grok stdio session (family_apps, suggest_app). Its session name is the stand-in "grok", which `client_key` counts as grok; `clientKey` checks "grok" right after "antigravity", as the engine does. The matrix row had four agent tracks for five cells (four agents and other) since v0.14.0, so its last cell wrapped; it now has six tracks for the six cells.
 
 ## v0.14.1 · the older Antigravity file note {#v0-14-1}
 

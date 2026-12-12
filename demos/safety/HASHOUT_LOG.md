@@ -2,8 +2,17 @@
 
 Living log for demo 3. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.16.0
-Last updated: 2026-12-11 · v0.16.0 rebuilt for the version it shows and the window's new look (no demo changes; its recording keeps four agents); 2026-11-30 · v0.15.1 rebuilt for the version it shows (no demo changes); v0.15.0 rebuilt for the version it shows and the window's Extensions menu cap and hint (no demo changes); 2026-11-20 · v0.14.1 rebuilt for the version it shows (no demo changes); v0.14.0 four agent programs and FormVis's surfaces; v0.9.1 rebuilt for the version it shows (no demo changes); v0.9.0 rebuilt with the window's Extensions button (empty list: no extension route in a file:// demo); first release of the safety and activity demo
+Current build version: v0.16.1
+Last updated: 2026-12-11 · v0.16.1 Grok in demo 3; v0.16.0 rebuilt for the version it shows and the window's new look (no demo changes; its recording keeps four agents); 2026-11-30 · v0.15.1 rebuilt for the version it shows (no demo changes); v0.15.0 rebuilt for the version it shows and the window's Extensions menu cap and hint (no demo changes); 2026-11-20 · v0.14.1 rebuilt for the version it shows (no demo changes); v0.14.0 four agent programs and FormVis's surfaces; v0.9.1 rebuilt for the version it shows (no demo changes); v0.9.0 rebuilt with the window's Extensions button (empty list: no extension route in a file:// demo); first release of the safety and activity demo
+
+## v0.16.1 · Grok in demo 3 {#v0-16-1}
+
+### engine.ts, bench.ts, scenario.ts, src/index.html · Grok, the fifth agent
+- refers-to: demos/safety/src/engine.ts :: CLIENT_NAMES · demos/safety/src/bench.ts :: AGENTS · demos/safety/src/scenario.ts :: RECORDING, CLIENT_NAME, seed · demos/safety/src/index.html :: .clients, #agent
+- kind: change
+- logged: v0.16.1 · 2026-12-11
+
+The window copy has a fifth client card and Grok in the Apps for picker; the bench's agent lists have it before other agents, and an imported log's `"as": "grok"` rows replay as Grok. The recording gains two calls, appended last so the two refused HTTP requests stay after calls 6 and 9: Grok asks `family_apps`, then renders the edit with FormCut's `formcut_render` (a changing tool, so the before hook judges it and FormCut's session start policy applies). Grok's session uses the stand-in name "grok", which the engine's `client_key` counts as grok. All five clients start connected, through demo 1's shim, which knows Grok since v0.16.0.
 
 ## v0.14.0 · four agent programs, FormVis's surfaces {#v0-14-0}
 

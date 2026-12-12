@@ -21,7 +21,7 @@ formMCP/
 
 ## Catalogue, suggestions, exposure and clients (v0.3.0)
 
-`catalog.rs` reads the signed family catalogue (or FormPortal's kept copy) once per session and lays it over the built-in list, with FormPortal's trust model and keys. `suggest.rs` scores a task's words against each app's name, kind, summary and a per-kind word list and adds the next step. `settings.rs` holds the apps whose tools are always shown; `mcp.rs` adds them to `tools/list` under `<id>__<tool>` and routes their calls. `clients.rs` (from FormPortal's `agents.rs`) writes and removes formMCP's entry in Claude Code, Codex and Cursor.
+`catalog.rs` reads the signed family catalogue (or FormPortal's kept copy) once per session and lays it over the built-in list, with FormPortal's trust model and keys. `suggest.rs` scores a task's words against each app's name, kind, summary and a per-kind word list and adds the next step. `settings.rs` holds the apps whose tools are always shown; `mcp.rs` adds them to `tools/list` under `<id>__<tool>` and routes their calls. `clients.rs` (from FormPortal's `agents.rs`) writes and removes formMCP's entry in Claude Code, Codex, Cursor, Antigravity and Grok.
 
 ## Safety and tracing (v0.7.0)
 

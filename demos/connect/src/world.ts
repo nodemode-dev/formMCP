@@ -1,4 +1,4 @@
-export type ClientKey = "claude" | "codex" | "cursor" | "antigravity";
+export type ClientKey = "claude" | "codex" | "cursor" | "antigravity" | "grok";
 export type Link = "connected" | "not-connected" | "taken" | "no-client";
 export type Platform = "macos" | "windows" | "linux";
 export type ShellVar = { name: string; value: string; on: boolean };
@@ -6,7 +6,7 @@ export type Backup = { path: string; at: number; text: string };
 
 export const SERVER_NAME = "formmcp";
 export const PASSED_ENV = ["FORMMCP_DEV_ROOTS", "FORMPORTAL_ROOT", "FORMPORTAL_BIN", "FORMMCP_CATALOG", "FORMAI_CATALOG_PUBKEY"];
-export const LABELS: Record<ClientKey, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", antigravity: "Antigravity" };
+export const LABELS: Record<ClientKey, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", antigravity: "Antigravity", grok: "Grok" };
 
 type ClaudeEntry = { command: string; args: string[]; env: [string, string][] };
 
@@ -26,6 +26,7 @@ export const world = {
   cursor: null as string | null,
   antigravity: null as string | null,
   antigravityOlder: null as string | null,
+  grok: null as string | null,
   backups: [] as Backup[],
   commands: [] as string[],
 };
@@ -62,22 +63,31 @@ export function antigravityOlderPath(): string {
   return join(home(), ".gemini", "antigravity-cli", "mcp_config.json");
 }
 
+export function grokPath(): string {
+  return join(home(), ".grok", "config.toml");
+}
+
+export function isToml(client: ClientKey): boolean {
+  return client === "codex" || client === "grok";
+}
+
 export function olderSeen(client: ClientKey): string | null {
   return client === "antigravity" && world.antigravityOlder !== null && world.antigravity === null ? `an older Antigravity file, ${antigravityOlderPath()}, was seen and left alone; formMCP writes ${antigravityPath()}` : null;
 }
 
 export function pathOf(client: ClientKey): string | null {
-  return client === "codex" ? codexPath() : client === "cursor" ? cursorPath() : client === "antigravity" ? antigravityPath() : null;
+  return client === "codex" ? codexPath() : client === "cursor" ? cursorPath() : client === "antigravity" ? antigravityPath() : client === "grok" ? grokPath() : null;
 }
 
 export function fileOf(client: ClientKey): string | null {
-  return client === "codex" ? world.codex : client === "cursor" ? world.cursor : client === "antigravity" ? world.antigravity : null;
+  return client === "codex" ? world.codex : client === "cursor" ? world.cursor : client === "antigravity" ? world.antigravity : client === "grok" ? world.grok : null;
 }
 
 export function setFile(client: ClientKey, text: string | null): void {
   if (client === "codex") world.codex = text;
   else if (client === "cursor") world.cursor = text;
   else if (client === "antigravity") world.antigravity = text;
+  else if (client === "grok") world.grok = text;
 }
 
 export function quote(text: string): string {
@@ -136,8 +146,8 @@ export function stateOf(client: ClientKey): { state: Link; note: string | null }
     return { state: world.claude ? "connected" : "not-connected", note: null };
   }
   const taken = "another server named formmcp is set up; left alone";
-  if (client === "codex") {
-    const text = world.codex ?? "";
+  if (isToml(client)) {
+    const text = fileOf(client) ?? "";
     const sec = tomlSection(text, SERVER_NAME);
     if (!sec) return { state: "not-connected", note: null };
     return ours(text.slice(sec[0], sec[1])) ? { state: "connected", note: null } : { state: "taken", note: taken };
@@ -167,13 +177,13 @@ export function planConnect(client: ClientKey): Plan {
     if (!world.claudeInstalled) return { text: null, commands: [], error: "the claude command is not installed", backup: false };
     return { text: null, commands: [`claude mcp remove ${SERVER_NAME} --scope user`, claudeAdd()], error: null, backup: false };
   }
-  if (client === "codex") {
-    const text = world.codex ?? "";
+  if (isToml(client)) {
+    const text = fileOf(client) ?? "";
     const envLine = env.length ? `env = { ${env.map(([k, v]) => `${k} = ${quote(v)}`).join(", ")} }\n` : "";
     const block = `[mcp_servers.${SERVER_NAME}]\ncommand = ${quote(exe)}\nargs = [${quote("mcp")}]\n${envLine}startup_timeout_sec = 600\ntool_timeout_sec = 900\n`;
     const sec = tomlSection(text, SERVER_NAME);
     const next = sec ? `${text.slice(0, sec[0])}${block}\n${text.slice(sec[1])}` : !text.trim() ? block : `${text.replace(/\s+$/, "")}\n\n${block}`;
-    return { text: next, commands: [], error: null, backup: world.codex !== null };
+    return { text: next, commands: [], error: null, backup: fileOf(client) !== null };
   }
   const path = pathOf(client) as string;
   const parsed = parseJson(fileOf(client));
@@ -192,8 +202,8 @@ export function planConnect(client: ClientKey): Plan {
 
 export function planRemove(client: ClientKey): Plan {
   if (client === "claude") return { text: null, commands: world.claudeInstalled ? [`claude mcp remove ${SERVER_NAME} --scope user`] : [], error: null, backup: false };
-  if (client === "codex") {
-    const text = world.codex ?? "";
+  if (isToml(client)) {
+    const text = fileOf(client) ?? "";
     const sec = tomlSection(text, SERVER_NAME);
     return sec ? { text: `${text.slice(0, sec[0])}${text.slice(sec[1])}`, commands: [], error: null, backup: true } : { text: null, commands: [], error: null, backup: false };
   }
@@ -281,6 +291,10 @@ export function baseCodex(): string {
   return `approval_policy = "on-request"\nsandbox_mode = "workspace-write"\n\n[mcp_servers.team-docs]\ncommand = ${quote(join(home(), "bin", "team-docs"))}\nargs = ["serve"]\n`;
 }
 
+export function baseGrok(): string {
+  return `[mcp_servers.team-docs]\ncommand = ${quote(join(home(), "bin", "team-docs"))}\nargs = ["serve"]\nenabled = true\n`;
+}
+
 export function baseCursor(): string {
   return `{\n  "mcpServers": {\n    "team-docs": {\n      "command": ${JSON.stringify(join(home(), "bin", "team-docs"))},\n      "args": ["serve"]\n    }\n  }\n}\n`;
 }
@@ -295,10 +309,12 @@ export function reset(platform: Platform): void {
   world.cursor = baseCursor();
   world.antigravity = null;
   world.antigravityOlder = baseCursor();
+  world.grok = baseGrok();
   world.backups = [];
   world.commands = [];
   connect("claude", true);
   connect("codex", true);
+  connect("grok", true);
   world.backups = [];
   world.commands = [];
 }

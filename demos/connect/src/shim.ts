@@ -47,6 +47,9 @@ function seedLog(): void {
   at(33, { event: "session", client: "codex-mcp-client", as: "codex", transport: "stdio", profile: "Read only review" });
   at(33, { event: "call", name: "family_apps", app: null, tool: null, ok: true, ms: 2, as: "codex", transport: "stdio" });
   at(32, { event: "call", name: "call_app", app: "formvis", tool: "add_layer", ok: false, ms: 1, as: "codex", transport: "stdio" });
+  at(26, { event: "session", client: "grok", as: "grok", transport: "stdio" });
+  at(26, { event: "call", name: "family_apps", app: null, tool: null, ok: true, ms: 2, as: "grok", transport: "stdio" });
+  at(25, { event: "call", name: "suggest_app", app: null, tool: null, ok: true, ms: 3, as: "grok", transport: "stdio" });
   at(18, { event: "http-start", port: PORT });
   at(17, { event: "http-refused", reason: "origin is not this computer", status: 403 });
   at(16, { event: "http-refused", reason: "missing or wrong access token", status: 401 });
@@ -84,7 +87,7 @@ const patched = async (cmd: string, args: Args = {}): Promise<unknown> => {
     if (cmd === "snapshot") {
       const snap = out as { apps: Record<string, unknown>[]; clients: unknown[]; http: unknown; formportal: boolean; source: string };
       snap.apps = snap.apps.map((a) => (REACHABLE.includes(String(a.id)) ? { ...a, installed: true, reach: "formportal", version: "simulated" } : a));
-      snap.clients = (["claude", "codex", "cursor", "antigravity"] as ClientKey[]).map(clientRow);
+      snap.clients = (["claude", "codex", "cursor", "antigravity", "grok"] as ClientKey[]).map(clientRow);
       snap.http = { running: server.running, port: PORT, address: address() };
       snap.formportal = true;
     }

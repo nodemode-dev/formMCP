@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.16.1 · 2026-12-11
+
+Demos 2 and 3 show Grok, the fifth agent, as demo 1 and the app already do.
+
+- Demo 2, connecting agents: the virtual home has Grok's `~/.grok/config.toml`, with FormMCP's `[mcp_servers.formmcp]` beside another server, and the Agent setup pane shows it, the change Connect or Disconnect would make, and the backup. The window copy has the Grok card and Grok in Apps for, the Activity log has a Grok session, and What each agent sees has a Grok column.
+- Demo 3, safety and activity: the recording has two Grok calls and a Grok session; fifteen calls from five agents replay.
+- The window's Demos list and the READMEs name the five agents for demo 2. All three demos are rebuilt for this version.
+
 ## v0.16.0 · 2026-12-11
 
 The FormAI suite release: Grok joins the agents, Windows starts are safer, and the window gets themes, an interface size and an applications menu entry on Linux.

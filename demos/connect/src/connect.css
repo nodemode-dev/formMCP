@@ -412,7 +412,7 @@ pre.wb-code {
 
 .wb-mrow {
   display: grid;
-  grid-template-columns: minmax(8em, 1.3fr) repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(8em, 1.3fr) repeat(6, minmax(0, 1fr));
   align-items: center;
   gap: var(--sp-1);
   min-height: 26px;
