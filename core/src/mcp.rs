@@ -286,6 +286,9 @@ fn start_app_server(app: &App, places: &Places, policy: &str, settings: &Setting
     if !app.mcp {
         return Err((format!("{} has no MCP server yet, so there are no tools to reach", app.name), false));
     }
+    if app.id == crate::family::SELF_ID {
+        return Err((format!("{} is this server: its tools are already in this connection", app.name), false));
+    }
     let reach = places.reach(app);
     let Some(route) = reach.route else {
         let how = if reach.installed {
@@ -425,7 +428,11 @@ fn family_apps(gateway: &mut Gateway, args: &Value) -> Value {
         .map(|a| {
             let reach = places.reach(a);
             let via = running.get(&a.id).cloned().or_else(|| reach.route.as_ref().map(|r| r.label().to_string()));
-            json!({ "id": a.id, "name": a.name, "kind": a.kind, "summary": a.summary, "mcp": a.mcp, "state": a.state, "installed": reach.installed, "reach": via })
+            let mut row = json!({ "id": a.id, "name": a.name, "kind": a.kind, "summary": a.summary, "mcp": a.mcp, "state": a.state, "installed": reach.installed, "reach": via });
+            if let Some(android) = a.suite.on_android() {
+                row["android"] = json!(android);
+            }
+            row
         })
         .collect();
     json!({

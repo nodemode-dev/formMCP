@@ -129,7 +129,7 @@ impl Places {
 
     pub fn reach(&self, app: &App) -> Reach {
         let installed = self.installed.contains(&app.id);
-        if !app.mcp {
+        if !app.mcp || app.id == crate::family::SELF_ID {
             return Reach { installed, route: None };
         }
         if let Some((checkout, command)) = self.checkout(app) {

@@ -1,7 +1,9 @@
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 const BUNDLED: &str = include_str!("../data/family.json");
 pub const FAMILY_FORMAT: &str = "formmcp-family";
+pub const SELF_ID: &str = "formmcp";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct App {
@@ -18,6 +20,38 @@ pub struct App {
     pub state: String,
     pub released: bool,
     pub mcp: bool,
+    #[serde(default, skip_serializing_if = "Suite::is_empty")]
+    pub suite: Suite,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Suite {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub android: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mcp: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skills: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub providers: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assistant: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agents: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub menus: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub formslot: Option<Value>,
+}
+
+impl Suite {
+    pub fn is_empty(&self) -> bool {
+        *self == Suite::default()
+    }
+
+    pub fn on_android(&self) -> Option<bool> {
+        self.android.as_ref().and_then(|a| a.get("available")).and_then(Value::as_bool)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

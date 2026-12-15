@@ -89,6 +89,9 @@ fn points(word: &str, app: &App) -> u32 {
 }
 
 fn next_step(app: &App, places: &Places, reach: Option<&str>, installed: bool) -> String {
+    if app.id == crate::family::SELF_ID {
+        return format!("{} is this server: family_apps, suggest_app, app_tools and call_app are its tools.", app.name);
+    }
     if let Some(via) = reach {
         return format!("{} can be reached here ({via}): call app_tools with app {}.", app.name, app.id);
     }

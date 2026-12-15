@@ -8,8 +8,28 @@ OUT = ROOT / "core" / "data" / "family.json"
 KEPT = ROOT / "setup" / "family.spec.json"
 FORMAT = "formmcp-family"
 SPEC_FORMAT = "formai-family"
-SELF = "formMCP"
 USAGE_ERROR = 2
+SUITE_FIELDS = ("android", "mcp", "skills", "providers", "assistant", "agents", "menus", "formslot")
+
+
+def has_mcp(entry):
+    agents = entry.get("agents") or {}
+    if isinstance(agents.get("mcp"), bool):
+        return agents["mcp"]
+    mcp = entry.get("mcp")
+    return bool(mcp.get("available")) if isinstance(mcp, dict) else False
+
+
+def suite(entry):
+    found = {}
+    for key in SUITE_FIELDS:
+        value = entry.get(key)
+        if not isinstance(value, dict):
+            continue
+        if key == "agents" and "desktop" not in value and "android" not in value:
+            continue
+        found[key] = value
+    return found
 
 
 class SpecError(Exception):
@@ -29,10 +49,7 @@ def build(spec):
     for entry in entries:
         if not isinstance(entry, dict) or entry.get("public") is not True:
             continue
-        if entry["app"] == SELF:
-            continue
-        agents = entry.get("agents") or {}
-        apps.append({
+        row = {
             "id": entry["id"],
             "app": entry["app"],
             "name": entry["name"],
@@ -42,8 +59,12 @@ def build(spec):
             "launcher": entry["launcher"],
             "state": entry["state"],
             "released": entry.get("release") is not None,
-            "mcp": bool(agents.get("mcp")),
-        })
+            "mcp": has_mcp(entry),
+        }
+        extra = suite(entry)
+        if extra:
+            row["suite"] = extra
+        apps.append(row)
     apps.sort(key=lambda a: a["id"])
     return {
         "format": FORMAT,
