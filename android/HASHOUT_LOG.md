@@ -34,6 +34,10 @@ The keychain crate has no Android store, so keys are AES-GCM sealed with a key t
 
 C3 and C5's Termux bridge: `Termux.kt` is the sprint's shared file (`/home/claude/sprint/shared/Termux.kt`), copied unchanged except its package line. The dock asks Termux through `com.termux.RUN_COMMAND` which of `claude`, `codex`, `opencode` and `grok` are on its PATH and lists only those; with no Termux, no permission or no `allow-external-apps`, Termux does not answer and the dock shows one Agents in Termux row with the two setup steps instead. `dock` waits for the answer on a worker thread (at most 10 s). Starting an agent is `Termux.start`. Ollama and the providers come from the engine's own dock rows; Cursor and Antigravity never appear.
 
-## 6. Form factor · MainActivity.form, onConfigurationChanged
+## 6. Engine discovery (C9) · EngineProvider; EngineService (publish, withdraw); MainActivity.withEngines, packageOf
+
+`EngineProvider.kt` is the sprint's shared reference, written here and copied by every app unchanged except its package line, with the manifest snippet `engine-provider.xml`: the signature permission `ai.nodemode.form.permission.ENGINE`, a provider at `<applicationId>.engine` readable only with it, and `<queries>` for launcher apps so the other Form apps are visible. FormMCP publishes its own `serve` address, HTTP token and `/mcp` while the service runs and withdraws them when it stops. On each snapshot it asks every app of its family list: the package is `suite.android.package` when the spec gives one, else `ai.nodemode.<id>`, plus any visible package holding the permission (five Form apps use other identifiers, so the spec should carry the package). An answering app's row shows its engine address; the key never reaches the window. When nothing answers, the status line says the engines are not running or the apps are not signed with FormMCP's key.
+
+## 7. Form factor · MainActivity.form, onConfigurationChanged
 
 `desktop` at 1024 dp wide or more with a mouse, `tablet` at 600 dp, else `phone`, given to the page before it runs and updated on resize without a reload.

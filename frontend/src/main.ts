@@ -125,12 +125,12 @@ for (const chip of chips) chip.addEventListener("click", () => apply((chip.datas
 apply("all");
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
-type LiveApp = { id: string; installed: boolean; reach: string | null; exposed: boolean; mcp: boolean; version: string; off_for: string[]; profile_off_for: string[]; start: string; hidden_tools: number };
+type LiveApp = { id: string; installed: boolean; reach: string | null; exposed: boolean; mcp: boolean; version: string; off_for: string[]; profile_off_for: string[]; start: string; hidden_tools: number; engine?: string };
 type ProfileRow = { name: string; apps_off: number; tools_off: number; starts: number; used_by: string[] };
 type Profiles = { list: ProfileRow[]; in_use: Record<string, string> };
 type ClientState = { client: string; state: "connected" | "missing" | "not-connected" | "taken" | "no-client"; program?: string | null; note: string | null };
 type HttpState = { running: boolean; port: number; address: string };
-type Snapshot = { source: string; apps: LiveApp[]; clients: ClientState[]; formportal: boolean; env_expose: boolean; http: HttpState; profiles: Profiles };
+type Snapshot = { source: string; apps: LiveApp[]; clients: ClientState[]; formportal: boolean; env_expose: boolean; http: HttpState; profiles: Profiles; engines_note?: string };
 type ToolRow = { name: string; description: string; read_only: boolean; on: boolean };
 type ToolList = { app: string; loaded: number | null; tools: ToolRow[] };
 type LogEvent = { t: number; event: string; client?: string; name?: string; app?: string | null; tool?: string | null; ok?: boolean; ms?: number; via?: string; error?: string; tools?: number; as?: string; transport?: string; port?: number; status?: number; reason?: string | null; minutes?: number; policy?: string; profile?: string | null; stage?: string; hook?: string; redacted?: number | null; verified?: string | null };
@@ -152,6 +152,7 @@ function setText(node: Element | null, text: string): void {
 
 function whereText(a: LiveApp): string {
   const installed = a.installed ? `Installed${a.version ? ` · ${a.version}` : ""}` : "Not installed";
+  if (a.engine) return `${installed} · its engine answers on this device (${a.engine})`;
   if (!a.mcp) return installed;
   return a.reach ? `${installed} · reachable (${a.reach})` : `${installed} · not reachable here`;
 }
@@ -424,6 +425,10 @@ function showSnapshot(s: Snapshot): void {
   setText(source, s.source);
   const installed = s.apps.filter((a) => a.installed).length;
   const reachable = s.apps.filter((a) => a.reach).length;
+  if (s.engines_note !== undefined) {
+    setText(status, `${installed} installed · ${s.engines_note}`);
+    return;
+  }
   setText(status, `${installed} installed · ${reachable} reachable here · FormPortal ${s.formportal ? "found" : "not found on this computer"}${s.env_expose ? " · FORMMCP_EXPOSE is set, so the switches follow it" : ""}`);
 }
 

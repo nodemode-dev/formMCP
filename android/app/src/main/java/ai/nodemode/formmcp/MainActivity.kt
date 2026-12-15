@@ -180,7 +180,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun answer(cmd: String, args: JSONObject): Any? = when (cmd) {
         "engine" -> engineCommand(args.optString("cmd"), args.optJSONObject("args") ?: JSONObject())
-        "snapshot" -> (engine("snapshot", args) as JSONObject).put("http", app.engine.httpState())
+        "snapshot" -> withEngines((engine("snapshot", args) as JSONObject).put("http", app.engine.httpState()))
         "http_switch" -> serve(args.optBoolean("on"))
         "log_tail", "http_token", "http_rotate", "set_for", "set_expose", "set_start", "set_tool", "tool_list", "safety" -> engine(cmd, args)
         "app_ready" -> null
@@ -189,6 +189,34 @@ class MainActivity : AppCompatActivity() {
         "ui_scale_get" -> 1.0
         "open_portal" -> openPortal()
         else -> error("Not available on Android: this part of FormMCP needs a computer")
+    }
+
+    private fun packageOf(row: JSONObject): String {
+        val given = row.optJSONObject("suite")?.optJSONObject("android")?.optString("package").orEmpty()
+        return given.ifBlank { "ai.nodemode.${row.optString("id")}" }
+    }
+
+    private fun withEngines(snapshot: JSONObject): JSONObject {
+        val apps = snapshot.optJSONArray("apps") ?: return snapshot
+        val holders = EngineProvider.holders(this).toSet()
+        var installed = 0
+        var answered = 0
+        for (i in 0 until apps.length()) {
+            val row = apps.getJSONObject(i)
+            val pkg = packageOf(row)
+            if (pkg == packageName || !(EngineProvider.installed(this, pkg) || pkg in holders)) continue
+            installed += 1
+            row.put("installed", true)
+            val found = EngineProvider.query(this, pkg) ?: continue
+            answered += 1
+            row.put("engine", found.address + found.mcp)
+        }
+        val note = when {
+            installed == 0 -> "no other Form app is installed on this device"
+            answered == 0 -> "$installed Form apps installed, none answered: their engines are not running, or they are not signed with the same key as FormMCP (debug builds never answer)"
+            else -> "$answered of $installed Form apps answer with their engine on this device"
+        }
+        return snapshot.put("engines_note", note)
     }
 
     private fun serve(on: Boolean): JSONObject {

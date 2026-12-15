@@ -100,10 +100,16 @@ class EngineService : Service() {
             }.getOrNull()
             if (server == null) stopSelf()
         }
+        Thread {
+            engine.call("http_token", "{}").onSuccess { token ->
+                EngineProvider.publish("http://127.0.0.1:${engine.port}", org.json.JSONTokener(token).nextValue().toString(), "/mcp")
+            }
+        }.start()
         return START_STICKY
     }
 
     override fun onDestroy() {
+        EngineProvider.withdraw()
         server?.destroy()
         server = null
         super.onDestroy()
