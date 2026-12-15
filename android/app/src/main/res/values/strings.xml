@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormMCP</string>
+    <string name="webview_old">FormMCP needs a newer Android System WebView. Update it from the Play Store, then open FormMCP again.</string>
+    <string name="engine_missing">FormMCP\'s engine is missing from this install. Install FormMCP again.</string>
+    <string name="serving_channel">Serving agents</string>
+    <string name="serving_title">FormMCP serves agents on this device</string>
+    <string name="serving_text">MCP over HTTP at %1$s, for agents in Termux. Tap to open FormMCP.</string>
+    <string name="serving_stop">Stop</string>
+</resources>
