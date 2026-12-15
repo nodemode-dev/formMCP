@@ -65,16 +65,17 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
 
   const show = (s: ProviderState): void => {
     state = s;
-    const ids = s.list.map((p) => p.id).join(",");
-    if (pick.dataset.ids !== ids) {
-      pick.replaceChildren(...s.list.map((p) => {
-        const o = document.createElement("option");
+    const wanted = new Set(s.list.map((p) => p.id));
+    for (const o of Array.from(pick.options)) if (!wanted.has(o.value)) o.remove();
+    s.list.forEach((p, i) => {
+      let o = Array.from(pick.options).find((x) => x.value === p.id);
+      if (!o) {
+        o = document.createElement("option");
         o.value = p.id;
-        o.textContent = p.kind === "custom" ? `${p.name} (custom)` : p.name;
-        return o;
-      }));
-      pick.dataset.ids = ids;
-    }
+        pick.add(o, i);
+      }
+      setText(o, p.kind === "custom" ? `${p.name} (custom)` : p.name);
+    });
     if (pick.value !== s.active) pick.value = s.active;
     pick.disabled = false;
     load.disabled = false;
