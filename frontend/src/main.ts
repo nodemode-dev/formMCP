@@ -6,9 +6,16 @@ import { applyTheme } from "./family-themes";
 import { mountScaleKeys, mountSettings } from "./settings";
 import { bootScale } from "./ui-scale";
 import { mountDesktopEntry } from "./desktop-entry";
+import { mountTitlebar } from "./titlebar";
+import { mountMenus } from "./menus";
+import { mountProviders } from "./providers";
+import { mountDock } from "./dock";
+import { FORM, OS } from "./platform";
 
 bootScale();
 applyTheme();
+document.documentElement.dataset.os = OS;
+document.documentElement.dataset.form = FORM;
 
 type App = (typeof family.apps)[number];
 type Filter = "all" | "mcp";
@@ -787,5 +794,22 @@ mountSettings((text) => setText(status, text));
 mountScaleKeys();
 mountDesktopEntry(invoke, (text) => setText(status, text));
 mountExtensions({ invoke, refresh, family: family.apps, appVersion: __APP_VERSION__, own: demoCommand });
+const say = (text: string): void => setText(status, text);
+mountMenus(invoke, say);
+mountProviders(invoke, say);
+mountDock(
+  invoke,
+  say,
+  () => {
+    const settingsBox = document.getElementById("settings");
+    if (settingsBox?.hidden) document.getElementById("settings-toggle")?.click();
+    document.getElementById("provider-pick")?.focus();
+  },
+  () => {
+    document.querySelector(".clients")?.scrollIntoView({ block: "start" });
+    document.querySelector(".log")?.scrollIntoView({ block: "nearest" });
+  },
+);
+mountTitlebar(invoke);
 document.documentElement.classList.remove("booting");
 if (invoke) requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => void invoke("app_ready").catch(() => undefined))));

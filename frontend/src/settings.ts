@@ -53,7 +53,7 @@ function mountScale(say: (text: string) => void): void {
   custom.max = String(UI_SCALE_MAX * 100);
 }
 
-const OTHERS: [string, string][] = [["profiles", "profiles-toggle"], ["safety", "safety-toggle"], ["demos", "demos-toggle"]];
+const OTHERS: [string, string][] = [["profiles", "profiles-toggle"], ["safety", "safety-toggle"], ["demos", "demos-toggle"], ["dock", "dock-toggle"], ["assistant", "assistant-toggle"]];
 
 function find<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
