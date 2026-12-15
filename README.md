@@ -88,6 +88,18 @@ FormMCP suggests; FormPortal installs. The agent sees one short list and loads o
 
 `.mcp.json` (read by Claude Code and Grok), `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. See [`AGENTS.md`](AGENTS.md).
 
+## Agents, providers and menus
+
+- **Agent dock:** Agents in the filter row, and the Agents menu, list Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama and the language model providers. What is installed starts in a new terminal; what is missing sits under Not found with its install line. Open Terminal and Agent Activity and Setup are there too.
+- **Providers:** Settings, Provider picks OpenCode Zen, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama or LM Studio, or a custom OpenAI-compatible address, with the model typed or picked from the provider's list. Keys stay in the system keychain and go only to that provider's address.
+- **Assistant:** an optional panel, off until Settings turns it on, that runs FormMCP's own menu commands for you through the chosen model.
+- **Menus:** on Linux and Windows FormMCP draws one titlebar with its menu bar (File, Edit, View, Agents, Window, Help), the title and its window buttons; on Linux, Settings can use the desktop's titlebar instead, with the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen.
+- **FormPortal's apps folder:** apps installed into a folder chosen in FormPortal (Preferences, Apps) are found and checked there.
+
+## Android
+
+FormMCP runs on Android 14 and newer (64-bit Arm): tablets, Samsung DeX, Chromebooks and phones. Its engine is the same Rust engine, and it serves agents that run on the device in Termux over local HTTP, in a foreground service with its notification while it is on. The Agents panel starts Claude Code, Codex, OpenCode and Grok Build in Termux once Termux allows it, reaches Ollama by its address, and the providers and assistant work as on a computer. FormSlot is bundled as its own program. On Android FormMCP does not yet reach other Form apps' engines, and the desktop's agent cards, app secrets, hooks and tracing are not there; [`android/README.md`](android/README.md) lists what differs and how to build the APK (`setup/build_android`).
+
 ## Extensions
 
 FormMCP loads extensions made to the Form Extension Contract (API 1): FormPortal installs them, form.ext runs one from a folder. The Extensions button in the filter row lists their commands, opens the Extensions panel and reloads the list; each extension runs in a sandboxed frame, asks once per version for what it needs, and changes FormMCP's settings only through the window's own commands, as one step you can undo. Agents reach them with `extensions_list` and `extension_command` (`./formmcp cli extensions`). What an extension can read and change is in [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md).
@@ -108,6 +120,7 @@ FormMCP loads extensions made to the Form Extension Contract (API 1): FormPortal
 | macOS | [Download FormMCP for macOS](https://formai.tools/get/formmcp/macos) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
 | Windows | [Download FormMCP for Windows](https://formai.tools/get/formmcp/windows) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
 | Linux | [Download FormMCP for Linux](https://formai.tools/get/formmcp/linux) | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
+| Android | `formmcp-<version>-android-arm64.apk` | [FormMCP releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formMCP-v&expanded=true) |
 
 All FormMCP builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 

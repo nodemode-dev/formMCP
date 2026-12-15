@@ -5,6 +5,36 @@ Living log for formMCP's window. Source files stay comment-free; what they would
 Current build version: v0.16.1
 Last updated: 2026-12-11 · v0.16.1 the Connecting agents line names the five agents; v0.16.0 a fifth client card, Grok, and cards that keep their names whole; 26 themes, FORM-DARK and FormMCP's accent in a Settings panel; the interface size engine, its Settings row and the zoom keys; the applications menu notice and switch; About shows the version; 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
 
+## v0.17.0 · the Android suite release {#v0-17-0}
+
+### commands.ts, menus.ts, titlebar.ts, platform.ts · one command list, the own titlebar and the menu bar
+- refers-to: frontend/src/commands.ts :: Command, MENUS, register, run, inMenu, mountShortcuts, toolName · frontend/src/menus.ts :: mountMenus, mountTitlebarSetting · frontend/src/titlebar.ts :: mountTitlebar, setOwnTitlebar, layout, menubar, controls, draggable, edges, overflow, sendNative · frontend/src/platform.ts :: OS, FORM, OWN_TITLEBAR, engineCall · frontend/index.html :: #titlebar
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+Contract C4. Every menu item is one entry in `commands` (id, label, menu, shortcut as `Mod+key`, enabled, run); the menu bar, the macOS global menu, the shortcuts, the assistant's tools and Android's overflow menu all read it. Most items press the window's existing buttons, so a command does exactly what the button does and nothing is written twice. On Linux and Windows the titlebar is one row: the icon, File, Edit, View, Agents, Window, Help, the title centred, then minimise, maximise or restore and close; the empty titlebar drags the window and a double click maximises or restores, both done here (`startDragging`, `toggleMaximize`) rather than with Tauri's drag attribute, whose own double-click handling would toggle twice. Eight edge strips call `startResizeDragging` and hide while maximised. With the desktop's titlebar (Linux setting) or in a browser, the same menu bar is a row of its own. On macOS nothing is drawn: the groups go to `menu_set`, again 50 ms after any change of the list. On Android the bar is an app bar with the title and an overflow menu that lists every command under its menu's name; with a desktop-sized window and a pointer it is the menu bar row. The bar's nodes are built once before `booting` is removed; opening a menu adds one dropdown node and closing removes it. Shortcuts the browser and the zoom keys already handle are not caught again, and on macOS the native menu owns them all.
+
+### providers.ts · the provider setting and the assistant panel (C2)
+- refers-to: frontend/src/providers.ts :: mountProviders, converse, tools · frontend/index.html :: #provider-form, #provider-key-form, #custom-form, #assistant-switch, #assistant
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+formMCP has no language model feature of its own, so C2 gives it the setting and a small assistant panel, off until Settings turns it on. Settings gains Provider (the nine presets and every custom entry, the address, editable only for Ollama and custom ones, the model typed or picked from `GET /models` through Models), Key (kept in the keychain; the field is cleared as soon as it is sent and the window only learns whether one is kept) and Custom (name, address, model, key). The assistant sends the conversation and the enabled commands as tools with no arguments; each tool call runs that command through `run`, the result goes back as "done" or "not available now", and it stops after six rounds. Window, Edit, Quit and the dock's start items are not offered to the model.
+
+### dock.ts · the agent dock (C3)
+- refers-to: frontend/src/dock.ts :: mountDock, show, start, terminal · frontend/index.html :: #dock-toggle, #dock
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+Agents opens the dock: the entries found on this computer with Start (or Choose for Ollama and the providers), then a Not found group with each install line, then Open Terminal and Agent Activity and Setup, which scrolls to the agent cards and the activity log. The same entries are the Agents menu, enabled only when found. On Android the rows come from the app: the four Termux agents, Ollama by address and the providers.
+
+### app.css, tokens.css · the bars, the dock and the assistant in the window's own look
+- refers-to: frontend/src/styles/app.css :: .titlebar, .menubar, .menu-drop, .window-control, .resize-edge, .dock, .assistant, html[data-form] · frontend/src/styles/tokens.css :: --titlebar-h, --resize-edge
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+Menus reuse the Extensions menu's `.ext-menu` and `.ext-item`, the panels reuse `.safety` and `.profile-row`; colours, spaces and radii are the existing tokens, and the layers are `--z-raised`, `--z-overlay` and `--z-drag`. Phone layout is one column with wrapping tools; tablet keeps the desktop layout with 36 px touch targets.
+
 ## v0.16.1 · demos 2 and 3 show Grok {#v0-16-1}
 
 ### index.html · the Connecting agents line names the five agents

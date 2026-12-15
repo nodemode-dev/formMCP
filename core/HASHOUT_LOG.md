@@ -14,6 +14,43 @@ Last updated: 2026-12-11 · v0.16.1 no engine changes; v0.16.0 the finder knows 
 
 `verify::check` compared an install against `<root>/apps/<app>` only, so an app FormPortal had put in a chosen apps folder (Preferences, Apps) was refused as "outside FormPortal's own apps folder" and never started. The folder now comes from `formportal_paths`, the sprint's contract C1, which follows `formportal/core/src/portal.rs` (`apps_dir`, `app_dir`, `app_base`): read `<root>/preferences.json` (missing or unreadable means defaults), then `app_folders[product]` when set and not blank, else `apps_folder` when set and not blank, else `<root>/apps`. The check compares the recorded `current.path` against that folder plus `/<product>`, and the refusal names the folder it resolved. Only the two fields are read, so a preferences file whose other fields formMCP does not know is still used; FormPortal reads the whole file and falls back to defaults when any field is malformed, which formMCP does not copy. Every other check is unchanged: FormPortal's file record, formMCP's own record, the trust step. `portal_root` moved into the module unchanged and `extensions::portal_root` and `reach::portal_root` call it, so the extensions folder, the kept catalogue and `installed.json` come from the same root. `reach` now prints each app's resolved folder and recorded install, so a person can see which folder formMCP checks. `install_path` gives the recorded path, else where FormPortal would put that channel.
 
+### family.py, family.rs, catalog.rs, reach.rs, mcp.rs, suggest.rs · every public app, formMCP included, with its suite fields
+- refers-to: setup/family.py :: SUITE_FIELDS, has_mcp, suite, build · core/src/family.rs :: App::suite, Suite, Suite::on_android, SELF_ID · core/src/catalog.rs :: merge · core/src/reach.rs :: Places::reach · core/src/mcp.rs :: start_app_server, family_apps · core/src/suggest.rs :: next_step · setup/family.spec.json
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+The sprint's work list puts formMCP in its own list, so the generator no longer skips `formMCP` and the catalogue merge no longer skips `formmcp`. formMCP never starts itself as a child: `reach` gives its own row no route, `start_app_server` refuses it with "this server", and `suggest_app`'s next step says its tools are already in the connection. The list carries the per-app fields of contract C6 (`android`, `mcp`, `skills`, `providers`, `assistant`, `agents`, `menus`, `formslot`) under one key, `suite`, because the list's own `mcp` is already the bool that every reader and test uses; only objects are copied, and `agents` only when it carries `desktop` or `android`, as formadaptor 0.5.0 writes it beside the older `mcp` and `skills`. `mcp` is read from `agents.mcp` when that is a bool, else from `mcp.available`. In Rust every field is an optional JSON value with `#[serde(default)]`, so an older family file, or a field that changes shape, still loads. `family_apps` adds `android` only when the list says, the window's snapshot passes `suite` whole, and `formmcp-cli app <id>` prints it.
+
+FormAnything, FormAvatar, FormBlocks, FormChem, FormDepth, FormLingo, FormMark, FormShot and FormSocial were added to the kept spec in formadaptor's own entry shape from formcompiler's `apps/<app>.json` and formadaptor's `spec/ids.json` (id, app, repository, site, catalogue name, kind, summary, licence, state, launcher, `agents.mcp` and `agents.skills`). Their `release` is null: GitHub's release pages could not be read from this session, so the list says not released until formadaptor's next run fills them. The spec's `content_sha256` was recomputed with formadaptor's own rule (sorted keys, compact JSON, without `generated` and the hash), checked first against the unchanged file. formbench stays out, as a private entry. 47 apps.
+
+### providers.rs, settings.rs · the provider setting (contract C2)
+- refers-to: core/src/providers.rs :: PRESETS, Providers, Provider, Assistant, settle, upsert, remove, key_set, key_remove, key_of, rows, models, wire_for, send · core/src/settings.rs :: Settings::providers, Settings::assistant, Settings::desktop_titlebar
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+`settings.json` holds `providers` (`active` and `list`) and `assistant.enabled`, the shape of C2; both are left out of the file while they are the defaults, so an untouched settings file does not change. `settle` keeps all nine presets in the table's order with their names, addresses and `key_ref`, lets only Ollama's address be changed, and falls back to OpenCode Zen when the active id is gone. A custom provider needs a name and an https address (or http on this device); Ollama's address may be any http address, for a computer on the network. Keys live in the system keychain under formMCP's service with the account `provider:<id>`, never in `settings.json`; `rows` says only whether one is kept. On Android the keychain crate has no store, so the app keeps keys itself and hands one to the engine for one call through `FORMMCP_PROVIDER` and `FORMMCP_PROVIDER_KEY`. `models` reads `GET /models`; an entry counts as Anthropic-compatible when any of its fields other than `id` says "anthropic". `wire_for` follows C2: Anthropic uses Messages; OpenCode Zen sends `gpt-` models to `/responses` and Anthropic-compatible ones to `/messages`; everything else uses `/chat/completions`. `send` turns one message list (chat-completions shape, with `tool_calls` and `tool` replies) into each wire's body and each answer back into that shape. A failed call names the provider and its status and the provider's own message, never the key or the body.
+
+### dock.rs · the agent dock (contract C3)
+- refers-to: core/src/dock.rs :: ENTRIES, rows, start, in_terminal, install_hint, ollama_answers
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+The eight entries, ids and labels are C3's. Each program is looked for with `programs::find` (PATH, the known folders, then the shell's PATH), so a window opened from a desktop launcher finds the same programs a terminal does. Cursor counts as found with `cursor-agent` or `cursor`; Ollama with `ollama` or a server answering `GET /models` at the Ollama provider's address within 2 s; the providers entry always. Missing entries carry their install line: `programs::install_line` where the shared finder has one, else the entry's own (OpenCode's installer, Ollama's download page). Starting a command line agent opens a new terminal in the home folder running it: Terminal through `osascript` on macOS, a new console window on Windows (through `programs::start`, so npm shims get the same checks as `claude`), and on Linux `$TERMINAL` or the first of ten common terminals. The Cursor editor and Antigravity start as programs. Ollama and the providers entry open the provider setting in the window. `start("terminal")` is the dock's Open Terminal.
+
+### window.rs, cli main.rs · one set of window commands for the desktop and Android
+- refers-to: core/src/window.rs :: call, snapshot, profiles_of, tool_rows, safety_now · cli/src/main.rs :: engine
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+The snapshot, profile rows, tool rows and the Safety state moved here from the shell unchanged, so the desktop shell and the Android app read the same code; the snapshot also carries each app's `suite`, and skips the five agent cards on Android, where none of those programs run. `call` adds the commands the new window parts need (providers, keys, models, the assistant, the dock, the titlebar choice) and the subset Android's window uses, each a read or a `Settings` change saved the same way as before. The assistant's system words say it acts only through formMCP's own menu commands; each assistant call is logged with the provider id, the outcome and how many commands it asked for, never its words. `formmcp-cli engine <command> [args]` runs one and prints JSON, which is how the Android app calls its engine.
+
+### reach.rs · FormSlot bundled in Android builds
+- refers-to: core/src/reach.rs :: Route::Bundled, FORMSLOT_ENV, Places::reach
+- kind: change
+- logged: v0.17.0 · 2026-12-14
+
+Contract C8 bundles FormSlot in formMCP's APK as its own program. `FORMMCP_FORMSLOT_BIN`, set by the Android app to `libformslot.so`, gives the `formslot` row the route `bundled` (`<program> mcp` on stdio), counted as installed. Nothing else changes: on a computer without the variable FormSlot is reached as before.
+
 ## v0.16.0 · the FormAI suite release {#v0-16-0}
 
 ### programs.rs, clients.rs · the finder knows Grok and every program's install line
