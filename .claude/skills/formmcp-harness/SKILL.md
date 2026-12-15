@@ -46,6 +46,14 @@ formMCP is one MCP server for the whole Form family. It keeps the conversation s
 
 When the person wants to see what formMCP does, `demo_open` (`id`: `window`, `connect` or `safety`) opens one of its three demos in a window of its own beside formMCP's window, which must be open. `window` shows every Form app, the per-agent switches and the Lab (suggest, console, redact, three replayed flows); `connect` shows the config written for Claude Code, Codex and Cursor, HTTP with its token and refusals, and what each agent sees; `safety` replays a recorded session against the Safety settings, hooks, tracing and the file check. A demo is a sandboxed copy in a prepared state with no access to formMCP's commands, so it changes nothing; it needs no go-ahead. In the window they are under the Demos button, and on macOS in the Help menu.
 
+## formMCP itself, Android, FormPortal's folder
+
+- formMCP is in its own list (`id` `formmcp`). Its tools are the ones already in this connection: never `app_tools` or `call_app` it; it answers that it is this server.
+- `family_apps` adds `android: true` or `false` for an app when the family spec says whether it has an Android build. `./formmcp cli app <id>` prints everything the spec says under `suite`: Android, MCP command and transport, skills path, providers, assistant, dock agents per platform, menus, FormSlot.
+- On Android, formMCP serves agents in Termux over local HTTP (the person turns HTTP on in its window and copies the setup). There it does not reach other Form apps' engines yet: `family_apps` and `suggest_app` work, and `formslot` is reachable with `reach` `bundled`. Say so plainly when an app cannot be reached on the device.
+- An app FormPortal installed in a folder the person chose (FormPortal's Preferences, Apps) is found and checked there. If an app is "not started" because its install is outside FormPortal's apps folder, the message names the folder formMCP checked; pass it on.
+- formMCP's window has an optional assistant that runs formMCP's own menu commands through a language model the person chose in Settings. It is not an agent you talk to; leave it to the person.
+
 ## Without MCP
 
 `./formmcp cli apps` (and `--mcp-only`) prints the list as JSON; `./formmcp cli app <id>` one app; `./formmcp cli reach` how each app would be started here; `./formmcp cli suggest <task>` the suggestions; `./formmcp cli catalog` where the list comes from; `./formmcp cli expose <id> on|off` always show an app's tools; `./formmcp cli for <agent> <id> on|off` and `tool <id> <tool> on|off` turn an app off for one agent or one tool off for all; `./formmcp cli agents install` adds formMCP to Claude Code, Codex, Cursor, Antigravity and Grok for the user account; `./formmcp cli serve` serves the same tools over HTTP on this computer (`http token` gives the access token).
