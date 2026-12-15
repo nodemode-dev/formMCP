@@ -18,6 +18,18 @@
       "mcp": true
     },
     {
+      "id": "formanything",
+      "app": "formanything",
+      "name": "FormAnything",
+      "kind": "appstudio",
+      "summary": "App studio: start a Form app from a working template, specify it clean room, check it against the Form App Contract, build it and submit it.",
+      "repository": "https://github.com/nodemode-dev/formanything",
+      "launcher": "formanything",
+      "state": "live",
+      "released": false,
+      "mcp": true
+    },
+    {
       "id": "format",
       "app": "format",
       "name": "FormAT",
@@ -27,6 +39,30 @@
       "launcher": "format",
       "state": "live",
       "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formavatar",
+      "app": "formavatar",
+      "name": "FormAvatar",
+      "kind": "avatar",
+      "summary": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
+      "repository": "https://github.com/nodemode-dev/formavatar",
+      "launcher": "formavatar",
+      "state": "live",
+      "released": false,
+      "mcp": true
+    },
+    {
+      "id": "formblocks",
+      "app": "formblocks",
+      "name": "FormBlocks",
+      "kind": "bricks",
+      "summary": "Brick building on the open LDraw parts library: find parts, place and snap them in 3D, colour them and save LDraw files.",
+      "repository": "https://github.com/nodemode-dev/formblocks",
+      "launcher": "formblocks",
+      "state": "live",
+      "released": false,
       "mcp": true
     },
     {
@@ -51,6 +87,18 @@
       "launcher": "formcel",
       "state": "live",
       "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formchem",
+      "app": "formchem",
+      "name": "FormChem",
+      "kind": "chemistry",
+      "summary": "Structure drawing for molecules and reactions, with an MCP server so an agent draws in the same window you see.",
+      "repository": "https://github.com/nodemode-dev/formchem",
+      "launcher": "formchem",
+      "state": "live",
+      "released": false,
       "mcp": true
     },
     {
@@ -100,6 +148,18 @@
       "state": "live",
       "released": true,
       "mcp": false
+    },
+    {
+      "id": "formdepth",
+      "app": "formdepth",
+      "name": "FormDepth",
+      "kind": "depth",
+      "summary": "Depth maps, masks and 3D from pictures and video, made on your own computer.",
+      "repository": "https://github.com/nodemode-dev/formdepth",
+      "launcher": "formdepth",
+      "state": "live",
+      "released": false,
+      "mcp": true
     },
     {
       "id": "formdesign",
@@ -162,6 +222,18 @@
       "mcp": false
     },
     {
+      "id": "formlingo",
+      "app": "formlingo",
+      "name": "FormLingo",
+      "kind": "language",
+      "summary": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
+      "repository": "https://github.com/nodemode-dev/formlingo",
+      "launcher": "formlingo",
+      "state": "live",
+      "released": false,
+      "mcp": true
+    },
+    {
       "id": "formlit",
       "app": "formlit",
       "name": "FormLit",
@@ -171,6 +243,18 @@
       "launcher": "formlit",
       "state": "live",
       "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formmark",
+      "app": "formmark",
+      "name": "FormMark",
+      "kind": "studio",
+      "summary": "The icon and font studio: draw icons and glyphs on one grid, keep a searchable library, build icon sets, icon fonts and OpenType fonts.",
+      "repository": "https://github.com/nodemode-dev/formmark",
+      "launcher": "formmark",
+      "state": "live",
+      "released": false,
       "mcp": true
     },
     {
@@ -318,6 +402,18 @@
       "mcp": true
     },
     {
+      "id": "formshot",
+      "app": "formshot",
+      "name": "FormShot",
+      "kind": "rendering",
+      "summary": "3D product rendering: open a model, dress its parts in materials, light it and watch a physically based picture converge.",
+      "repository": "https://github.com/nodemode-dev/formshot",
+      "launcher": "formshot",
+      "state": "live",
+      "released": false,
+      "mcp": true
+    },
+    {
       "id": "formskills",
       "app": "formskills",
       "name": "FormSkills",
@@ -351,6 +447,18 @@
       "launcher": "formslot",
       "state": "live",
       "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formsocial",
+      "app": "formsocial",
+      "name": "FormSocial",
+      "kind": "social",
+      "summary": "Social posts for your own accounts: write, review, voice and publish, from one self-hosted app.",
+      "repository": "https://github.com/nodemode-dev/formsocial",
+      "launcher": "formsocial",
+      "state": "live",
+      "released": false,
       "mcp": true
     },
     {
