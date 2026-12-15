@@ -10,6 +10,9 @@
     "allow-profile-delete", "allow-profile-export", "allow-profile-import", "allow-safety", "allow-secret-set", "allow-secret-remove", "allow-safety-switch",
     "allow-hook-set", "allow-telemetry-set", "allow-verify-trust", "allow-extensions-list", "allow-extensions-stamp", "allow-extension-requests",
     "allow-extension-beat", "allow-extension-finish", "allow-extension-save", "allow-open-portal", "allow-settings-mark", "allow-settings-restore", "allow-open-demo",
-    "allow-notices", "allow-ui-scale-get", "allow-ui-scale-set", "core:webview:allow-set-webview-zoom", "allow-desktop-entry-status", "allow-desktop-entry-set"
+    "allow-notices", "allow-ui-scale-get", "allow-ui-scale-set", "core:webview:allow-set-webview-zoom", "allow-desktop-entry-status", "allow-desktop-entry-set",
+    "allow-engine", "allow-menu-set", "allow-titlebar-set",
+    "core:window:allow-minimize", "core:window:allow-toggle-maximize", "core:window:allow-close", "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging", "core:window:allow-is-maximized", "core:window:allow-set-fullscreen", "core:window:allow-is-fullscreen"
   ]
 }

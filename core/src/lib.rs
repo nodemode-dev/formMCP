@@ -22,6 +22,7 @@ pub mod suggest;
 pub mod telemetry;
 pub mod toolcache;
 pub mod verify;
+pub mod window;
 
 pub use family::{App, Family, Source};
 pub use reach::{Places, Reach, Route};
