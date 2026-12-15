@@ -46,6 +46,9 @@ const HELP: &str = "formmcp-cli: formMCP without the window
   mcp [--client AGENT]  serve formMCP's MCP tools on stdin and stdout; --client names the agent (else its own name decides)
   serve [--port N]      serve formMCP over HTTP on 127.0.0.1 only, at http://127.0.0.1:5625/mcp, until stopped
   http token|rotate     print the HTTP access token, or make a new one (the old one stops working)
+  engine <command> [args JSON]
+                        one of the window's engine commands (providers, dock, snapshot, log_tail and the rest), as
+                        the Android app's window calls them; prints the answer as JSON
 
   FORMMCP_DEV_ROOTS     folders holding Form app checkouts (path list); a checkout's own launcher is used first
   FORMPORTAL_ROOT       FormPortal's folder, when it is not in the usual place
@@ -223,6 +226,30 @@ fn main() -> ExitCode {
     };
     let family = if matches!(command, "apps" | "app" | "suggest" | "catalog") { catalog::load(family) } else { family };
     match command {
+        "engine" => {
+            let Some(cmd) = args.get(1) else {
+                eprintln!("formmcp: engine <command> [args as JSON]");
+                return ExitCode::FAILURE;
+            };
+            let given = match args.get(2).map(|t| serde_json::from_str::<serde_json::Value>(t)) {
+                None => json!({}),
+                Some(Ok(v)) => v,
+                Some(Err(e)) => {
+                    eprintln!("formmcp: the args are not JSON ({e})");
+                    return ExitCode::FAILURE;
+                }
+            };
+            match formmcp_core::window::call(cmd, &given) {
+                Ok(v) => {
+                    println!("{v}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
         "apps" => {
             let mcp_only = args.iter().any(|a| a == "--mcp-only");
             let apps: Vec<_> = family.apps.iter().filter(|a| !mcp_only || a.mcp).collect();
