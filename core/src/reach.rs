@@ -65,7 +65,7 @@ struct Install {
 }
 
 pub fn portal_root() -> PathBuf {
-    crate::extensions::portal_root()
+    crate::formportal_paths::portal_root()
 }
 
 fn which(program: &str) -> Option<PathBuf> {
