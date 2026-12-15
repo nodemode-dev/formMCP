@@ -190,7 +190,7 @@ pub fn client_label(key: &str) -> &'static str {
         "codex" => "Codex",
         "cursor" => "Cursor",
         "antigravity" => "Antigravity",
-        "grok" => "Grok",
+        "grok" => "Grok Build",
         _ => "other agents",
     }
 }
