@@ -15,12 +15,12 @@ FormMCP on Android tablets, Samsung DeX, Chromebooks and phones. It serves the a
 
 ## Agents in Termux
 
-The Agents panel lists Claude Code, Codex, OpenCode and Grok Build, Ollama by its address, and the language model providers. Cursor and Antigravity have no Android build and are not listed. To start a Termux agent from FormMCP, Termux needs two things set once:
+The Agents panel lists those of Claude Code, Codex, OpenCode and Grok Build that Termux reports on its PATH, Ollama by its address, and the language model providers. Cursor and Antigravity have no Android build and are not listed. To ask Termux and start its agents, Termux needs two things set once:
 
 1. Settings, Apps, FormMCP, Permissions: allow "Run commands in Termux environment".
 2. In Termux: `echo "allow-external-apps=true" >> ~/.termux/termux.properties`, then `termux-reload-settings`.
 
-Until both are set, each entry explains them instead of starting. An agent that is not installed in Termux opens a Termux session that says how to install it.
+Until both are set, the panel shows these two steps instead of the agents.
 
 To connect an agent in Termux to FormMCP, turn HTTP on and use Copy setup: it gives the address, the access token header and a ready `claude mcp add` line.
 

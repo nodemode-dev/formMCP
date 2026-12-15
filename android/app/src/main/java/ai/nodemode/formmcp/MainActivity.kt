@@ -28,23 +28,15 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
     companion object {
         private const val HOST = "appassets.androidplatform.net"
         private const val ORIGIN = "https://$HOST"
-        private const val TERMUX = "com.termux"
-        private const val RUN_COMMAND = "com.termux.permission.RUN_COMMAND"
-        private const val TERMUX_BIN = "/data/data/com.termux/files/usr/bin"
-        private const val TERMUX_HOME = "/data/data/com.termux/files/home"
         private const val PORTAL = "studio.formai.portal"
-        private val TERMUX_AGENTS = listOf(
-            Triple("claude-code", "Claude Code", "claude") to "npm install -g @anthropic-ai/claude-code",
-            Triple("codex", "Codex", "codex") to "npm install -g @openai/codex",
-            Triple("opencode", "OpenCode", "opencode") to "npm install -g opencode-ai",
-            Triple("grok-build", "Grok Build", "grok") to "curl -fsSL https://x.ai/cli/install.sh | bash",
-        )
         private val EMPTY_ENTRY = JSONObject().put("outcome", "none").put("appimage", false).put("enabled", false).put("path", "")
     }
 
@@ -253,21 +245,30 @@ class MainActivity : AppCompatActivity() {
         else -> engine(cmd, args)
     }
 
-    private fun termuxInstalled(): Boolean = runCatching { packageManager.getPackageInfo(TERMUX, 0) }.isSuccess
+    private fun steps(): String = (if (Termux.installed(this)) "" else "Install Termux. ") + Termux.STEPS.joinToString(" ")
 
-    private fun termuxReady(): Boolean = termuxInstalled() && checkSelfPermission(RUN_COMMAND) == PackageManager.PERMISSION_GRANTED
-
-    private fun steps(): String = if (!termuxInstalled()) "Install Termux, then allow FormMCP to run commands in it and set allow-external-apps=true in ~/.termux/termux.properties"
-        else "Allow FormMCP to run commands in Termux (Settings, Apps, FormMCP, Permissions) and set allow-external-apps=true in ~/.termux/termux.properties"
+    private fun probe(): Termux.State {
+        val waiting = CountDownLatch(1)
+        var state = Termux.State(Termux.installed(this), Termux.permitted(this), false, emptyList(), "")
+        runOnUiThread {
+            Termux.probe(this) {
+                state = it
+                waiting.countDown()
+            }
+        }
+        waiting.await(10, TimeUnit.SECONDS)
+        return state
+    }
 
     private fun dock(): JSONArray {
         val rows = JSONArray()
-        val ready = termuxReady()
-        for ((entry, install) in TERMUX_AGENTS) {
-            val (id, label, _) = entry
-            val row = JSONObject().put("id", id).put("label", label).put("found", ready).put("how", "termux").put("hint", if (ready) install else steps())
-            row.put("note", if (ready) "In Termux. If it is missing there: $install" else steps())
-            rows.put(row)
+        val state = probe()
+        if (state.installed && !state.permitted) runOnUiThread { requestPermissions(arrayOf(Termux.PERMISSION), 7) }
+        for (agent in state.found) {
+            rows.put(JSONObject().put("id", agent.id).put("label", agent.label).put("found", true).put("how", "termux").put("hint", "").put("note", "In Termux"))
+        }
+        if (!state.ready()) {
+            rows.put(JSONObject().put("id", "termux").put("label", "Agents in Termux").put("found", false).put("how", "termux").put("hint", listOf(state.note, steps()).filter { it.isNotBlank() }.joinToString(" ")))
         }
         val desktop = engine("dock", JSONObject()) as JSONArray
         for (i in 0 until desktop.length()) {
@@ -283,24 +284,16 @@ class MainActivity : AppCompatActivity() {
     private fun dockStart(id: String): JSONObject {
         if (id == "ollama" || id == "providers") return JSONObject().put("id", id).put("done", "providers")
         if (id == "terminal") {
-            val launch = packageManager.getLaunchIntentForPackage(TERMUX) ?: error(steps())
+            val launch = packageManager.getLaunchIntentForPackage(Termux.PACKAGE) ?: error(steps())
             runOnUiThread { startActivity(launch) }
             return JSONObject().put("id", id).put("done", "terminal").put("note", "Termux opened.")
         }
-        val (entry, install) = TERMUX_AGENTS.firstOrNull { it.first.first == id } ?: error("Not available on Android: $id runs only on a computer")
-        if (!termuxReady()) {
-            if (termuxInstalled()) runOnUiThread { requestPermissions(arrayOf(RUN_COMMAND), 7) }
+        val agent = Termux.AGENTS.firstOrNull { it.id == id } ?: error("Not available on Android: $id runs only on a computer")
+        if (!Termux.permitted(this)) {
+            if (Termux.installed(this)) runOnUiThread { requestPermissions(arrayOf(Termux.PERMISSION), 7) }
             error(steps())
         }
-        val program = entry.third
-        val line = "if command -v $program >/dev/null 2>&1; then exec $program; else echo '${entry.second} is not installed in Termux. Install it with: $install'; exec bash; fi"
-        val run = Intent().setClassName(TERMUX, "com.termux.app.RunCommandService").setAction("com.termux.RUN_COMMAND")
-            .putExtra("com.termux.RUN_COMMAND_PATH", "$TERMUX_BIN/bash")
-            .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-lc", line))
-            .putExtra("com.termux.RUN_COMMAND_WORKDIR", TERMUX_HOME)
-            .putExtra("com.termux.RUN_COMMAND_BACKGROUND", false)
-            .putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
-        runCatching { startService(run) }.onFailure { error("Termux refused: ${it.message}. ${steps()}") }
-        return JSONObject().put("id", id).put("done", "terminal").put("note", "${entry.second} started in Termux. If Termux shows an error instead, set allow-external-apps=true in ~/.termux/termux.properties.")
+        if (!Termux.start(this, agent.id)) error("Termux refused to start ${agent.label}. ${steps()}")
+        return JSONObject().put("id", id).put("done", "terminal").put("note", "${agent.label} started in Termux.")
     }
 }

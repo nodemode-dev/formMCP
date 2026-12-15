@@ -32,7 +32,7 @@ The keychain crate has no Android store, so keys are AES-GCM sealed with a key t
 
 ## 5. The agent dock on Android · MainActivity.dock, dockStart, steps
 
-C3: Claude Code, Codex, OpenCode and Grok Build start in Termux through `com.termux.RUN_COMMAND`, which needs FormMCP to hold `com.termux.permission.RUN_COMMAND` and Termux's `allow-external-apps=true`. The permission can be checked, the property cannot (it is in Termux's private storage), so an entry is ready when Termux is installed and the permission granted, and the note after a start says what to set if Termux shows an error. The command is `bash -lc` that runs the agent when Termux has it and otherwise prints its install line. Whether each of the four agents runs in Termux was not checked on a device in this sprint. Ollama and the providers come from the engine's own dock rows; Cursor and Antigravity never appear.
+C3 and C5's Termux bridge: `Termux.kt` is the sprint's shared file (`/home/claude/sprint/shared/Termux.kt`), copied unchanged except its package line. The dock asks Termux through `com.termux.RUN_COMMAND` which of `claude`, `codex`, `opencode` and `grok` are on its PATH and lists only those; with no Termux, no permission or no `allow-external-apps`, Termux does not answer and the dock shows one Agents in Termux row with the two setup steps instead. `dock` waits for the answer on a worker thread (at most 10 s). Starting an agent is `Termux.start`. Ollama and the providers come from the engine's own dock rows; Cursor and Antigravity never appear.
 
 ## 6. Form factor · MainActivity.form, onConfigurationChanged
 
