@@ -198,23 +198,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun withEngines(snapshot: JSONObject): JSONObject {
         val apps = snapshot.optJSONArray("apps") ?: return snapshot
-        val holders = EngineProvider.holders(this).toSet()
         var installed = 0
         var answered = 0
+        val otherKey = mutableListOf<String>()
         for (i in 0 until apps.length()) {
             val row = apps.getJSONObject(i)
             val pkg = packageOf(row)
-            if (pkg == packageName || !(EngineProvider.installed(this, pkg) || pkg in holders)) continue
+            if (pkg == packageName || !EngineProvider.installed(this, pkg)) continue
             installed += 1
             row.put("installed", true)
-            val found = EngineProvider.query(this, pkg) ?: continue
+            val found = EngineProvider.query(this, pkg)
+            if (found == null) {
+                if (!EngineProvider.sameSigner(this, pkg)) otherKey.add(row.optString("name", pkg))
+                continue
+            }
             answered += 1
             row.put("engine", found.address + found.mcp)
         }
+        val signed = if (otherKey.isEmpty()) "" else "; signed with a different key than FormMCP, so they cannot answer: ${otherKey.joinToString(", ")}"
         val note = when {
             installed == 0 -> "no other Form app is installed on this device"
-            answered == 0 -> "$installed Form apps installed, none answered: their engines are not running, or they are not signed with the same key as FormMCP (debug builds never answer)"
-            else -> "$answered of $installed Form apps answer with their engine on this device"
+            answered == 0 && otherKey.isEmpty() -> "$installed Form apps installed, none answered: their engines are not running"
+            answered == 0 -> "$installed Form apps installed, none answered$signed"
+            else -> "$answered of $installed Form apps answer with their engine on this device$signed"
         }
         return snapshot.put("engines_note", note)
     }
@@ -278,11 +284,9 @@ class MainActivity : AppCompatActivity() {
     private fun probe(): Termux.State {
         val waiting = CountDownLatch(1)
         var state = Termux.State(Termux.installed(this), Termux.permitted(this), false, emptyList(), "")
-        runOnUiThread {
-            Termux.probe(this) {
-                state = it
-                waiting.countDown()
-            }
+        Termux.probe(this) {
+            state = it
+            waiting.countDown()
         }
         waiting.await(10, TimeUnit.SECONDS)
         return state

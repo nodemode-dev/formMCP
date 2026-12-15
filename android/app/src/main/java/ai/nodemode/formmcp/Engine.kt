@@ -94,22 +94,33 @@ class EngineService : Service() {
             .addAction(Notification.Action.Builder(null, getString(R.string.serving_stop), stop).build())
             .build()
         startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        if (server?.isAlive != true) {
-            server = runCatching {
-                engine.process(listOf("serve", "--port", engine.port.toString())).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
-            }.getOrNull()
-            if (server == null) stopSelf()
+        if (server?.isAlive == true) return START_STICKY
+        val started = runCatching {
+            engine.process(listOf("serve", "--port", engine.port.toString())).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
+        }.getOrNull()
+        server = started
+        if (started == null) {
+            EngineProvider.clear()
+            stopSelf()
+            return START_NOT_STICKY
         }
         Thread {
-            engine.call("http_token", "{}").onSuccess { token ->
+            val token = engine.call("http_token", "{}").getOrNull()
+            if (token != null && started.isAlive && server === started) {
                 EngineProvider.publish("http://127.0.0.1:${engine.port}", org.json.JSONTokener(token).nextValue().toString(), "/mcp")
+            }
+            started.waitFor()
+            if (server === started) {
+                EngineProvider.clear()
+                server = null
+                stopSelf()
             }
         }.start()
         return START_STICKY
     }
 
     override fun onDestroy() {
-        EngineProvider.withdraw()
+        EngineProvider.clear()
         server?.destroy()
         server = null
         super.onDestroy()

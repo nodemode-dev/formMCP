@@ -26,7 +26,7 @@ To connect an agent in Termux to FormMCP, turn HTTP on and use Copy setup: it gi
 
 ## What works differently from the desktop
 
-- Other Form apps' engines are found, not yet called. Each Form app publishes its running engine through a provider guarded by a signature permission (contract C9, `EngineProvider.kt`); FormMCP asks every installed Form app and shows which engines answer. Only apps signed with the same key as FormMCP answer, so debug builds never do, and the window says so. `app_tools` and `call_app` still reach only the bundled FormSlot; calling a found engine's MCP over HTTP is the next step. `family_apps` and `suggest_app` work in full.
+- Other Form apps' engines are found, not yet called. Each Form app publishes its running engine through a provider that answers only apps signed with the same key (contract C9, `EngineProvider.kt`); FormMCP asks every installed Form app of its family list and shows which engines answer. An app signed with another key cannot answer, and the window names it. `app_tools` and `call_app` still reach only the bundled FormSlot; calling a found engine's MCP over HTTP is the next step. `family_apps` and `suggest_app` work in full.
 - The five agent cards (connecting Claude Code, Codex, Cursor, Antigravity and Grok by their config files) are hidden: those files live in Termux's private storage, which FormMCP cannot write. Copy setup is the way to connect.
 - Secrets for apps, hooks, tracing, profiles' import and export, the file check of FormPortal installs and extensions are desktop parts and say "Not available on Android".
 - FormSlot can index only folders FormMCP itself can read, not a project in Termux's home.
