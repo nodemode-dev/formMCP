@@ -12,6 +12,7 @@ pub mod mcp;
 pub mod mounts;
 pub mod notices;
 pub mod programs;
+pub mod providers;
 pub mod reach;
 pub mod redact;
 pub mod secrets;

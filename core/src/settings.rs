@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+pub use crate::providers::{Assistant, Providers};
+
 pub const CLIENT_KEYS: [&str; 6] = ["claude", "codex", "cursor", "antigravity", "grok", "other"];
 pub const HTTP_PORT: u16 = 5625;
 
@@ -34,6 +36,18 @@ pub struct Settings {
     pub hooks: Hooks,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub telemetry: Option<String>,
+    #[serde(default, skip_serializing_if = "Providers::is_default")]
+    pub providers: Providers,
+    #[serde(default, skip_serializing_if = "Assistant::is_off")]
+    pub assistant: Assistant,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub desktop_titlebar: bool,
+}
+
+impl Assistant {
+    pub fn is_off(&self) -> bool {
+        !self.enabled
+    }
 }
 
 fn is_false(b: &bool) -> bool {
