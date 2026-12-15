@@ -7,7 +7,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::settings;
+use crate::{formportal_paths, settings};
 
 const MAX_FILES: usize = 200_000;
 const SHOWN: usize = 5;
@@ -138,9 +138,8 @@ fn walk(root: &Path) -> Result<BTreeMap<String, String>, String> {
     Ok(out)
 }
 
-fn inside(path: &Path, portal_root: &Path, app: &str) -> bool {
-    let apps = portal_root.join("apps").join(app);
-    match (path.canonicalize(), apps.canonicalize()) {
+fn inside(path: &Path, folder: &Path) -> bool {
+    match (path.canonicalize(), folder.canonicalize()) {
         (Ok(p), Ok(a)) => p.starts_with(a),
         _ => false,
     }
@@ -164,8 +163,13 @@ fn differences(before: &BTreeMap<String, String>, now: &BTreeMap<String, String>
 pub fn check(portal_root: &Path, app: &str) -> Result<Checked, String> {
     let started = Instant::now();
     let install = portal_install(portal_root, app)?;
-    if !inside(&install.path, portal_root, app) {
-        return Err(format!("FormPortal's record puts {app} at {}, outside FormPortal's own apps folder, so formMCP will not start it", install.path.display()));
+    let folder = formportal_paths::product_folder_in(portal_root, app);
+    if !inside(&install.path, &folder) {
+        return Err(format!(
+            "FormPortal's record puts {app} at {}, outside FormPortal's apps folder for {app} ({}), so formMCP will not start it",
+            install.path.display(),
+            folder.display()
+        ));
     }
     let files = walk(&install.path)?;
     if files.is_empty() {
