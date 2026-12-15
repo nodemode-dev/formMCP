@@ -25,8 +25,10 @@ Branch `feat/android-suite-0.17.0`, from `main` at 0.16.1. Plan: the full suite 
 
 ### Not done, and why
 
-- Other Form apps' engines are not reached on Android: no app publishes its engine's MCP address on the device, and no contract names one. `family_apps` and `suggest_app` work; `app_tools` and `call_app` reach only the bundled FormSlot.
-- Whether Claude Code, Codex, OpenCode and Grok Build each run in Termux was not checked on a device.
+- On Android, other Form apps' engines are found through C9's engine provider (shared reference `EngineProvider.kt` and `engine-provider.xml`, written here) but not yet called: `app_tools` and `call_app` reach only the bundled FormSlot. Only apps signed with FormMCP's key answer; one signed with another key is named. Packages come from the family list's `suite.android.package` (formadaptor 0.5.1), else `ai.nodemode.<id>`.
+- C10: the skill's tag-shaped placeholders are written `[id]`.
+- The Android dock asks Termux at run time which agents it has (shared `Termux.kt`); no device run was made here.
+- No APK was built here (orchestrator's brief update): formcompiler builds it. The Kotlin was not compiled here.
 - The nine new apps' `release` is null in the kept spec until formadaptor's next run, as their GitHub releases could not be read from the build session.
 
 ### Checked

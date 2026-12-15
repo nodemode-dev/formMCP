@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v0.16.1" src="https://img.shields.io/badge/status-Live%20--%20v0.16.1-2ea043?style=flat-square">
-  <img alt="version 0.16.1" src="https://img.shields.io/badge/version-0.16.1-eef0f4?style=flat-square">
+  <img alt="Status: Live - v0.17.0" src="https://img.shields.io/badge/status-Live%20--%20v0.17.0-2ea043?style=flat-square">
+  <img alt="version 0.17.0" src="https://img.shields.io/badge/version-0.17.0-eef0f4?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-stable-B7410E?style=flat-square&logo=rust&logoColor=white">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -91,14 +91,14 @@ FormMCP suggests; FormPortal installs. The agent sees one short list and loads o
 ## Agents, providers and menus
 
 - **Agent dock:** Agents in the filter row, and the Agents menu, list Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama and the language model providers. What is installed starts in a new terminal; what is missing sits under Not found with its install line. Open Terminal and Agent Activity and Setup are there too.
-- **Providers:** Settings, Provider picks OpenCode Zen, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama or LM Studio, or a custom OpenAI-compatible address, with the model typed or picked from the provider's list. Keys stay in the system keychain and go only to that provider's address.
+- **Providers:** Settings, Provider picks OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama or LM Studio, or a custom OpenAI-compatible address, with the model typed or picked from the provider's list. Keys stay in the system keychain and go only to that provider's address.
 - **Assistant:** an optional panel, off until Settings turns it on, that runs FormMCP's own menu commands for you through the chosen model.
 - **Menus:** on Linux and Windows FormMCP draws one titlebar with its menu bar (File, Edit, View, Agents, Window, Help), the title and its window buttons; on Linux, Settings can use the desktop's titlebar instead, with the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen.
 - **FormPortal's apps folder:** apps installed into a folder chosen in FormPortal (Preferences, Apps) are found and checked there.
 
 ## Android
 
-FormMCP runs on Android 14 and newer (64-bit Arm): tablets, Samsung DeX, Chromebooks and phones. Its engine is the same Rust engine, and it serves agents that run on the device in Termux over local HTTP, in a foreground service with its notification while it is on. The Agents panel starts Claude Code, Codex, OpenCode and Grok Build in Termux once Termux allows it, reaches Ollama by its address, and the providers and assistant work as on a computer. FormSlot is bundled as its own program. On Android FormMCP does not yet reach other Form apps' engines, and the desktop's agent cards, app secrets, hooks and tracing are not there; [`android/README.md`](android/README.md) lists what differs and how to build the APK (`setup/build_android`).
+FormMCP runs on Android 14 and newer (64-bit Arm): tablets, Samsung DeX, Chromebooks and phones. Its engine is the same Rust engine, and it serves agents that run on the device in Termux over local HTTP, in a foreground service with its notification while it is on. The Agents panel lists and starts the agents Termux reports (Claude Code, Codex, OpenCode, Grok Build) once Termux allows it, reaches Ollama by its address, and the providers and assistant work as on a computer. FormSlot is bundled as its own program. On Android FormMCP finds the other Form apps' running engines (when they are signed with the same key) but does not call them yet, and the desktop's agent cards, app secrets, hooks and tracing are not there; [`android/README.md`](android/README.md) lists what differs and how to build the APK (`setup/build_android`).
 
 ## Extensions
 
