@@ -194,6 +194,7 @@ function overflow(): HTMLElement {
 
 function sendNative(invoke: Invoke): void {
   let queued = 0;
+  let sent = "";
   const send = (): void => {
     queued = 0;
     const groups = MENUS.map((label) => ({
@@ -203,11 +204,19 @@ function sendNative(invoke: Invoke): void {
         return c.separatorBefore ? [{ separator: true }, row] : [row];
       }),
     }));
-    void invoke("menu_set", { groups }).catch(() => undefined);
+    const now = JSON.stringify(groups);
+    if (now === sent) return;
+    sent = now;
+    void invoke("menu_set", { groups }).catch(() => {
+      sent = "";
+    });
   };
-  onCommandsChange(() => {
+  const later = (): void => {
     if (!queued) queued = window.setTimeout(send, 50);
-  });
+  };
+  onCommandsChange(later);
+  new MutationObserver(later).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["disabled", "hidden", "aria-checked"] });
+  window.addEventListener("focus", later);
   send();
 }
 
