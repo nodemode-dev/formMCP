@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use crate::secrets::SERVICE;
 
 pub const PRESETS: [(&str, &str, &str); 9] = [
-    ("opencode-zen", "OpenCode Zen", "https://opencode.ai/zen/v1"),
+    ("opencode-zen", "OpenCode", "https://opencode.ai/inference/openai/v1"),
     ("opencode-go", "OpenCode Go", "https://opencode.ai/zen/go/v1"),
     ("anthropic", "Anthropic", "https://api.anthropic.com/v1"),
     ("openai", "OpenAI", "https://api.openai.com/v1"),
@@ -228,12 +228,25 @@ fn failure(p: &Provider, e: ureq::Error) -> String {
     }
 }
 
+const OPENCODE_INFERENCE: &str = "https://opencode.ai/inference/";
+
+fn endpoint(p: &Provider, path: &str) -> String {
+    if p.id == "opencode-zen" && p.base_url.starts_with(OPENCODE_INFERENCE) {
+        match path {
+            "models" => return format!("{OPENCODE_INFERENCE}v1/models"),
+            "messages" => return format!("{OPENCODE_INFERENCE}anthropic/v1/messages"),
+            _ => {}
+        }
+    }
+    format!("{}/{path}", p.base_url)
+}
+
 pub fn models(p: &Provider) -> Result<Vec<Value>, String> {
     let key = key_of(p);
     if needs_key(p) && key.is_none() && p.kind == "preset" {
         return Err(format!("{} needs its key first", p.name));
     }
-    let request = with_key(agent().get(&format!("{}/models", p.base_url)), key.as_deref(), anthropic_api(p));
+    let request = with_key(agent().get(&endpoint(p, "models")), key.as_deref(), anthropic_api(p));
     let answer = read(request.call().map_err(|e| failure(p, e))?)?;
     let list = answer.get("data").or_else(|| answer.get("models")).and_then(Value::as_array).cloned().unwrap_or_default();
     Ok(list
@@ -392,7 +405,7 @@ pub fn send(p: &Provider, anthropic_model: bool, system: &str, messages: &[Value
         Wire::Responses => ("responses", responses_body(model, system, messages, tools)),
     };
     let anthropic = wire == Wire::Messages;
-    let mut request = with_key(agent().post(&format!("{}/{path}", p.base_url)), key.as_deref(), anthropic);
+    let mut request = with_key(agent().post(&endpoint(p, path)), key.as_deref(), anthropic);
     if anthropic && !anthropic_api(p) {
         if let Some(key) = key.as_deref() {
             request = request.set("Authorization", &format!("Bearer {key}"));
