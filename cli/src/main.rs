@@ -2,7 +2,7 @@ use std::process::ExitCode;
 
 use formmcp_core::clients::{self, Client, Launcher, CLIENTS};
 use formmcp_core::settings::{self, Settings};
-use formmcp_core::{catalog, extensions, hooks, http, mcp, redact, secrets, suggest, telemetry, toolcache, verify, Family, Places, CORE_VERSION};
+use formmcp_core::{catalog, extensions, formportal_paths, hooks, http, mcp, redact, secrets, suggest, telemetry, toolcache, verify, Family, Places, CORE_VERSION};
 use serde_json::json;
 
 const HELP: &str = "formmcp-cli: formMCP without the window
@@ -507,7 +507,15 @@ fn main() -> ExitCode {
         }
         "reach" => {
             let places = Places::from_env();
-            let rows: Vec<_> = family.apps.iter().map(|a| json!({ "id": a.id, "mcp": a.mcp, "reach": places.reach(a) })).collect();
+            let rows: Vec<_> = family
+                .apps
+                .iter()
+                .map(|a| {
+                    let folder = formportal_paths::product_folder_in(&places.portal_root, &a.id);
+                    let install = formportal_paths::recorded_path_in(&places.portal_root, &a.id, "stable");
+                    json!({ "id": a.id, "mcp": a.mcp, "reach": places.reach(a), "apps_folder": folder, "install": install })
+                })
+                .collect();
             print(&json!({
                 "dev_roots": places.dev_roots,
                 "formportal_root": places.portal_root,
