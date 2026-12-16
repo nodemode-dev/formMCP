@@ -15,9 +15,9 @@ identical across components are printed once, at the end, and referred to by
 number.
 
 ==============================================================================
-npm: vite 8.3.5
+npm: vite 8.3.8
 Licence: MIT
-Source: https://registry.npmjs.org/vite/-/vite-8.3.5.tgz
+Source: https://registry.npmjs.org/vite/-/vite-8.3.8.tgz
 Note: Only Vite's module preload helper is built into the window's script; the rest of Vite is a build tool and is not shipped. The text below is the Vite core licence from its LICENSE.md.
 [[ begin file LICENSE.md ]]
 # Vite core license
