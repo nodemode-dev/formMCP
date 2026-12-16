@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.17.1 · 2026-12-16
+
+0.17.0's Android app did not build. 0.17.1 carries everything in 0.17.0.
+
+### Fixed
+
+- Android: FormMCP for Android builds. The part that serves agents used a Java feature that Android does not have, so 0.17.0 has no Android download.
+- The window's build tool is Vite 8.3.8, which fixes a security advisory about Vite's development server. FormMCP never exposed that server, so nobody was at risk.
+
 ## v0.17.0 · 2026-12-14
 
 The Android suite release: FormMCP finds apps in the folder you chose in FormPortal, lists every Form app, gets an agent dock, language model providers and its own titlebar, and runs on Android.
