@@ -18,18 +18,6 @@
       "mcp": true
     },
     {
-      "id": "formanything",
-      "app": "formanything",
-      "name": "FormAnything",
-      "kind": "appstudio",
-      "summary": "App studio: start a Form app from a working template, specify it clean room, check it against the Form App Contract, build it and submit it.",
-      "repository": "https://github.com/nodemode-dev/formanything",
-      "launcher": "formanything",
-      "state": "live",
-      "released": false,
-      "mcp": true
-    },
-    {
       "id": "format",
       "app": "format",
       "name": "FormAT",
@@ -222,18 +210,6 @@
       "mcp": false
     },
     {
-      "id": "formlingo",
-      "app": "formlingo",
-      "name": "FormLingo",
-      "kind": "language",
-      "summary": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
-      "repository": "https://github.com/nodemode-dev/formlingo",
-      "launcher": "formlingo",
-      "state": "live",
-      "released": false,
-      "mcp": true
-    },
-    {
       "id": "formlit",
       "app": "formlit",
       "name": "FormLit",
@@ -243,18 +219,6 @@
       "launcher": "formlit",
       "state": "live",
       "released": true,
-      "mcp": true
-    },
-    {
-      "id": "formmark",
-      "app": "formmark",
-      "name": "FormMark",
-      "kind": "studio",
-      "summary": "The icon and font studio: draw icons and glyphs on one grid, keep a searchable library, build icon sets, icon fonts and OpenType fonts.",
-      "repository": "https://github.com/nodemode-dev/formmark",
-      "launcher": "formmark",
-      "state": "live",
-      "released": false,
       "mcp": true
     },
     {

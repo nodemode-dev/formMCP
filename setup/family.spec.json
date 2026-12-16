@@ -61,25 +61,6 @@
       }
     },
     {
-      "id": "formanything",
-      "public": true,
-      "app": "formanything",
-      "repo": "formanything",
-      "repository": "nodemode-dev/formanything",
-      "site": "formanything",
-      "name": "FormAnything",
-      "kind": "appstudio",
-      "summary": "App studio: start a Form app from a working template, specify it clean room, check it against the Form App Contract, build it and submit it.",
-      "licence": "GPL-3.0-only",
-      "state": "live",
-      "launcher": "formanything",
-      "agents": {
-        "mcp": true,
-        "skills": "skills"
-      },
-      "release": null
-    },
-    {
       "id": "format",
       "public": true,
       "app": "format",
@@ -861,25 +842,6 @@
       }
     },
     {
-      "id": "formlingo",
-      "public": true,
-      "app": "formlingo",
-      "repo": "formlingo",
-      "repository": "nodemode-dev/formlingo",
-      "site": "formlingo",
-      "name": "FormLingo",
-      "kind": "language",
-      "summary": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
-      "licence": "Apache-2.0",
-      "state": "live",
-      "launcher": "formlingo",
-      "agents": {
-        "mcp": true,
-        "skills": "skills"
-      },
-      "release": null
-    },
-    {
       "id": "formlit",
       "public": true,
       "app": "formlit",
@@ -936,25 +898,6 @@
           "host_api": "1"
         }
       }
-    },
-    {
-      "id": "formmark",
-      "public": true,
-      "app": "formmark",
-      "repo": "formmark",
-      "repository": "nodemode-dev/formmark",
-      "site": "formmark",
-      "name": "FormMark",
-      "kind": "studio",
-      "summary": "The icon and font studio: draw icons and glyphs on one grid, keep a searchable library, build icon sets, icon fonts and OpenType fonts.",
-      "licence": "Apache-2.0",
-      "state": "live",
-      "launcher": "formmark",
-      "agents": {
-        "mcp": true,
-        "skills": "skills"
-      },
-      "release": null
     },
     {
       "id": "formmcp",
