@@ -2,8 +2,18 @@
 
 Living log for formMCP's window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.17.0
+Current build version: v0.17.1
+Last updated: 2026-12-16 · v0.17.1 Vite 8.3.8 (#vite-838)
 Last updated: 2026-12-14 · v0.17.0 one command list, the own titlebar and menu bar, the agent dock, providers and the assistant, the Android layouts; 2026-12-11 · v0.16.1 the Connecting agents line names the five agents; v0.16.0 a fifth client card, Grok, and cards that keep their names whole; 26 themes, FORM-DARK and FormMCP's accent in a Settings panel; the interface size engine, its Settings row and the zoom keys; the applications menu notice and switch; About shows the version; 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
+
+## v0.17.1 · Vite 8.3.8 {#vite-838}
+
+### package.json · vite 8.3.8 clears the network-exposed dev server advisory
+- refers-to: frontend/package.json :: devDependencies.vite · frontend/package-lock.json (written by npm, not by hand) · ../THIRD-PARTY-NOTICES.txt (the Vite entry, as `setup/notices.py` writes it)
+- kind: fix
+- logged: v0.17.1 · 2026-12-16
+
+GHSA-p4f5-76q4-ffq7 (critical): Vite 8.3.0 to 8.3.6 lets a dev server exposed to the network run code sent to it, and the pin was 8.3.5 (from the launch-editor entry under v0.1.0 below), so CI's `npm audit` failed. formMCP's dev server is never exposed (`server.host` is false) and only Vite's module preload helper is built into the window, so users were never at risk; the family rule is zero findings. `npm install --save-exact vite@8.3.8` moved the pin to 8.3.8, the newest 8.3 release, not to 8.4.x as `npm audit fix --force` offers, so the build tool stays on the minor the window was built and checked with. npm moved rolldown and its bindings with it. The notices name Vite 8.3.8, because `--check` refuses 8.3.5 once 8.3.8 ships. It rides in 0.17.1 with the Android fix, so one pull request passes its checks; the separate Vite pull request prepared for formMCP is not needed.
 
 ## v0.17.0 · the Android suite release {#v0-17-0}
 

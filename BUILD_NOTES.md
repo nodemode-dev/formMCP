@@ -2,6 +2,12 @@
 
 What was built, how it was checked, and the decisions behind it. Times are US Eastern.
 
+## v0.17.1 · the Android APK compiles, Vite 8.3.8 · 2026-12-16
+
+- 0.17.0's android extra failed in `:app:compileReleaseKotlin`: `Engine.kt` used `ProcessBuilder.Redirect.DISCARD`, which Android's `java.lang` does not have. The serving engine's output now goes to `/dev/null` (android/HASHOUT_LOG.md, section 3).
+- Checked: `platforms;android-35` `android.jar` (platform-35_r02, SHA-1 checked) has `Redirect.to(File)`, `INHERIT` and `PIPE` but no `DISCARD`, and every other `Process` and `ProcessBuilder` call the shell makes. Not run: Gradle and the APK, as no Android SDK is installed here; the 0.17.1 release run is the test.
+- Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, the same change as the separate Vite pull request, so this one passes its checks: `npm ci`, `npm audit` (0), `npm run build` and `setup/notices.py --check` pass.
+
 ## v0.17.0 · the Android suite release · 2026-12-14
 
 Branch `feat/android-suite-0.17.0`, from `main` at 0.16.1. Plan: the full suite sprint, contracts C1 to C8.

@@ -34,7 +34,7 @@ To connect an agent in Termux to FormMCP, turn HTTP on and use Copy setup: it gi
 ## Build
 
 ```bash
-setup/build_android 0.17.0
+setup/build_android 0.17.1
 ```
 
 It needs Java 17, the Android SDK (`ANDROID_SDK_ROOT`), Node 22, Rust with the `aarch64-linux-android` target and a FormSlot checkout (`FORMSLOT_SRC`, default `../formslot`); it installs NDK 28.2 unless `NDK_HOME` names one. The result is `release-dist/formmcp-<version>-android-arm64.apk`, signed with the release key when the `FORMAI_ANDROID_KEY*` variables are set and with Android's debug key otherwise.

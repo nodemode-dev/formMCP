@@ -96,7 +96,7 @@ class EngineService : Service() {
         startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         if (server?.isAlive == true) return START_STICKY
         val started = runCatching {
-            engine.process(listOf("serve", "--port", engine.port.toString())).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
+            engine.process(listOf("serve", "--port", engine.port.toString())).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.to(File("/dev/null"))).start()
         }.getOrNull()
         server = started
         if (started == null) {
