@@ -1,0 +1,82 @@
+#!/bin/bash
+# Builds FormMCP for Android, from the repository root:
+#
+#   setup/build_android [VERSION]    ->  release-dist/formmcp-VERSION-android-arm64.apk
+#
+# The app is FormMCP's own window in an Android WebView, with formmcp-cli built for
+# aarch64-linux-android as its engine (libformmcp_cli.so) and FormSlot beside it (libformslot.so),
+# both separate programs the app starts. VERSION defaults to the one in src-tauri/tauri.conf.json.
+#
+# The caller provides: Java 17, the Android SDK (ANDROID_SDK_ROOT or ANDROID_HOME), Node 22 with npm,
+# Rust with the aarch64-linux-android target, and a FormSlot checkout (FORMSLOT_SRC, default
+# ../formslot; cloned from nodemode-dev/formslot when missing). The NDK is installed here unless
+# NDK_HOME already names one.
+#
+# The APK is signed with the release key when FORMAI_ANDROID_KEYSTORE, FORMAI_ANDROID_KEYSTORE_PASSWORD,
+# FORMAI_ANDROID_KEY_ALIAS and FORMAI_ANDROID_KEY_PASSWORD are set (FormPDF's FORMPDF_ANDROID_* names
+# also work), and with Android's debug key otherwise.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+VERSION="${1:-$(python3 -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"])')}"
+NDK_VERSION="28.2.13676358"
+API=34
+STAGE="$ROOT/android/staged"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+FORMSLOT_SRC="${FORMSLOT_SRC:-$ROOT/../formslot}"
+
+say() { printf '== %s\n' "$*"; }
+fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+
+[ -n "$SDK" ] && [ -d "$SDK" ] || fail "set ANDROID_SDK_ROOT (or ANDROID_HOME) to the Android SDK"
+command -v npm >/dev/null || fail "npm is not on PATH"
+command -v cargo >/dev/null || fail "cargo is not on PATH"
+rustup target list --installed 2>/dev/null | grep -qx aarch64-linux-android || rustup target add aarch64-linux-android
+
+if [ -z "${NDK_HOME:-}" ]; then
+  manager="$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")"
+  [ -x "$manager" ] || fail "no sdkmanager to install the NDK with; set NDK_HOME to an NDK instead"
+  if [ ! -d "$SDK/ndk/$NDK_VERSION" ]; then
+    (yes || true) | "$manager" --sdk_root="$SDK" --install "ndk;$NDK_VERSION" | grep -v '^\[' || true
+  fi
+  NDK_HOME="$SDK/ndk/$NDK_VERSION"
+fi
+TOOLS="$NDK_HOME/toolchains/llvm/prebuilt/$(uname -s | tr '[:upper:]' '[:lower:]')-x86_64/bin"
+[ -x "$TOOLS/aarch64-linux-android$API-clang" ] || fail "NDK $NDK_VERSION has no aarch64-linux-android$API-clang under $TOOLS"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLS/aarch64-linux-android$API-clang"
+export CC_aarch64_linux_android="$TOOLS/aarch64-linux-android$API-clang"
+export CXX_aarch64_linux_android="$TOOLS/aarch64-linux-android$API-clang++"
+export AR_aarch64_linux_android="$TOOLS/llvm-ar"
+
+rm -rf "$STAGE/assets" "$STAGE/jniLibs"
+mkdir -p "$STAGE/assets/web" "$STAGE/assets/notices" "$STAGE/jniLibs/arm64-v8a"
+
+say "1 of 5: the window (frontend)"
+( cd frontend && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run build )
+tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$STAGE/assets/web" -xf -
+
+say "2 of 5: the engine (formmcp-cli for aarch64-linux-android)"
+cargo build --locked --release -p formmcp-cli --target aarch64-linux-android
+cp target/aarch64-linux-android/release/formmcp-cli "$STAGE/jniLibs/arm64-v8a/libformmcp_cli.so"
+
+say "3 of 5: FormSlot (GPL-3.0, its own program)"
+if [ ! -f "$FORMSLOT_SRC/Cargo.toml" ]; then
+  git clone --depth 1 https://github.com/nodemode-dev/formslot "$STAGE/formslot"
+  FORMSLOT_SRC="$STAGE/formslot"
+fi
+CARGO_TARGET_DIR="$STAGE/formslot-target" cargo build --locked --release --manifest-path "$FORMSLOT_SRC/Cargo.toml" -p formslot-cli --target aarch64-linux-android
+cp "$STAGE/formslot-target/aarch64-linux-android/release/formslot-cli" "$STAGE/jniLibs/arm64-v8a/libformslot.so"
+
+say "4 of 5: the notices for what the APK carries"
+python3 -I setup/notices_android.py --formslot "$FORMSLOT_SRC" --out "$STAGE/assets/notices/THIRD-PARTY-NOTICES.txt"
+cp LICENSE NOTICE.md "$STAGE/assets/notices/"
+
+say "5 of 5: the APK"
+export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+( cd android && ./gradlew --no-daemon -q -PformmcpVersion="$VERSION" assembleRelease )
+apk="android/app/build/outputs/apk/release/app-release.apk"
+[ -f "$apk" ] || fail "no APK was built"
+mkdir -p release-dist
+cp "$apk" "release-dist/formmcp-$VERSION-android-arm64.apk"
+say "release-dist/formmcp-$VERSION-android-arm64.apk ($(du -h "$apk" | cut -f1))"

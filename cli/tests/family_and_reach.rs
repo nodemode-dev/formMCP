@@ -24,14 +24,14 @@ fn with_no_catalogue_the_bundled_family_is_listed_with_its_flags() {
         let got = app(&listing, want["id"].as_str().unwrap());
         assert_eq!(got["mcp"], want["mcp"], "{}", want["id"]);
     }
-    assert!(!ids(&listing).contains(&"formmcp".to_string()), "formMCP never lists itself");
+    assert!(ids(&listing).contains(&"formmcp".to_string()), "formMCP lists itself (0.17.0)");
     let mcp_only = s.json(&["apps", "--mcp-only"], &[]);
     assert_eq!(mcp_only["count"], json!(bundled["apps"].as_array().unwrap().iter().filter(|a| a["mcp"] == json!(true)).count()));
     assert!(listing["source"].as_str().unwrap().contains("catalogue was not used"));
 }
 
 #[test]
-fn a_signed_catalogue_updates_the_family_and_never_lists_formmcp() {
+fn a_signed_catalogue_updates_the_family_and_formmcp_itself() {
     let s = Sandbox::new("signed");
     let k = key(21);
     let body = catalogue(&[product("formvis", false, Some("9.8.7")), product("formnew", true, None), product("formmcp", true, Some("1.0.0"))]);
@@ -43,7 +43,7 @@ fn a_signed_catalogue_updates_the_family_and_never_lists_formmcp() {
     assert_eq!(formvis["version"], "9.8.7");
     assert_eq!(formvis["mcp"], json!(false), "the catalogue's agents.mcp wins over the bundled flag");
     assert_eq!(app(&listing, "formnew")["mcp"], json!(true));
-    assert!(!ids(&listing).contains(&"formmcp".to_string()));
+    assert_eq!(app(&listing, "formmcp")["version"], "1.0.0", "formMCP lists itself (0.17.0), from the catalogue like any app");
     let mut sorted = ids(&listing);
     sorted.sort();
     assert_eq!(ids(&listing), sorted);

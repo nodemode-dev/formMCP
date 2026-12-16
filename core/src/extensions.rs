@@ -58,22 +58,7 @@ fn version_re() -> &'static Regex {
 }
 
 pub fn portal_root() -> PathBuf {
-    let env = std::env::var("FORMPORTAL_ROOT").unwrap_or_default();
-    if !env.trim().is_empty() {
-        return PathBuf::from(env.trim());
-    }
-    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from).unwrap_or_default();
-    if cfg!(target_os = "macos") {
-        let support = home.join("Library").join("Application Support");
-        let (new, old) = (support.join("studio.formai.portal"), support.join("dev.formai.portal"));
-        return if old.is_dir() && !new.exists() { old } else { new };
-    }
-    if cfg!(windows) {
-        let base = std::env::var_os("LOCALAPPDATA").filter(|b| !b.is_empty());
-        return base.map(PathBuf::from).unwrap_or_else(|| home.join("AppData").join("Local")).join("FormPortal");
-    }
-    let base = std::env::var_os("XDG_DATA_HOME").filter(|b| !b.is_empty());
-    base.map(PathBuf::from).unwrap_or_else(|| home.join(".local").join("share")).join("formportal")
+    crate::formportal_paths::portal_root()
 }
 
 pub fn version_tuple(v: &str) -> Vec<i64> {

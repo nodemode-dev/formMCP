@@ -25,12 +25,14 @@ Its dependencies are MIT, Apache-2.0 or dual MIT and Apache-2.0, with some BSD-3
 | tauri 2, tauri-build | the desktop shell |
 | Vite, TypeScript, @tauri-apps/cli, @types/node (build only) | building the window and the app; not shipped |
 | `demo/index.html` and `demo/assets/` (v0.8.0) | the offline browser demo, compiled by Vite (MIT) from this repository's own window, tokens, family list and the TypeScript in `demo/src/`; the icon is the app's own; no third-party code, font or media is added |
-
 | `demo/assets/media/` (v0.8.1) | the demo's pictures: the Form family's own app icons from the sibling repositories and the verified demo screenshots of nine Form apps, downscaled; every file, author, source and licence, and the Pexels, NASA and public-domain media visible in the screenshots, is listed in `demo/CREDITS.md` |
 | `demos/connect/assets/media/` (v0.8.4) | demo 2's pictures: the Form family's own app icons from the sibling repositories (the same files as demo 1) and formMCP's own window mark; every file, author, source and licence is listed in `demos/connect/CREDITS.md` |
 | Form Extension Contract kit, Apache-2.0, nodemode (v0.9.0) | the extension host: `frontend/src/ext/host-bridge.ts` is the kit's `host/host-bridge.ts` unchanged; `core/src/extensions.rs` is a line-for-line Rust port of the kit's `host/python/formext_host.py` (resolver and safe file serving) keeping its messages. Apache-2.0 is compatible with GPL-3.0; the kit's licence text is kept unchanged beside the copy as `frontend/src/ext/LICENSE-APACHE` |
 | `demos/safety/assets/` (v0.8.4) | demo 3's pictures: the Form family's own app icons from the sibling repositories (the same files as demo 1) and formMCP's own window mark; every file, author, source and licence is listed in `demos/safety/CREDITS.md` |
 | The three demos inside the app (v0.10.0) | `frontend/demos-bundle.ts` copies the built demo pages above (`demo/index.html`, `demos/connect/index.html`, `demos/safety/index.html` and each `assets/` folder) unchanged into the window's bundle at `demo/` and `demos/<name>/`; nothing new is added, and every shipped file stays credited in that demo's `CREDITS.md`. The Demos panel's previews are demo 1's `mcp-hero.webp`, `mcp-agents.webp` and `mcp-safety.webp`, formMCP's own screenshots |
+| FormSlot (`nodemode-dev/formslot`, GPL-3.0-only, the same owner) (v0.17.0) | Android builds only: built for `aarch64-linux-android` and shipped as its own program, `libformslot.so`, which FormMCP starts and talks to over MCP on stdio; never linked into FormMCP. The FormSlot code in Android builds of this app is licensed under GPL-3.0. Source: https://github.com/nodemode-dev/formslot |
+| androidx.appcompat, androidx.activity, androidx.webkit (Apache-2.0) (v0.17.0) | the Android shell (`android/`): the activity, the WebView's asset loader, start-of-document script and origin-limited message channel |
+| Gradle wrapper (Apache-2.0) (v0.17.0) | `android/gradlew`, `android/gradle/wrapper/`; build only, not shipped |
 
 Every new dependency, binary, font or data file gets a row here before it is used.
 

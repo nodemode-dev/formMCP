@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formmcp_background">#111111</color>
+
+    <style name="Theme.Formmcp" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formmcp_background</item>
+        <item name="android:statusBarColor">@color/formmcp_background</item>
+        <item name="android:navigationBarColor">@color/formmcp_background</item>
+        <item name="colorPrimary">@color/formmcp_background</item>
+        <item name="colorAccent">#9FE7FF</item>
+    </style>
+</resources>

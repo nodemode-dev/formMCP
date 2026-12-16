@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.17.0 · 2026-12-14
+
+The Android suite release: FormMCP finds apps in the folder you chose in FormPortal, lists every Form app, gets an agent dock, language model providers and its own titlebar, and runs on Android.
+
+### Added
+
+- FormMCP on Android 14 and newer (64-bit Arm): tablets, Samsung DeX, Chromebooks and phones. It serves agents that run on the device in Termux over local HTTP, in a foreground service with a notification while it is on. Copy setup gives the address, the token header and a ready Claude Code line. FormSlot is bundled as its own program. FormMCP asks every installed Form app whether its engine runs and shows the ones that answer; only apps signed with the same key as FormMCP answer, and the window says so when none do. See `android/README.md` for what differs from the desktop.
+- An agent dock: Agents, beside Settings, and the new Agents menu list Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama and the language model providers. What is installed starts in a new terminal; what is missing is listed under Not found with its install line. Open Terminal and Agent Activity and Setup are there too. On Android the dock lists the agents Termux reports (Claude Code, Codex, OpenCode, Grok Build) and starts them there, and shows the two Termux setup steps until Termux allows it.
+- Language model providers in Settings: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio, or your own OpenAI-compatible address. Pick the model from the provider's list or type it. Keys stay in the system keychain and go only to that provider.
+- An assistant panel, off until you turn it on in Settings, that runs FormMCP's own menu commands for you through the chosen model.
+- On Linux and Windows FormMCP draws its own titlebar: the icon, the menus (File, Edit, View, Agents, Window, Help), the title and the window buttons, with resizing from every edge and a double click to maximise. On Linux, Settings, Use the desktop's titlebar puts the desktop's bar back and the menus in a row under it. On macOS the menus are in the menu bar at the top of the screen only, built from the same commands.
+- Nine apps join the family list: FormAnything, FormAvatar, FormBlocks, FormChem, FormDepth, FormLingo, FormMark, FormShot and FormSocial. FormMCP lists itself too, and says its tools are already in the connection. The list now carries what each app offers on Android, its MCP command, skills, providers, menus and dock when the family spec says so.
+- The fifth agent's card and its name in Apps for read Grok Build, the program's own name.
+- `formmcp-cli reach` shows each app's apps folder and its recorded install. `formmcp-cli engine` runs one of the window's commands.
+
+### Fixed
+
+- Apps that FormPortal installed into a folder you chose (FormPortal's Preferences, Apps, for all apps or for one) are started again. FormMCP looked only in FormPortal's default folder and refused them as outside FormPortal's apps folder; it now reads FormPortal's choice, and when it does refuse an install, the message names the folder it checked. Every other check on installed apps is unchanged. Closes nodemode-dev/formVFX#57.
+
+FormMCP's own ports are unchanged (the window on 5620, HTTP on 5625). The three demos are not rebuilt for this version.
+
 ## v0.16.1 · 2026-12-11
 
 Demos 2 and 3 show Grok, the fifth agent, as demo 1 and the app already do.

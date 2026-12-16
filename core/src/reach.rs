@@ -10,13 +10,17 @@ use crate::family::App;
 pub enum Route {
     Dev { checkout: PathBuf, command: PathBuf },
     Formportal { program: PathBuf, product: String },
+    Bundled { program: PathBuf },
 }
+
+pub const FORMSLOT_ENV: &str = "FORMMCP_FORMSLOT_BIN";
 
 impl Route {
     pub fn label(&self) -> &'static str {
         match self {
             Route::Dev { .. } => "dev",
             Route::Formportal { .. } => "formportal",
+            Route::Bundled { .. } => "bundled",
         }
     }
 
@@ -34,6 +38,7 @@ impl Route {
                 Ok((command.clone(), vec!["mcp".into()], Some(checkout.clone())))
             }
             Route::Formportal { program, product } => Ok((program.clone(), vec!["app-mcp".into(), product.clone()], None)),
+            Route::Bundled { program } => Ok((program.clone(), vec!["mcp".into()], None)),
         }
     }
 }
@@ -65,7 +70,7 @@ struct Install {
 }
 
 pub fn portal_root() -> PathBuf {
-    crate::extensions::portal_root()
+    crate::formportal_paths::portal_root()
 }
 
 fn which(program: &str) -> Option<PathBuf> {
@@ -129,8 +134,13 @@ impl Places {
 
     pub fn reach(&self, app: &App) -> Reach {
         let installed = self.installed.contains(&app.id);
-        if !app.mcp {
+        if !app.mcp || app.id == crate::family::SELF_ID {
             return Reach { installed, route: None };
+        }
+        if app.id == "formslot" {
+            if let Some(program) = std::env::var_os(FORMSLOT_ENV).map(PathBuf::from).filter(|p| p.is_file()) {
+                return Reach { installed: true, route: Some(Route::Bundled { program }) };
+            }
         }
         if let Some((checkout, command)) = self.checkout(app) {
             return Reach { installed, route: Some(Route::Dev { checkout, command }) };

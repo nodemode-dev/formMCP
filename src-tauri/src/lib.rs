@@ -10,9 +10,10 @@ use std::sync::Mutex;
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
-use formmcp_core::clients::{self, Client, Launcher, CLIENTS};
+use formmcp_core::clients::{self, Client, Launcher};
 use formmcp_core::settings::{self, Settings, CLIENT_KEYS};
-use formmcp_core::{catalog, extensions, hooks, http, log, mcp, secrets, telemetry, toolcache, verify, Family, Places};
+use formmcp_core::window::{self, profiles_of, safety_now, tool_rows};
+use formmcp_core::{extensions, hooks, http, log, mcp, secrets, telemetry, verify, Family, Places};
 use serde_json::{json, Value};
 
 #[derive(Default)]
@@ -24,41 +25,9 @@ fn http_state_of(slot: &Http) -> Value {
     json!({ "running": running.is_some(), "port": running.unwrap_or(port), "address": http::address(running.unwrap_or(port)) })
 }
 
-fn snapshot_now() -> Result<Value, String> {
-    let family = catalog::load(Family::bundled()?);
-    let places = Places::from_env();
-    let settings = Settings::load();
-    let apps: Vec<Value> = family
-        .apps
-        .iter()
-        .map(|a| {
-            let reach = places.reach(a);
-            let off_for: Vec<&str> = CLIENT_KEYS.iter().copied().filter(|c| settings.off.get(*c).is_some_and(|l| l.contains(&a.id))).collect();
-            let profile_off_for: Vec<&str> = CLIENT_KEYS.iter().copied().filter(|c| settings.profile_hides_app(c, &a.id)).collect();
-            let start = settings.start.get(&a.id).cloned().unwrap_or_else(|| "demand".to_string());
-            json!({
-                "id": a.id, "name": a.name, "kind": a.kind, "summary": a.summary, "mcp": a.mcp,
-                "state": a.state, "version": a.version, "installed": reach.installed,
-                "reach": reach.route.as_ref().map(|r| r.label()), "exposed": settings.expose.contains(&a.id),
-                "off_for": off_for, "profile_off_for": profile_off_for, "start": start, "hidden_tools": settings.hidden_tools.get(&a.id).map(Vec::len).unwrap_or(0)
-            })
-        })
-        .collect();
-    let clients: Vec<Value> = CLIENTS.iter().map(|c| json!(clients::state(*c))).collect();
-    let formportal = places.portal_program.is_some() || places.portal_root.join("installed.json").is_file();
-    Ok(json!({ "source": family.describe_source(), "apps": apps, "clients": clients, "formportal": formportal, "env_expose": std::env::var("FORMMCP_EXPOSE").is_ok(), "profiles": profiles_of(&settings) }))
-}
-
-fn profiles_of(settings: &Settings) -> Value {
-    let names: Vec<Value> = settings
-        .profiles
-        .iter()
-        .map(|(name, p)| {
-            let used_by: Vec<&String> = settings.use_profile.iter().filter(|(_, n)| *n == name).map(|(c, _)| c).collect();
-            json!({ "name": name, "apps_off": p.apps_off.len(), "tools_off": p.hidden_tools.values().map(Vec::len).sum::<usize>(), "starts": p.start.len(), "used_by": used_by })
-        })
-        .collect();
-    json!({ "list": names, "in_use": settings.use_profile })
+#[tauri::command]
+async fn engine(cmd: String, args: Option<Value>) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || window::call(&cmd, &args.unwrap_or(Value::Null))).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -124,7 +93,7 @@ fn profile_import(text: String) -> Result<Value, String> {
 #[tauri::command]
 async fn snapshot(slot: tauri::State<'_, Http>) -> Result<Value, String> {
     let http = http_state_of(&slot);
-    let mut found = tauri::async_runtime::spawn_blocking(snapshot_now).await.map_err(|e| e.to_string())??;
+    let mut found = tauri::async_runtime::spawn_blocking(window::snapshot).await.map_err(|e| e.to_string())??;
     found["http"] = http;
     Ok(found)
 }
@@ -138,17 +107,6 @@ fn set_for(client: String, id: String, on: bool) -> Result<bool, String> {
     saved.set_app_for(&client, &id, on);
     saved.save()?;
     Ok(!saved.is_off(&client, &id))
-}
-
-fn tool_rows(id: &str) -> Value {
-    let saved = Settings::saved();
-    match toolcache::known(id) {
-        Some(known) => {
-            let rows: Vec<Value> = known.tools.iter().map(|t| json!({ "name": t.name, "description": t.description, "read_only": t.read_only, "on": !saved.tool_hidden(id, &t.name) })).collect();
-            json!({ "app": id, "loaded": known.loaded, "server": known.server, "tools": rows })
-        }
-        None => json!({ "app": id, "loaded": null, "tools": [] }),
-    }
 }
 
 #[tauri::command]
@@ -221,12 +179,6 @@ async fn connect(client: String, on: bool) -> Result<Value, String> {
     })
     .await
     .map_err(|e| e.to_string())?
-}
-
-fn safety_now() -> Value {
-    let saved = Settings::saved();
-    let checked: Vec<Value> = verify::baselines().into_iter().map(|(app, (version, files, at))| json!({ "app": app, "version": version, "files": files, "at": at })).collect();
-    json!({ "redact": !saved.redact_off, "verify": !saved.verify_off, "hooks": { "before": saved.hooks.before, "after": saved.hooks.after }, "telemetry": saved.telemetry, "secrets": secrets::list(&saved), "checked": checked })
 }
 
 async fn safety_after(change: impl FnOnce() -> Result<(), String> + Send + 'static) -> Result<Value, String> {
@@ -397,42 +349,92 @@ fn open_demo(app: tauri::AppHandle, id: String) -> Result<(), String> {
     demo_window(&app, &id)
 }
 
-const ZOOM_ITEMS: [(&str, &str); 3] = [("in", "Zoom In"), ("out", "Zoom Out"), ("reset", "Actual Size")];
+#[derive(serde::Deserialize)]
+struct MenuEntry {
+    #[serde(default)]
+    id: String,
+    #[serde(default)]
+    label: String,
+    #[serde(default)]
+    accelerator: Option<String>,
+    #[serde(default = "yes")]
+    enabled: bool,
+    #[serde(default)]
+    separator: bool,
+}
 
-fn demos_menu(app: &tauri::AppHandle) -> tauri::Result<()> {
-    use tauri::Emitter;
-    use tauri::menu::{Menu, MenuItem, MenuItemKind, PredefinedMenuItem, HELP_SUBMENU_ID};
-    let menu = Menu::default(app)?;
-    if let Some(MenuItemKind::Submenu(help)) = menu.get(HELP_SUBMENU_ID) {
-        if !help.items()?.is_empty() {
-            help.append(&PredefinedMenuItem::separator(app)?)?;
+#[derive(serde::Deserialize)]
+struct MenuGroup {
+    label: String,
+    items: Vec<MenuEntry>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+fn native_menu(app: &tauri::AppHandle, groups: &[MenuGroup]) -> tauri::Result<()> {
+    use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
+    let menu = Menu::new(app)?;
+    let own = Submenu::new(app, "FormMCP", true)?;
+    own.append(&PredefinedMenuItem::about(app, Some("About FormMCP"), Some(AboutMetadata::default()))?)?;
+    own.append(&PredefinedMenuItem::separator(app)?)?;
+    own.append(&PredefinedMenuItem::services(app, None)?)?;
+    own.append(&PredefinedMenuItem::separator(app)?)?;
+    own.append(&PredefinedMenuItem::hide(app, None)?)?;
+    own.append(&PredefinedMenuItem::hide_others(app, None)?)?;
+    own.append(&PredefinedMenuItem::show_all(app, None)?)?;
+    own.append(&PredefinedMenuItem::separator(app)?)?;
+    own.append(&PredefinedMenuItem::quit(app, None)?)?;
+    menu.append(&own)?;
+    for group in groups {
+        let sub = Submenu::new(app, &group.label, true)?;
+        for entry in &group.items {
+            if entry.separator {
+                sub.append(&PredefinedMenuItem::separator(app)?)?;
+                continue;
+            }
+            match entry.id.as_str() {
+                "edit.undo" => sub.append(&PredefinedMenuItem::undo(app, None)?)?,
+                "edit.redo" => sub.append(&PredefinedMenuItem::redo(app, None)?)?,
+                "edit.cut" => sub.append(&PredefinedMenuItem::cut(app, None)?)?,
+                "edit.copy" => sub.append(&PredefinedMenuItem::copy(app, None)?)?,
+                "edit.paste" => sub.append(&PredefinedMenuItem::paste(app, None)?)?,
+                "edit.select-all" => sub.append(&PredefinedMenuItem::select_all(app, None)?)?,
+                "window.minimize" => sub.append(&PredefinedMenuItem::minimize(app, None)?)?,
+                "window.close" => sub.append(&PredefinedMenuItem::close_window(app, None)?)?,
+                "window.fullscreen" => sub.append(&PredefinedMenuItem::fullscreen(app, None)?)?,
+                id => sub.append(&MenuItem::with_id(app, format!("cmd:{id}"), &entry.label, entry.enabled, entry.accelerator.as_deref())?)?,
+            }
         }
-        for (id, _, title) in DEMOS {
-            help.append(&MenuItem::with_id(app, format!("demo-{id}"), title.replace("FormMCP demo: ", "Demo: "), true, None::<&str>)?)?;
-        }
-    }
-    let view = menu.items()?.into_iter().find_map(|item| match item {
-        MenuItemKind::Submenu(sub) if sub.text().is_ok_and(|t| t == "View") => Some(sub),
-        _ => None,
-    });
-    if let Some(view) = view {
-        if !view.items()?.is_empty() {
-            view.append(&PredefinedMenuItem::separator(app)?)?;
-        }
-        for (id, title) in ZOOM_ITEMS {
-            view.append(&MenuItem::with_id(app, format!("zoom-{id}"), title, true, None::<&str>)?)?;
-        }
+        menu.append(&sub)?;
     }
     app.set_menu(menu)?;
-    app.on_menu_event(|app, event| {
-        let id = event.id().as_ref();
-        if let Some(id) = id.strip_prefix("demo-") {
-            let _ = demo_window(app, id);
-        } else if let Some(which) = id.strip_prefix("zoom-") {
-            let _ = app.emit_to("main", "formmcp:zoom", which);
-        }
-    });
     Ok(())
+}
+
+#[tauri::command]
+fn menu_set(app: tauri::AppHandle, groups: Vec<MenuGroup>) -> Result<(), String> {
+    if !cfg!(target_os = "macos") {
+        return Ok(());
+    }
+    native_menu(&app, &groups).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn titlebar_set(app: tauri::AppHandle, desktop: bool) -> Result<Value, String> {
+    if !cfg!(target_os = "linux") {
+        return Err("the desktop's titlebar is a Linux setting".into());
+    }
+    let saved = tauri::async_runtime::spawn_blocking(move || window::call("titlebar_set", &json!({ "desktop": desktop }))).await.map_err(|e| e.to_string())??;
+    if let Some(main) = app.get_webview_window("main") {
+        main.set_decorations(desktop).map_err(|e| e.to_string())?;
+    }
+    Ok(saved)
+}
+
+fn own_titlebar() -> bool {
+    cfg!(windows) || (cfg!(target_os = "linux") && !Settings::saved().desktop_titlebar)
 }
 
 #[tauri::command]
@@ -514,22 +516,29 @@ pub fn run() {
                 desktop_entry::sync(&handle, &DESKTOP);
             }
             reveal::round_splash(&handle);
+            let os = if cfg!(target_os = "macos") { "macos" } else if cfg!(windows) { "windows" } else { "linux" };
+            let own = own_titlebar();
             let window = WebviewWindowBuilder::new(&handle, "main", WebviewUrl::default())
                 .title("FormMCP")
                 .inner_size(900.0, 780.0)
                 .min_inner_size(560.0, 560.0)
                 .resizable(true)
+                .decorations(!own)
                 .center()
                 .visible(reveal::BUILD_VISIBLE)
                 .background_color(reveal::BACKGROUND)
+                .initialization_script(&format!("window.__FORMMCP_CHROME__={};", json!({ "os": os, "own": own })))
                 .build()?;
             reveal::conceal(&window);
-            if cfg!(target_os = "macos") {
-                demos_menu(&handle)?;
-            }
+            handle.on_menu_event(|app, event| {
+                use tauri::Emitter;
+                if let Some(id) = event.id().as_ref().strip_prefix("cmd:") {
+                    let _ = app.emit_to("main", "formmcp:command", id);
+                }
+            });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![reveal::app_ready, snapshot, set_expose, set_for, tool_list, tool_load, set_tool, http_switch, http_token, http_rotate, connect, log_tail, set_start, profile_use, profile_save, profile_delete, profile_export, profile_import, safety, secret_set, secret_remove, safety_switch, hook_set, telemetry_set, verify_trust, extensions_list, extensions_stamp, extension_requests, extension_beat, extension_finish, extension_save, open_portal, settings_mark, settings_restore, open_demo, notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set, desktop_entry_status, desktop_entry_set])
+        .invoke_handler(tauri::generate_handler![reveal::app_ready, snapshot, set_expose, set_for, tool_list, tool_load, set_tool, http_switch, http_token, http_rotate, connect, log_tail, set_start, profile_use, profile_save, profile_delete, profile_export, profile_import, safety, secret_set, secret_remove, safety_switch, hook_set, telemetry_set, verify_trust, extensions_list, extensions_stamp, extension_requests, extension_beat, extension_finish, extension_save, open_portal, settings_mark, settings_restore, open_demo, notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set, desktop_entry_status, desktop_entry_set, engine, menu_set, titlebar_set])
         .run(tauri::generate_context!())
         .expect("formMCP could not start its window");
 }

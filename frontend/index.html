@@ -12,12 +12,13 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <header class="titlebar" id="titlebar" hidden></header>
     <div class="shell">
       <header class="bar">
         <img class="mark" src="/formmcp.png" width="32" height="32" alt="" />
         <div class="title">
           <h1 translate="no">formMCP</h1>
-          <p class="sub">One connection from Claude Code, Codex, Cursor, Antigravity and Grok to the Form family</p>
+          <p class="sub">One connection from Claude Code, Codex, Cursor, Antigravity and Grok Build to the Form family</p>
         </div>
         <span class="version" id="version" translate="no"></span>
         <button class="btn btn-small demos-toggle" id="demos-toggle" type="button" aria-expanded="false" aria-controls="demos" data-demos-toggle>
@@ -47,7 +48,7 @@
           <button class="btn" type="button" data-connect disabled>Connect</button>
         </div>
         <div class="client" data-client="grok">
-          <span class="client-name" translate="no">Grok</span>
+          <span class="client-name" translate="no">Grok Build</span>
           <span class="client-state" data-state></span>
           <button class="btn" type="button" data-connect disabled>Connect</button>
         </div>
@@ -72,7 +73,7 @@
             <option value="codex">Codex</option>
             <option value="cursor">Cursor</option>
             <option value="antigravity">Antigravity</option>
-            <option value="grok">Grok</option>
+            <option value="grok">Grok Build</option>
             <option value="other">Other agents</option>
           </select>
         </label>
@@ -84,6 +85,8 @@
         </label>
         <button class="btn btn-small" id="profiles-toggle" type="button" aria-expanded="false" disabled>Profiles</button>
         <button class="btn btn-small" id="safety-toggle" type="button" aria-expanded="false" disabled>Safety</button>
+        <button class="btn btn-small" id="dock-toggle" type="button" aria-expanded="false" aria-controls="dock">Agents</button>
+        <button class="btn btn-small" id="assistant-toggle" type="button" aria-expanded="false" aria-controls="assistant" hidden>Assistant</button>
         <button class="btn btn-small" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
         <p class="count" id="count" aria-live="polite"></p>
       </div>
@@ -134,8 +137,27 @@
           <ul class="profile-list safety-list" id="safety-list"></ul>
         </div>
       </section>
+      <section class="safety dock" id="dock" aria-label="Agents" hidden>
+        <p class="profile-note">Start an agent on this computer. It reaches the Form apps through formMCP once it is connected above.</p>
+        <ul class="profile-list dock-list" id="dock-found"></ul>
+        <p class="dock-head" id="dock-missing-head" hidden>Not found</p>
+        <ul class="profile-list dock-list" id="dock-missing"></ul>
+        <div class="dock-actions">
+          <button class="btn btn-small" id="dock-terminal" type="button">Open Terminal</button>
+          <button class="btn btn-small" id="dock-setup" type="button">Agent Activity and Setup</button>
+        </div>
+      </section>
+      <section class="safety assistant" id="assistant" aria-label="Assistant" hidden>
+        <p class="profile-note">The assistant runs FormMCP's own menu commands for you, through the provider chosen in Settings. It cannot install apps, read files or reach other sites.</p>
+        <ol class="assistant-log" id="assistant-log" aria-live="polite"></ol>
+        <form class="assistant-form" id="assistant-form" autocomplete="off">
+          <input id="assistant-input" type="text" maxlength="2000" placeholder="For example: show only the apps with an MCP server" aria-label="Ask the assistant" spellcheck="true" />
+          <button class="btn btn-small" id="assistant-send" type="submit">Send</button>
+          <button class="btn btn-small" id="assistant-clear" type="button">Clear</button>
+        </form>
+      </section>
       <section class="safety settings" id="settings" aria-label="Settings" hidden>
-        <p class="profile-note">How this window looks on this computer. Agents and their settings are not affected.</p>
+        <p class="profile-note">How this window looks and works on this computer, and the language model its assistant uses. Agents and their settings are not affected.</p>
         <div class="safety-body">
           <div class="safety-row">
             <span class="safety-label">Theme</span>
@@ -160,6 +182,49 @@
               <input id="scale-custom" type="number" min="50" max="200" step="5" inputmode="numeric" aria-label="Interface size in percent, 50 to 200" title="Any size from 50 to 200%" />
               <span class="settings-hint">% · Ctrl or Cmd with + - 0</span>
             </div>
+          </div>
+          <div class="safety-row" id="titlebar-row" hidden>
+            <span class="safety-label">Titlebar</span>
+            <div class="safety-switches">
+              <button class="switch" id="titlebar-switch" type="button" role="switch" aria-checked="false" disabled title="On: the desktop draws the titlebar and FormMCP's menus get their own row under it. Off: FormMCP draws one titlebar with the menus in it"><span class="switch-track"></span><span class="switch-label">Use the desktop's titlebar</span></button>
+            </div>
+          </div>
+          <div class="safety-row">
+            <span class="safety-label">Assistant</span>
+            <div class="safety-switches">
+              <button class="switch" id="assistant-switch" type="button" role="switch" aria-checked="false" disabled title="A small panel that runs FormMCP's own menu commands through the chosen provider's model; off until you turn it on"><span class="switch-track"></span><span class="switch-label">Assistant panel</span></button>
+            </div>
+          </div>
+          <div class="safety-row">
+            <span class="safety-label">Provider</span>
+            <form class="safety-form" id="provider-form" autocomplete="off">
+              <select id="provider-pick" aria-label="Provider" disabled></select>
+              <input id="provider-url" type="text" placeholder="Address" aria-label="Provider address" spellcheck="false" />
+              <input id="provider-model" type="text" list="provider-models" placeholder="Model" aria-label="Model" spellcheck="false" />
+              <datalist id="provider-models"></datalist>
+              <button class="btn btn-small" id="provider-load" type="button" disabled title="Asks the provider for its models">Models</button>
+              <button class="btn btn-small" id="provider-save" type="submit" disabled>Save</button>
+            </form>
+          </div>
+          <div class="safety-row">
+            <span class="safety-label">Key</span>
+            <form class="safety-form" id="provider-key-form" autocomplete="off">
+              <input id="provider-key" type="password" placeholder="Key for the chosen provider" aria-label="Provider key" autocomplete="new-password" />
+              <button class="btn btn-small" id="provider-key-save" type="submit">Keep</button>
+              <button class="btn btn-small" id="provider-key-remove" type="button" disabled>Remove</button>
+              <span class="settings-hint" id="provider-key-state"></span>
+            </form>
+          </div>
+          <div class="safety-row">
+            <span class="safety-label">Custom</span>
+            <form class="safety-form" id="custom-form" autocomplete="off">
+              <input id="custom-name" type="text" maxlength="60" placeholder="Name" aria-label="Custom provider name" spellcheck="false" />
+              <input id="custom-url" type="text" placeholder="https://example.com/v1" aria-label="Custom provider address, OpenAI-compatible" spellcheck="false" />
+              <input id="custom-model" type="text" placeholder="Model" aria-label="Custom provider model" spellcheck="false" />
+              <input id="custom-key" type="password" placeholder="Key" aria-label="Custom provider key" autocomplete="new-password" />
+              <button class="btn btn-small" id="custom-add" type="submit">Add</button>
+              <button class="btn btn-small" id="custom-remove" type="button" hidden>Remove the chosen one</button>
+            </form>
           </div>
           <div class="safety-row" id="menu-row" hidden>
             <span class="safety-label">Linux</span>

@@ -6,9 +6,16 @@ import { applyTheme } from "./family-themes";
 import { mountScaleKeys, mountSettings } from "./settings";
 import { bootScale } from "./ui-scale";
 import { mountDesktopEntry } from "./desktop-entry";
+import { mountTitlebar } from "./titlebar";
+import { mountMenus } from "./menus";
+import { mountProviders } from "./providers";
+import { mountDock } from "./dock";
+import { FORM, OS } from "./platform";
 
 bootScale();
 applyTheme();
+document.documentElement.dataset.os = OS;
+document.documentElement.dataset.form = FORM;
 
 type App = (typeof family.apps)[number];
 type Filter = "all" | "mcp";
@@ -16,7 +23,7 @@ type Filter = "all" | "mcp";
 declare const __APP_VERSION__: string;
 
 const STATES: Record<string, string> = { live: "Live", public: "Public", prelaunch: "Coming" };
-const AGENTS: Record<string, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", antigravity: "Antigravity", grok: "Grok", other: "other agents" };
+const AGENTS: Record<string, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", antigravity: "Antigravity", grok: "Grok Build", other: "other agents" };
 const START_LABELS: [string, string][] = [["demand", "Start on demand"], ["session", "Start with the session"], ["keep", "Keep running"]];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""): HTMLElementTagNameMap[K] {
@@ -118,12 +125,12 @@ for (const chip of chips) chip.addEventListener("click", () => apply((chip.datas
 apply("all");
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
-type LiveApp = { id: string; installed: boolean; reach: string | null; exposed: boolean; mcp: boolean; version: string; off_for: string[]; profile_off_for: string[]; start: string; hidden_tools: number };
+type LiveApp = { id: string; installed: boolean; reach: string | null; exposed: boolean; mcp: boolean; version: string; off_for: string[]; profile_off_for: string[]; start: string; hidden_tools: number; engine?: string };
 type ProfileRow = { name: string; apps_off: number; tools_off: number; starts: number; used_by: string[] };
 type Profiles = { list: ProfileRow[]; in_use: Record<string, string> };
 type ClientState = { client: string; state: "connected" | "missing" | "not-connected" | "taken" | "no-client"; program?: string | null; note: string | null };
 type HttpState = { running: boolean; port: number; address: string };
-type Snapshot = { source: string; apps: LiveApp[]; clients: ClientState[]; formportal: boolean; env_expose: boolean; http: HttpState; profiles: Profiles };
+type Snapshot = { source: string; apps: LiveApp[]; clients: ClientState[]; formportal: boolean; env_expose: boolean; http: HttpState; profiles: Profiles; engines_note?: string };
 type ToolRow = { name: string; description: string; read_only: boolean; on: boolean };
 type ToolList = { app: string; loaded: number | null; tools: ToolRow[] };
 type LogEvent = { t: number; event: string; client?: string; name?: string; app?: string | null; tool?: string | null; ok?: boolean; ms?: number; via?: string; error?: string; tools?: number; as?: string; transport?: string; port?: number; status?: number; reason?: string | null; minutes?: number; policy?: string; profile?: string | null; stage?: string; hook?: string; redacted?: number | null; verified?: string | null };
@@ -145,6 +152,7 @@ function setText(node: Element | null, text: string): void {
 
 function whereText(a: LiveApp): string {
   const installed = a.installed ? `Installed${a.version ? ` · ${a.version}` : ""}` : "Not installed";
+  if (a.engine) return `${installed} · its engine answers on this device (${a.engine})`;
   if (!a.mcp) return installed;
   return a.reach ? `${installed} · reachable (${a.reach})` : `${installed} · not reachable here`;
 }
@@ -417,6 +425,10 @@ function showSnapshot(s: Snapshot): void {
   setText(source, s.source);
   const installed = s.apps.filter((a) => a.installed).length;
   const reachable = s.apps.filter((a) => a.reach).length;
+  if (s.engines_note !== undefined) {
+    setText(status, `${installed} installed · ${s.engines_note}`);
+    return;
+  }
   setText(status, `${installed} installed · ${reachable} reachable here · FormPortal ${s.formportal ? "found" : "not found on this computer"}${s.env_expose ? " · FORMMCP_EXPOSE is set, so the switches follow it" : ""}`);
 }
 
@@ -787,5 +799,22 @@ mountSettings((text) => setText(status, text));
 mountScaleKeys();
 mountDesktopEntry(invoke, (text) => setText(status, text));
 mountExtensions({ invoke, refresh, family: family.apps, appVersion: __APP_VERSION__, own: demoCommand });
+const say = (text: string): void => setText(status, text);
+mountMenus(invoke, say);
+mountProviders(invoke, say);
+mountDock(
+  invoke,
+  say,
+  () => {
+    const settingsBox = document.getElementById("settings");
+    if (settingsBox?.hidden) document.getElementById("settings-toggle")?.click();
+    document.getElementById("provider-pick")?.focus();
+  },
+  () => {
+    document.querySelector(".clients")?.scrollIntoView({ block: "start" });
+    document.querySelector(".log")?.scrollIntoView({ block: "nearest" });
+  },
+);
+mountTitlebar(invoke);
 document.documentElement.classList.remove("booting");
 if (invoke) requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => void invoke("app_ready").catch(() => undefined))));

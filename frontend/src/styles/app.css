@@ -1358,3 +1358,362 @@ html.booting body {
   grid-column: 2;
   grid-row: 2;
 }
+
+html.has-titlebar body,
+html.has-menurow body,
+html.has-appbar body {
+  display: flex;
+  flex-direction: column;
+}
+
+html.has-titlebar .shell,
+html.has-menurow .shell,
+html.has-appbar .shell {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.titlebar {
+  position: relative;
+  z-index: var(--z-raised);
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: var(--titlebar-h);
+  border-bottom: 1px solid var(--edge);
+  background: var(--pane);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html.has-menurow .titlebar {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--sp-2);
+}
+
+html.has-appbar .titlebar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+}
+
+.titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding-left: var(--sp-2);
+}
+
+.titlebar-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-xs);
+}
+
+.titlebar-title {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: var(--fs-m);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.titlebar-right {
+  display: flex;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.menubar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.menubar-slot {
+  position: relative;
+}
+
+.menubar-button {
+  height: 24px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: default;
+}
+
+.menubar-button:hover,
+.menubar-button[aria-expanded="true"],
+.menubar-button:focus-visible {
+  background: var(--control-hover);
+  outline: none;
+}
+
+.appbar-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 30px;
+}
+
+.menu-drop {
+  left: 0;
+  right: auto;
+  max-height: calc(100vh - var(--titlebar-h) - var(--sp-4));
+}
+
+html.has-appbar .menu-drop {
+  left: auto;
+  right: 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.menu-item:disabled {
+  color: var(--ink-faint);
+  cursor: default;
+}
+
+.menu-item:disabled:hover {
+  background: none;
+}
+
+.menu-item-keys {
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
+.menu-heading {
+  padding: var(--sp-1) var(--sp-2) 0;
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
+.window-controls {
+  display: flex;
+  height: 100%;
+}
+
+.window-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+}
+
+.window-control:hover,
+.window-control:focus-visible {
+  background: var(--control-hover);
+  color: var(--ink);
+  outline: none;
+}
+
+.window-close:hover,
+.window-close:focus-visible {
+  background: var(--fault);
+  color: var(--ink);
+}
+
+.resize-edge {
+  position: fixed;
+  z-index: var(--z-drag);
+}
+
+html.is-maximized .resize-edge {
+  display: none;
+}
+
+.resize-n,
+.resize-s {
+  left: var(--resize-edge);
+  right: var(--resize-edge);
+  height: var(--resize-edge);
+  cursor: ns-resize;
+}
+
+.resize-n {
+  top: 0;
+}
+
+.resize-s {
+  bottom: 0;
+}
+
+.resize-e,
+.resize-w {
+  top: var(--resize-edge);
+  bottom: var(--resize-edge);
+  width: var(--resize-edge);
+  cursor: ew-resize;
+}
+
+.resize-e {
+  right: 0;
+}
+
+.resize-w {
+  left: 0;
+}
+
+.resize-ne,
+.resize-nw,
+.resize-se,
+.resize-sw {
+  width: calc(var(--resize-edge) * 2);
+  height: calc(var(--resize-edge) * 2);
+}
+
+.resize-ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.resize-sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.resize-nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.resize-se {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+
+.dock {
+  grid-template-rows: none;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.dock-head {
+  margin: var(--sp-1) 0 0;
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
+.dock-row.is-missing .profile-name {
+  color: var(--ink-soft);
+}
+
+.dock-hint {
+  overflow: hidden;
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  user-select: all;
+}
+
+.dock-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.assistant {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.assistant-log {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.assistant-row {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+.assistant-who {
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
+.assistant-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-row.is-fail .assistant-text {
+  color: var(--fault);
+}
+
+.assistant-form {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.assistant-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-s);
+  background: var(--control);
+  color: var(--ink);
+  font: inherit;
+}
+
+.assistant-form input:focus-visible {
+  outline: 1px solid var(--focus);
+}
+
+html[data-os="android"] .clients {
+  display: none;
+}
+
+html[data-form="phone"] .shell {
+  padding: var(--sp-3) var(--sp-3) 0;
+}
+
+html[data-form="phone"] .tools {
+  flex-wrap: wrap;
+}
+
+html[data-form="phone"] .safety-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-form="tablet"] .btn,
+html[data-form="tablet"] .chip,
+html[data-form="tablet"] .menubar-button,
+html[data-form="phone"] .btn,
+html[data-form="phone"] .chip {
+  min-height: 36px;
+}

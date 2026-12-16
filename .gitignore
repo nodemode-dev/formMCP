@@ -6,3 +6,9 @@ src-tauri/gen/
 .DS_Store
 .env
 build_app.log
+release-dist/
+android/staged/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
