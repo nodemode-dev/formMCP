@@ -30,6 +30,30 @@
       "mcp": true
     },
     {
+      "id": "formavatar",
+      "app": "formavatar",
+      "name": "FormAvatar",
+      "kind": "avatar",
+      "summary": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
+      "repository": "https://github.com/nodemode-dev/formavatar",
+      "launcher": "formavatar",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formblocks",
+      "app": "formblocks",
+      "name": "FormBlocks",
+      "kind": "bricks",
+      "summary": "Brick building on the open LDraw parts library: find parts, place and snap them in 3D, colour them and save LDraw files.",
+      "repository": "https://github.com/nodemode-dev/formblocks",
+      "launcher": "formblocks",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
       "id": "formcad",
       "app": "formCAD",
       "name": "FormCAD",
@@ -49,6 +73,18 @@
       "summary": "Spreadsheets on your own machine, with Excel files in and out.",
       "repository": "https://github.com/nodemode-dev/formcel",
       "launcher": "formcel",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formchem",
+      "app": "formchem",
+      "name": "FormChem",
+      "kind": "chemistry",
+      "summary": "Structure drawing for molecules and reactions, with an MCP server so an agent draws in the same window you see.",
+      "repository": "https://github.com/nodemode-dev/formchem",
+      "launcher": "formchem",
       "state": "live",
       "released": true,
       "mcp": true
@@ -100,6 +136,18 @@
       "state": "live",
       "released": true,
       "mcp": false
+    },
+    {
+      "id": "formdepth",
+      "app": "formdepth",
+      "name": "FormDepth",
+      "kind": "depth",
+      "summary": "Depth maps, masks and 3D from pictures and video, made on your own computer.",
+      "repository": "https://github.com/nodemode-dev/formdepth",
+      "launcher": "formdepth",
+      "state": "live",
+      "released": true,
+      "mcp": true
     },
     {
       "id": "formdesign",
@@ -306,6 +354,18 @@
       "mcp": true
     },
     {
+      "id": "formshot",
+      "app": "formshot",
+      "name": "FormShot",
+      "kind": "rendering",
+      "summary": "3D product rendering: open a model, dress its parts in materials, light it and watch a physically based picture converge.",
+      "repository": "https://github.com/nodemode-dev/formshot",
+      "launcher": "formshot",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
       "id": "formskills",
       "app": "formskills",
       "name": "FormSkills",
@@ -337,6 +397,18 @@
       "summary": "Codebase memory for coding agents: what is built, where it lives and the rules it follows.",
       "repository": "https://github.com/nodemode-dev/formslot",
       "launcher": "formslot",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
+      "id": "formsocial",
+      "app": "formsocial",
+      "name": "FormSocial",
+      "kind": "social",
+      "summary": "Social posts for your own accounts: write, review, voice and publish, from one self-hosted app.",
+      "repository": "https://github.com/nodemode-dev/formsocial",
+      "launcher": "formsocial",
       "state": "live",
       "released": true,
       "mcp": true
