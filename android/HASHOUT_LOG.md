@@ -26,6 +26,8 @@ The window calls `invoke(command, args)` as it does under Tauri. A start-of-docu
 
 Agents in Termux connect over HTTP, the transport formMCP already has with its token, Host and Origin checks. Android stops background work, so `serve` runs inside a foreground service of type `specialUse` with an ongoing notification and a Stop action, from the moment HTTP is switched on until it is switched off or stopped from the notification. Its output is discarded, so nothing it prints is kept.
 
+v0.17.1: the output goes to `ProcessBuilder.Redirect.to(File("/dev/null"))`. 0.17.0 used `ProcessBuilder.Redirect.DISCARD`, which Java 9 added but Android's own `java.lang` does not have: in `platforms;android-35` `android.jar` (platform-35_r02, SHA-1 checked) `ProcessBuilder.Redirect` declares only `INHERIT` and `PIPE`, so `:app:compileReleaseKotlin` failed and 0.17.0 has no APK. Writing to `/dev/null` is exactly what DISCARD does on Linux. The other `Process` and `ProcessBuilder` calls the shell makes (`waitFor` with a timeout, `destroyForcibly`, `isAlive`, `exitValue`, `Redirect.to`) were checked in the same jar and are there.
+
 ## 4. Provider keys · Files.keep, key, forget; MainActivity.keyEnv, withKeys
 
 The keychain crate has no Android store, so keys are AES-GCM sealed with a key that never leaves Android's keystore, in `files/provider-keys.json`. The engine sees a key only in the environment of the one call that needs it (`provider_models`, `assistant_send`), and the window only learns whether one is kept.
