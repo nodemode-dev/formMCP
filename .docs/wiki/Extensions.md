@@ -21,4 +21,4 @@ Secrets, hooks, tracing, the HTTP server and its token, the safety switches, con
 
 ## Making one
 
-The API, with the document FormMCP returns and the commands it accepts, is `docs/EXTENSIONS.md` in the repository. form.ext's Run in App writes `extensions/formmcp/dev.json` in FormPortal's folder; set `FORMPORTAL_ROOT` to try one in a folder of your own. In a browser, `npm run dev` in `frontend` (or the demo, `npx vite --config vite.demo.config.ts`) serves the same list and files through `formmcp-cli`, so a development extension can be tried without the desktop app.
+The API, with the document FormMCP returns and the commands it accepts, is `docs/EXTENSIONS.md` in the repository. form.ext's Run in App writes dev.json in the extensions/formmcp folder of FormPortal's folder; set `FORMPORTAL_ROOT` to try one in a folder of your own. In a browser, `npm run dev` in `frontend` (or the demo, `npx vite --config vite.demo.config.ts`) serves the same list and files through `formmcp-cli`, so a development extension can be tried without the desktop app.
