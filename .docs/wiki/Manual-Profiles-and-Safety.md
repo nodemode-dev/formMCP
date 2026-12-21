@@ -35,7 +35,7 @@ Open **Safety** in the filter row (or File, Safety). Everything here applies to 
 | Tracing | an OpenTelemetry collector address (for example http://127.0.0.1:4318); empty for off. Sends names and outcomes, never arguments |
 | The recorded files list | each installed app's recorded files, with **Record again** to accept the files as they are now (only without FormPortal's record) |
 
-Names that change how programs run (PATH and the like) are refused as secret names. If the keychain cannot be read (on Linux, no Secret Service running), the app is not started and the agent is told why.
+Names that change how programs run (PATH and the like) are refused as secret names. Where there is no keychain (on Linux, no Secret Service running), the value is kept in an encrypted file only you can read. If a kept value cannot be read at all, the app is not started and the agent is told why.
 
 ### Steps: refuse every call to one app's tool from a script
 

@@ -22,7 +22,7 @@ Settings, Provider:
 1. Choose a provider: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or one you added.
 2. The address is filled in (change it for Ollama, LM Studio and your own).
 3. Type the model, or press **Models** to ask the provider for its list, then **Save**.
-4. Type the key and press **Keep**. It goes into the system keychain and only to that provider's address. **Remove** forgets it.
+4. Type the key and press **Keep**. It goes into the system keychain (or an encrypted file where there is none) and is sent only to that provider's address. **Remove** forgets it.
 
 To add your own: Name, an OpenAI-compatible address (for example https://example.com/v1), Model and Key, then **Add**. **Remove the chosen one** deletes it.
 

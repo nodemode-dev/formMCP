@@ -10,7 +10,7 @@ formMCP's MCP server is `formmcp mcp` (stdio), and from v0.5.0 also Streamable H
 | Codex | `.codex/config.toml` |
 | Cursor | `.cursor/mcp.json` |
 
-All three run `./formmcp mcp`, which builds the command line on first use. An installed formMCP answers the same way: `<the formMCP program> mcp`.
+All three run `./formmcp mcp`, which builds the command line on first use. The command the whole Form family shares is `formmcp run mcp`; `mcp` and `--mcp` do the same, from a checkout or an installed copy. `formmcp run mcp --check` prints the version and the number of tools as one JSON line and stops. `agents/manifest.json` lists the tools and is written by `./formmcp agents sync` (`--check` says whether it is in step).
 
 For every project, add it to your user account instead: in the formMCP window, press Connect beside Claude Code, Codex, Cursor, Antigravity or Grok Build (the installed app registers itself), or from a checkout:
 
@@ -105,8 +105,9 @@ For an app you use all the time, turn on "Always show tools" on its card in the 
 Open Safety in the window, or use the command line:
 
 ```bash
-./formmcp cli secret set formmd FORMMD_MCP_TOKEN < token.txt   # read from stdin, kept in the system keychain
-./formmcp cli secret list                                      # names and whether each is in the keychain
+./formmcp cli secret set formmd FORMMD_MCP_TOKEN < token.txt   # read from stdin, kept in the system keychain or, without one, an encrypted file
+./formmcp cli secret list                                      # names and whether each is kept
+./formmcp cli doctor                                           # start every installed app's server and say why one fails
 ./formmcp cli secret remove formmd FORMMD_MCP_TOKEN
 ./formmcp cli redact off                                       # results as apps send them (the log is still cleaned)
 ./formmcp cli verify formvis                                   # check its installed files now
@@ -116,7 +117,7 @@ Open Safety in the window, or use the command line:
 ./formmcp cli telemetry http://127.0.0.1:4318                  # off: telemetry off
 ```
 
-A secret is given to that app's server only, as the environment variable named, when formMCP starts it; a running server keeps the value it started with. If the keychain cannot be read (on Linux, no Secret Service running), the app is not started and the agent is told why.
+A secret is given to that app's server only, as the environment variable named, when formMCP starts it; a running server keeps the value it started with. Where the system has no keychain formMCP can use (on Linux, no Secret Service running), the value goes into `secrets-private.json` in formMCP's own folder, sealed with AES-256-GCM and readable only by you; it moves to the keychain the next time it is used while one is there. If a kept value cannot be read at all, the app is not started and the agent is told why.
 
 A before hook gets one JSON object on stdin: `event` ("before"), `call` (`call_app`, `read_app_resource` or `get_app_prompt`), `app`, then `tool` for a tool call, `uri` for a resource read or `prompt` for a prompt, `arguments` (the tool's or the prompt's arguments, or the `uri`; secrets hidden), `client`, `transport` and `formmcp`. To refuse, print `{"decision":"deny","reason":"..."}` or exit with 2 (the first line of stderr is the reason); exit 0 with nothing printed, or `{"decision":"allow"}`, lets the call run. If the hook cannot start, exits otherwise, prints something that is not JSON or takes longer than 10 s (`FORMMCP_HOOK_TIMEOUT`), the call is refused. The after hook gets the same fields plus `ok`, `ms` and `result`; what it prints is ignored. Hooks apply to everything sent to an app: tool calls (`call_app` and always-shown tools), resource reads (`read_app_resource`) and prompts (`get_app_prompt`).
 

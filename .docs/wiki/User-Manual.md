@@ -57,7 +57,7 @@ A Start row is available only when that program is on this computer. On a Mac re
 
 **Give an app a secret**
 1. Safety, Secrets: choose the app, type the variable name (for example FORMMD_MCP_TOKEN) and the value.
-2. Keep. The value goes into the system keychain; only the name stays in FormMCP's settings.
+2. Keep. The value goes into the system keychain, or an encrypted file where there is none; only the name stays in FormMCP's settings.
 
 **Let an agent connect by address**
 1. HTTP bar, Start.

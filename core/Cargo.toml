@@ -7,6 +7,7 @@ authors.workspace = true
 description = "formMCP's engine: the Form family list and the MCP server over stdio. No window."
 
 [dependencies]
+aes-gcm = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"

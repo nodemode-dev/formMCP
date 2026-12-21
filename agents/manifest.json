@@ -1,0 +1,55 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formMCP",
+  "mcp": {
+    "tools": [
+      "family_apps",
+      "suggest_app",
+      "app_tools",
+      "call_app",
+      "app_resources",
+      "read_app_resource",
+      "app_prompts",
+      "get_app_prompt",
+      "extensions_list",
+      "extension_command",
+      "demo_open"
+    ],
+    "read_only": [
+      "family_apps",
+      "suggest_app",
+      "app_tools",
+      "app_resources",
+      "read_app_resource",
+      "app_prompts",
+      "get_app_prompt",
+      "extensions_list",
+      "demo_open"
+    ],
+    "approval_gated": [],
+    "transports": [
+      "stdio",
+      "http"
+    ],
+    "launch": {
+      "binary": "formmcp",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
+  },
+  "skills": [
+    {
+      "name": "formmcp-harness",
+      "sub_skills": []
+    }
+  ],
+  "dock": {
+    "present": false,
+    "positions": [],
+    "tabs": []
+  },
+  "extensions": null
+}

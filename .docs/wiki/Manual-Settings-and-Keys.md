@@ -4,7 +4,7 @@ How the window looks and works on this computer, the language model its Assistan
 
 ## Settings
 
-Open **Settings** in the filter row, File, Settings, or Ctrl+, (Cmd+, on a Mac).
+Open **Settings** with the gear in the filter row, File, Settings, or Ctrl+, (Cmd+, on a Mac). The window has two panels, the list of sections and the section's controls, joined by a wire; drag it by its head.
 
 | Setting | What it does |
 | --- | --- |

@@ -28,8 +28,10 @@ things that matter most are the ways something outside it could get in:
 - **The HTTP server** (port 5625 by default, while the window or `formmcp serve` runs)
   binds to loopback (127.0.0.1). Anything that makes it reachable from another machine,
   or gets a request past the access token, the Host check or the Origin check.
-- **Secrets** kept in the system keychain for an app's server: anything that leaks
-  them to a file, the log, a result, a hook, a span or another app.
+- **Secrets and provider keys** kept in the system keychain, or, where there is none,
+  sealed with AES-256-GCM in `secrets-private.json` in FormMCP's folder with its key
+  beside it, both readable only by you: anything that leaks them in plain text to a
+  file, the log, a result, a hook, a span or another app.
 - **Starting apps**: getting FormMCP to start an installed app whose files differ from
   the record it checks against, or to start anything other than a Form app's own
   server.

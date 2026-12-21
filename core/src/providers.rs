@@ -1,10 +1,10 @@
 use std::io::Read;
 use std::time::Duration;
 
-use keyring::Entry;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use crate::keybox;
 use crate::secrets::SERVICE;
 
 pub const PRESETS: [(&str, &str, &str); 9] = [
@@ -149,23 +149,16 @@ fn url_problem(url: &str, local_any: bool) -> Result<(), String> {
     Err(format!("{url:?} is not an https address, or an http address on this device"))
 }
 
-fn entry(key_ref: &str) -> Result<Entry, String> {
-    Entry::new(SERVICE, key_ref).map_err(|e| format!("the system keychain refused: {e}"))
-}
-
 pub fn key_set(p: &Provider, value: &str) -> Result<(), String> {
     let value = value.trim();
     if value.is_empty() || value.len() > LONGEST_KEY {
         return Err(format!("a key is 1 to {LONGEST_KEY} bytes"));
     }
-    entry(&p.key_ref)?.set_password(value).map_err(|e| format!("the system keychain refused: {e}"))
+    keybox::set(SERVICE, &p.key_ref, value).map(|_| ())
 }
 
 pub fn key_remove(p: &Provider) -> Result<(), String> {
-    match entry(&p.key_ref)?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(format!("the system keychain refused: {e}")),
-    }
+    keybox::delete(SERVICE, &p.key_ref).map_err(|e| format!("the system keychain refused: {e}"))
 }
 
 pub fn key_of(p: &Provider) -> Option<String> {
@@ -174,7 +167,11 @@ pub fn key_of(p: &Provider) -> Option<String> {
             return Some(given);
         }
     }
-    entry(&p.key_ref).ok()?.get_password().ok().filter(|k| !k.is_empty())
+    keybox::get(SERVICE, &p.key_ref).ok().flatten().filter(|k| !k.is_empty())
+}
+
+fn has_key(p: &Provider) -> bool {
+    std::env::var(FOR_ENV).is_ok_and(|id| id == p.id) && std::env::var(KEY_ENV).is_ok_and(|k| !k.is_empty()) || keybox::known(SERVICE, &p.key_ref).unwrap_or(false)
 }
 
 pub fn needs_key(p: &Provider) -> bool {
@@ -186,7 +183,7 @@ pub fn rows(providers: &Providers) -> Value {
         .list
         .iter()
         .map(|p| {
-            let key = needs_key(p).then(|| key_of(p).is_some());
+            let key = needs_key(p).then(|| has_key(p));
             json!({ "id": p.id, "kind": p.kind, "name": p.name, "base_url": p.base_url, "model": p.model, "key_ref": p.key_ref, "key": key, "editable_url": p.kind == "custom" || EDITABLE.contains(&p.id.as_str()) })
         })
         .collect();

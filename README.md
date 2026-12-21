@@ -39,7 +39,7 @@
   <tr>
     <td width="25%" valign="top"><h3>Cheap on context</h3>One line per app and no app's tools, so the family list stays small instead of loading every app's tools up front.</td>
     <td width="25%" valign="top"><h3>You choose what each agent gets</h3>Turn an app or a single tool off for Claude Code, Codex, Cursor, Antigravity or Grok, and share the setup as a named profile.</td>
-    <td width="25%" valign="top"><h3>Safe by default</h3>Secrets live in the system keychain, results are scrubbed, and an installed app whose files changed is refused.</td>
+    <td width="25%" valign="top"><h3>Safe by default</h3>Secrets live in the system keychain (or an encrypted file where there is none), results are scrubbed, and an installed app whose files changed is refused.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The same engine runs the window, a command line and an MCP server over stdio or local HTTP.</td>
   </tr>
 </table>
@@ -83,7 +83,8 @@ FormMCP suggests; FormPortal installs. The agent sees one short list and loads o
 ./formmcp cli apps                        # the family list as JSON
 ./formmcp cli reach                       # how each app's server would be started on this computer
 ./formmcp cli agents install              # add FormMCP to Claude Code, Codex, Cursor, Antigravity and Grok
-./formmcp mcp                             # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
+./formmcp cli doctor                      # start each installed app's server, count its tools, and say why one fails
+./formmcp run mcp                         # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok (--check: version and tool count)
 ```
 
 `.mcp.json` (read by Claude Code and Grok), `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. See [`AGENTS.md`](AGENTS.md).
