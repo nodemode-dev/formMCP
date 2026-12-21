@@ -3,7 +3,7 @@ import { mountExtensions, watchInvoke } from "./ext/extensions";
 import { demoCommand, mountDemos } from "./demos";
 import { mountNotices } from "./notices";
 import { applyTheme } from "./family-themes";
-import { mountScaleKeys, mountSettings } from "./settings";
+import { mountScaleKeys, mountSettings, openSettings } from "./settings";
 import { bootScale } from "./ui-scale";
 import { mountDesktopEntry } from "./desktop-entry";
 import { mountTitlebar } from "./titlebar";
@@ -256,11 +256,11 @@ function showSafety(s: Safety): void {
   traceSave.disabled = traceAddress.value.trim().replace(/\/+$/, "") === (s.telemetry ?? "");
   const secretRows = s.secrets.map((r) => {
     const li = el("li", "profile-row");
-    const what = el("span", `profile-what${r.stored ? "" : " is-fail"}`, `Secret ${r.name} for ${appName(r.app)} · ${r.stored ? "in the keychain" : r.error ?? "missing"}`);
+    const what = el("span", `profile-what${r.stored ? "" : " is-fail"}`, `Secret ${r.name} for ${appName(r.app)} · ${r.stored ? "kept" : r.error ?? "missing"}`);
     what.title = r.error ?? "";
     const remove = el("button", "btn btn-small btn-danger", "Remove");
     remove.type = "button";
-    twoClick(remove, `Click Remove again to delete ${r.name} for ${appName(r.app)} from the keychain.`, () => void safetyCall("secret_remove", { app: r.app, name: r.name }, `Removed ${r.name} for ${appName(r.app)}.`));
+    twoClick(remove, `Click Remove again to delete ${r.name} for ${appName(r.app)}.`, () => void safetyCall("secret_remove", { app: r.app, name: r.name }, `Removed ${r.name} for ${appName(r.app)}.`));
     li.append(what, remove);
     return li;
   });
@@ -555,7 +555,7 @@ if (invoke) {
     const name = secretName.value.trim();
     const value = secretValue.value;
     secretSave.disabled = true;
-    void safetyCall("secret_set", { app, name, value }, `Kept ${name} for ${appName(app)} in the keychain; formMCP gives it to ${appName(app)} the next time it starts the app.`).then((ok) => {
+    void safetyCall("secret_set", { app, name, value }, `Kept ${name} for ${appName(app)}; formMCP gives it to ${appName(app)} the next time it starts the app.`).then((ok) => {
       if (ok) {
         secretValue.value = "";
         secretName.value = "";
@@ -806,9 +806,8 @@ mountDock(
   invoke,
   say,
   () => {
-    const settingsBox = document.getElementById("settings");
-    if (settingsBox?.hidden) document.getElementById("settings-toggle")?.click();
-    document.getElementById("provider-pick")?.focus();
+    openSettings("assistant");
+    document.getElementById("provider-pick")?.focus({ preventScroll: true });
   },
   () => {
     document.querySelector(".clients")?.scrollIntoView({ block: "start" });

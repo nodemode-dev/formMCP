@@ -6,6 +6,29 @@ Current build version: v0.17.1
 Last updated: 2026-12-16 · v0.17.1 Vite 8.3.8 (#vite-838)
 Last updated: 2026-12-14 · v0.17.0 one command list, the own titlebar and menu bar, the agent dock, providers and the assistant, the Android layouts; 2026-12-11 · v0.16.1 the Connecting agents line names the five agents; v0.16.0 a fifth client card, Grok, and cards that keep their names whole; 26 themes, FORM-DARK and FormMCP's accent in a Settings panel; the interface size engine, its Settings row and the zoom keys; the applications menu notice and switch; About shows the version; 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
 
+## v0.18.0 · Settings as two joined panels, and the menus from the keyboard {#v0-18-0}
+
+### settings-window.ts, settings.ts · two panels and a wire
+- refers-to: frontend/src/settings-window.ts :: SettingsWindow, SECTIONS, spot · frontend/src/styles/settings-window.css · frontend/src/settings.ts :: openSettings · frontend/index.html :: the gear button
+- kind: change
+- logged: v0.18.0 · 2026-12-21
+
+Settings is the family's floating pair: the sections on the left, the section's controls on the right, and a wire from the chosen section to the panel. It moves by its head and remembers the place, the rail folds to icons and remembers that, the arrow keys walk the sections, and Escape closes it and gives the focus back to the gear. The existing controls were moved into it, not rewritten, so their ids and handlers are the same. The frame can take the focus itself, because after a drag the focus was on the page and Escape was not heard. The gear is FormDeck's.
+
+### titlebar.ts, app.css · the menu rules of the family
+- refers-to: frontend/src/titlebar.ts :: openMenu, closeMenu, more, keyClosed, keyOpen, mountMenuKeys, asking · frontend/src/styles/app.css :: .menu-drop
+- kind: feature
+- logged: v0.18.0 · 2026-12-21
+
+Alt or F10 reaches the menu bar, Alt with a letter opens a menu, and the arrows, Home, End, Enter, Escape, Tab and typed letters work inside. A menu is at most 75% of the window's height, stays inside its edges, scrolls, and shows a pill when there is more below. The keys are quiet while a dialog is open; every dialog on the page is looked at, not only the first.
+
+### main.ts, providers.ts · "kept" in place of "in the keychain"
+- refers-to: frontend/src/main.ts · frontend/src/providers.ts · frontend/index.html :: the safety note · ../core/HASHOUT_LOG.md#v0-18-0
+- kind: change
+- logged: v0.18.0 · 2026-12-21
+
+A value may be in the encrypted file, so the rows no longer claim the keychain.
+
 ## v0.17.1 · Vite 8.3.8 {#vite-838}
 
 ### package.json · vite 8.3.8 clears the network-exposed dev server advisory

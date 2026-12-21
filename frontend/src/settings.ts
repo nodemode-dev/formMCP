@@ -1,4 +1,5 @@
 import { DEFAULT_ACCENT, DEFAULT_THEME, THEMES, readChoice, setAccent, setTheme } from "./family-themes";
+import { SettingsWindow } from "./settings-window";
 import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, clampScale, readScale, scaleChord, setScale, syncScale, zoomIn, zoomOut, zoomReset } from "./ui-scale";
 
 type Listen = (event: string, run: (e: { payload: unknown }) => void) => Promise<unknown>;
@@ -53,8 +54,6 @@ function mountScale(say: (text: string) => void): void {
   custom.max = String(UI_SCALE_MAX * 100);
 }
 
-const OTHERS: [string, string][] = [["profiles", "profiles-toggle"], ["safety", "safety-toggle"], ["demos", "demos-toggle"], ["dock", "dock-toggle"], ["assistant", "assistant-toggle"]];
-
 function find<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
 }
@@ -97,22 +96,13 @@ export function mountSettings(say: (text: string) => void): void {
   });
   mountScale(say);
 
-  const close = (): void => {
-    if (box.hidden) return;
-    box.hidden = true;
-    toggle.setAttribute("aria-expanded", "false");
-  };
-  toggle.addEventListener("click", () => {
-    const show = box.hidden;
-    if (show) {
-      for (const [panel, button] of OTHERS) {
-        const node = find<HTMLElement>(panel);
-        if (node && !node.hidden) node.hidden = true;
-        find<HTMLElement>(button)?.setAttribute("aria-expanded", "false");
-      }
-    }
-    box.hidden = !show;
-    toggle.setAttribute("aria-expanded", String(show));
-  });
-  for (const [, button] of OTHERS) find<HTMLElement>(button)?.addEventListener("click", close);
+  settingsWindow = new SettingsWindow(toggle, box.querySelector<HTMLElement>(".profile-note"));
+  box.remove();
+  toggle.addEventListener("click", () => openSettings());
+}
+
+let settingsWindow: SettingsWindow | null = null;
+
+export function openSettings(section?: string): void {
+  settingsWindow?.open(section);
 }

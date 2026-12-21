@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/src/styles/tokens.css" />
     <link rel="stylesheet" href="/src/styles/layers.css" />
     <link rel="stylesheet" href="/src/styles/app.css" />
+    <link rel="stylesheet" href="/src/styles/settings-window.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -87,7 +88,9 @@
         <button class="btn btn-small" id="safety-toggle" type="button" aria-expanded="false" disabled>Safety</button>
         <button class="btn btn-small" id="dock-toggle" type="button" aria-expanded="false" aria-controls="dock">Agents</button>
         <button class="btn btn-small" id="assistant-toggle" type="button" aria-expanded="false" aria-controls="assistant" hidden>Assistant</button>
-        <button class="btn btn-small" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
+        <button class="btn btn-small set-gear" id="settings-toggle" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
+        </button>
         <p class="count" id="count" aria-live="polite"></p>
       </div>
       <section class="profiles" id="profiles" aria-label="Profiles" hidden>
@@ -101,7 +104,7 @@
         <ul class="profile-list" id="profile-list"></ul>
       </section>
       <section class="safety" id="safety" aria-label="Safety" hidden>
-        <p class="profile-note" id="safety-note">Secrets stay in this computer's keychain. Everything here applies to every agent from its next request.</p>
+        <p class="profile-note" id="safety-note">Secrets stay in this computer's keychain, or in an encrypted file where there is none. Everything here applies to every agent from its next request.</p>
         <div class="safety-body">
           <div class="safety-row">
             <span class="safety-label">Secrets</span>

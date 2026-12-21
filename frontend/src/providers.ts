@@ -57,7 +57,7 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
     if (document.activeElement !== url) url.value = p.base_url;
     url.readOnly = !p.editable_url;
     if (document.activeElement !== model) model.value = p.model;
-    setText(keyState, p.key === null ? "No key needed" : p.key ? "Key kept in the keychain" : "No key yet");
+    setText(keyState, p.key === null ? "No key needed" : p.key ? "Key kept" : "No key yet");
     keyRemove.disabled = !p.key;
     customRemove.hidden = p.kind !== "custom";
     save.disabled = false;
@@ -187,7 +187,7 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
     if (!p || !key.value.trim()) return;
     const value = key.value;
     key.value = "";
-    void act("provider_key", { id: p.id, value }, `Kept the key for ${p.name} in the keychain. It is sent only to ${p.base_url}.`);
+    void act("provider_key", { id: p.id, value }, `Kept the key for ${p.name}. It is sent only to ${p.base_url}.`);
   });
   keyRemove.addEventListener("click", () => {
     const p = current();

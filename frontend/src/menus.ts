@@ -1,6 +1,7 @@
 import { mountShortcuts, register, run, type Command } from "./commands";
 import { DEMOS } from "./demos";
 import { MAC, OS, engineCall, type Invoke } from "./platform";
+import { openSettings } from "./settings";
 import { setOwnTitlebar } from "./titlebar";
 import { zoomIn, zoomOut, zoomReset } from "./ui-scale";
 
@@ -34,7 +35,7 @@ export function mountMenus(invoke: Invoke | undefined, say: (text: string) => vo
   const win = currentWindow();
   const desktop = !!win;
   const list: Command[] = [
-    { id: "file.settings", label: "Settings", menu: "File", shortcut: "Mod+,", run: openPanel("settings-toggle", "settings") },
+    { id: "file.settings", label: "Settings", menu: "File", shortcut: "Mod+,", run: () => openSettings() },
     { id: "file.profiles", label: "Profiles", menu: "File", enabled: () => !(document.getElementById("profiles-toggle") as HTMLButtonElement | null)?.disabled, run: openPanel("profiles-toggle", "profiles") },
     { id: "file.safety", label: "Safety", menu: "File", enabled: () => !(document.getElementById("safety-toggle") as HTMLButtonElement | null)?.disabled, run: openPanel("safety-toggle", "safety") },
     { id: "file.portal", label: "Open FormPortal", menu: "File", separatorBefore: true, enabled: () => !!invoke && OS !== "android", run: () => invoke?.("open_portal").catch((e) => say(String(e))) },
