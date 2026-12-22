@@ -1,6 +1,8 @@
 import { mountShortcuts, register, run, type Command } from "./commands";
 import { DEMOS } from "./demos";
+import { canCheckApps, checkApps, showPage, toggleSidePanel } from "./home";
 import { MAC, OS, engineCall, type Invoke } from "./platform";
+import { openSettings } from "./settings";
 import { setOwnTitlebar } from "./titlebar";
 import { zoomIn, zoomOut, zoomReset } from "./ui-scale";
 
@@ -19,6 +21,16 @@ function openPanel(toggleId: string, panelId: string): () => void {
   };
 }
 
+function filter(which: "all" | "mcp"): void {
+  showPage("apps");
+  document.querySelector<HTMLButtonElement>(`.chip[data-filter="${which}"]`)?.click();
+}
+
+const pageCommands: Command[] = [
+  { id: "view.start", label: "Start", menu: "View", run: () => showPage("start") },
+  { id: "view.clients", label: "Clients", menu: "View", run: () => showPage("clients") },
+];
+
 function edit(command: string): () => void {
   return () => {
     document.execCommand(command);
@@ -34,7 +46,7 @@ export function mountMenus(invoke: Invoke | undefined, say: (text: string) => vo
   const win = currentWindow();
   const desktop = !!win;
   const list: Command[] = [
-    { id: "file.settings", label: "Settings", menu: "File", shortcut: "Mod+,", run: openPanel("settings-toggle", "settings") },
+    { id: "file.settings", label: "Preferences", menu: "File", shortcut: "Mod+,", run: () => openSettings() },
     { id: "file.profiles", label: "Profiles", menu: "File", enabled: () => !(document.getElementById("profiles-toggle") as HTMLButtonElement | null)?.disabled, run: openPanel("profiles-toggle", "profiles") },
     { id: "file.safety", label: "Safety", menu: "File", enabled: () => !(document.getElementById("safety-toggle") as HTMLButtonElement | null)?.disabled, run: openPanel("safety-toggle", "safety") },
     { id: "file.portal", label: "Open FormPortal", menu: "File", separatorBefore: true, enabled: () => !!invoke && OS !== "android", run: () => invoke?.("open_portal").catch((e) => say(String(e))) },
@@ -45,13 +57,16 @@ export function mountMenus(invoke: Invoke | undefined, say: (text: string) => vo
     { id: "edit.copy", label: "Copy", menu: "Edit", shortcut: "Mod+C", assistant: false, run: edit("copy") },
     { id: "edit.paste", label: "Paste", menu: "Edit", shortcut: "Mod+V", assistant: false, run: () => navigator.clipboard?.readText().then((t) => document.execCommand("insertText", false, t)).catch(() => undefined) },
     { id: "edit.select-all", label: "Select All", menu: "Edit", shortcut: "Mod+A", assistant: false, run: edit("selectAll") },
-    { id: "view.all", label: "Show Every App", menu: "View", run: () => document.querySelector<HTMLButtonElement>('.chip[data-filter="all"]')?.click() },
-    { id: "view.mcp", label: "Show Apps with an MCP Server", menu: "View", run: () => document.querySelector<HTMLButtonElement>('.chip[data-filter="mcp"]')?.click() },
+    ...(document.getElementById("home") ? pageCommands : []),
+    { id: "view.all", label: "Show Every App", menu: "View", separatorBefore: true, run: () => filter("all") },
+    { id: "view.mcp", label: "Show Apps with an MCP Server", menu: "View", run: () => filter("mcp") },
     { id: "view.zoom-in", label: "Zoom In", menu: "View", shortcut: "Mod+=", separatorBefore: true, run: () => zoomIn() },
     { id: "view.zoom-out", label: "Zoom Out", menu: "View", shortcut: "Mod+-", run: () => zoomOut() },
     { id: "view.zoom-reset", label: "Actual Size", menu: "View", shortcut: "Mod+0", run: () => zoomReset() },
-    { id: "view.activity", label: "Activity", menu: "View", separatorBefore: true, run: () => document.querySelector(".log")?.scrollIntoView({ block: "start" }) },
-    { id: "agents.http", label: "Start or Stop HTTP", menu: "Agents", order: 9, separatorBefore: true, enabled: () => !(document.getElementById("http-toggle") as HTMLButtonElement | null)?.disabled, run: click("http-toggle") },
+    { id: "view.activity", label: "Activity", menu: "View", separatorBefore: true, run: () => showPage("activity") || document.querySelector(".log")?.scrollIntoView({ block: "start" }) },
+    ...(document.getElementById("home") ? [{ id: "view.panel", label: "Show or Hide the Side Panel", menu: "View", run: toggleSidePanel }] : []),
+    { id: "agents.check", label: "Check the Apps", menu: "Agents", order: 8, separatorBefore: true, enabled: canCheckApps, run: () => { showPage("start"); checkApps(); } },
+    { id: "agents.http", label: "Start or Stop HTTP", menu: "Agents", order: 9, enabled: () => !(document.getElementById("http-toggle") as HTMLButtonElement | null)?.disabled, run: click("http-toggle") },
     { id: "window.minimize", label: "Minimise", menu: "Window", shortcut: MAC ? "Mod+M" : undefined, assistant: false, enabled: () => desktop, run: () => win?.minimize() },
     { id: "window.maximize", label: MAC ? "Zoom" : "Maximise or Restore", menu: "Window", assistant: false, enabled: () => desktop, run: () => win?.toggleMaximize() },
     { id: "window.close", label: "Close Window", menu: "Window", shortcut: MAC ? "Mod+W" : undefined, separatorBefore: true, assistant: false, enabled: () => desktop, run: () => win?.close() },

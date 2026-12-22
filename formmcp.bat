@@ -4,7 +4,13 @@ cd /d "%~dp0"
 if not defined FORMMCP_DEV_ROOTS for %%I in ("%~dp0..") do set "FORMMCP_DEV_ROOTS=%%~fI"
 if not defined FORMMCP_LAUNCHER set "FORMMCP_LAUNCHER=%~dp0formmcp.bat"
 
+if /I "%~1 %~2"=="run mcp" (
+  shift /1
+  goto mcp
+)
 if /I "%~1"=="mcp" goto mcp
+if /I "%~1"=="--mcp" goto mcp
+if /I "%~1"=="agents" goto agents
 if /I "%~1"=="cli" goto cli
 if /I "%~1"=="family" goto family
 
@@ -20,6 +26,10 @@ exit /b %errorlevel%
 shift
 cargo build -q --release --locked -p formmcp-cli 1>&2 || exit /b 1
 target\release\formmcp-cli.exe mcp %1 %2 %3 %4 %5 %6 %7 %8 %9
+exit /b %errorlevel%
+
+:agents
+python setup\agents.py %2 %3
 exit /b %errorlevel%
 
 :cli

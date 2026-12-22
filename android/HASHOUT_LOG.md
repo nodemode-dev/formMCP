@@ -1,6 +1,6 @@
 # android HASHOUT_LOG
 
-Living log for the Android shell, v0.17.1. The Kotlin carries no comments; the reasons live here, anchored by file and symbol.
+Living log for the Android shell, v0.18.0. The Kotlin carries no comments; the reasons live here, anchored by file and symbol.
 
 ## Org navi map
 

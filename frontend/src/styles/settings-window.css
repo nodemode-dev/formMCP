@@ -1,0 +1,360 @@
+.set-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  background: var(--bg-scrim);
+  -webkit-backdrop-filter: blur(14px) saturate(0.9);
+  backdrop-filter: blur(14px) saturate(0.9);
+}
+
+.set-scrim[hidden],
+.set-sec[hidden],
+.set-tab[hidden],
+.set-secbody[hidden] {
+  display: none;
+}
+
+.set-window {
+  position: relative;
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr) auto;
+  box-sizing: border-box;
+  width: min(760px, calc(100vw - 280px));
+  min-width: 0;
+  height: min(86vh, 560px);
+  margin-left: 240px;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-xl);
+  background: var(--pane);
+  box-shadow: var(--shadow-window);
+  color: var(--ink);
+  outline: none;
+}
+
+.set-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-2) 0 var(--sp-4);
+  border-bottom: 1px solid var(--edge);
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.set-headicon,
+.set-tabicon,
+.set-chev {
+  display: inline-flex;
+  flex: none;
+}
+
+.set-headicon {
+  color: var(--ink-soft);
+}
+
+.set-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.set-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.set-x:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.set-pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  background: var(--ground);
+}
+
+.set-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--edge);
+}
+
+.set-sec {
+  flex: none;
+  min-width: 0;
+  border-radius: var(--radius-xl);
+  background: var(--pane);
+  box-shadow: var(--shadow-md);
+}
+
+.set-sec.is-current {
+  box-shadow: var(--shadow-md), 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.set-sechead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: var(--sp-3) 14px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.set-sechead:hover {
+  background: var(--bg-hover);
+}
+
+.set-seclabel {
+  flex: 1 1 auto;
+}
+
+.set-tabicon {
+  color: var(--accent);
+}
+
+.set-chev {
+  color: var(--ink-faint);
+  transition: rotate var(--quick) ease;
+}
+
+.set-sec.is-folded .set-chev {
+  rotate: -90deg;
+}
+
+.set-secbody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+
+.set-rail {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  width: 232px;
+  max-height: 100%;
+  padding: var(--sp-2);
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-xl);
+  background: var(--pane);
+  box-shadow: var(--shadow-window);
+}
+
+.set-nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-height: 0;
+  padding: 6px;
+  overflow: hidden auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg);
+  background: var(--ground);
+  scrollbar-width: none;
+}
+
+.set-tab {
+  position: relative;
+  z-index: var(--z-raised);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--float);
+  color: var(--ink-soft);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.set-tab:hover,
+.set-fold:hover {
+  color: var(--ink);
+}
+
+.set-tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.set-tab.is-active .set-tabicon {
+  color: currentColor;
+}
+
+.set-tab:focus-visible,
+.set-fold:focus-visible,
+.set-sechead:focus-visible,
+.set-x:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.set-fold {
+  position: relative;
+  z-index: var(--z-raised);
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg);
+  background: var(--ground);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.set-fold svg {
+  transition: rotate var(--quick) ease;
+}
+
+.is-rail-collapsed .set-fold svg {
+  rotate: 180deg;
+}
+
+.is-rail-collapsed .set-rail {
+  width: 76px;
+}
+
+.is-rail-collapsed .set-nav {
+  align-items: center;
+}
+
+.is-rail-collapsed .set-tablabel {
+  display: none;
+}
+
+.is-rail-collapsed .set-tab {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.set-wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-base);
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.set-wire path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.set-wire-shade {
+  stroke: var(--bg-scrim);
+  stroke-width: 6px;
+  transform: translateY(3px);
+}
+
+.set-wire-line {
+  stroke: var(--ink-faint);
+  stroke-width: 2px;
+}
+
+.set-port {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  z-index: var(--z-raised);
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink-faint);
+  border-radius: var(--radius-pill);
+  background: var(--pane);
+  pointer-events: none;
+}
+
+.set-port::after {
+  position: absolute;
+  inset: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-faint);
+  content: "";
+}
+
+@media (max-width: 900px) {
+  .set-window {
+    width: calc(100vw - 140px);
+    margin-left: 100px;
+  }
+
+  .set-window .set-rail {
+    width: 76px;
+  }
+
+  .set-window .set-nav {
+    align-items: center;
+  }
+
+  .set-window .set-tablabel,
+  .set-window .set-fold {
+    display: none;
+  }
+
+  .set-window .set-tab {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-chev,
+  .set-fold svg {
+    transition: none;
+  }
+}

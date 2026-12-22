@@ -3,7 +3,7 @@ import { mountExtensions, watchInvoke } from "./ext/extensions";
 import { demoCommand, mountDemos } from "./demos";
 import { mountNotices } from "./notices";
 import { applyTheme } from "./family-themes";
-import { mountScaleKeys, mountSettings } from "./settings";
+import { mountScaleKeys, mountSettings, openSettings } from "./settings";
 import { bootScale } from "./ui-scale";
 import { mountDesktopEntry } from "./desktop-entry";
 import { mountTitlebar } from "./titlebar";
@@ -11,6 +11,7 @@ import { mountMenus } from "./menus";
 import { mountProviders } from "./providers";
 import { mountDock } from "./dock";
 import { FORM, OS } from "./platform";
+import { mountHome, setCount, showPage } from "./home";
 
 bootScale();
 applyTheme();
@@ -42,6 +43,8 @@ function badge(label: string, kind: string, on: boolean): HTMLElement {
 function row(app: App): HTMLLIElement {
   const li = el("li", "app");
   li.dataset.mcp = String(app.mcp);
+  li.dataset.app = app.id;
+  li.tabIndex = -1;
   const head = el("div", "app-head");
   const name = el("span", "app-name", app.name);
   name.translate = false;
@@ -145,6 +148,7 @@ const LINK: Record<ClientState["state"], string> = { connected: "Connected", mis
 const LOG_ROWS = 300;
 let logNext = 0;
 let lastSnapshot = 0;
+const home = mountHome({ invoke, say: (text) => setText(status, text), family: family.apps, names: AGENTS });
 
 function setText(node: Element | null, text: string): void {
   if (node && node.textContent !== text) node.textContent = text;
@@ -172,6 +176,7 @@ function showClients(list: ClientState[]): void {
     btn.disabled = c.state === "taken" || c.state === "no-client";
     btn.title = c.note ?? "";
   }
+  home.clients(list);
 }
 
 const agentPick = document.getElementById("agent") as HTMLSelectElement;
@@ -256,11 +261,11 @@ function showSafety(s: Safety): void {
   traceSave.disabled = traceAddress.value.trim().replace(/\/+$/, "") === (s.telemetry ?? "");
   const secretRows = s.secrets.map((r) => {
     const li = el("li", "profile-row");
-    const what = el("span", `profile-what${r.stored ? "" : " is-fail"}`, `Secret ${r.name} for ${appName(r.app)} · ${r.stored ? "in the keychain" : r.error ?? "missing"}`);
+    const what = el("span", `profile-what${r.stored ? "" : " is-fail"}`, `Secret ${r.name} for ${appName(r.app)} · ${r.stored ? "kept" : r.error ?? "missing"}`);
     what.title = r.error ?? "";
     const remove = el("button", "btn btn-small btn-danger", "Remove");
     remove.type = "button";
-    twoClick(remove, `Click Remove again to delete ${r.name} for ${appName(r.app)} from the keychain.`, () => void safetyCall("secret_remove", { app: r.app, name: r.name }, `Removed ${r.name} for ${appName(r.app)}.`));
+    twoClick(remove, `Click Remove again to delete ${r.name} for ${appName(r.app)}.`, () => void safetyCall("secret_remove", { app: r.app, name: r.name }, `Removed ${r.name} for ${appName(r.app)}.`));
     li.append(what, remove);
     return li;
   });
@@ -306,6 +311,7 @@ function profileNameOk(name: string): boolean {
 
 function showProfiles(p: Profiles): void {
   profilesNow = p;
+  setCount("profiles", p.list.length);
   const names = p.list.map((r) => r.name);
   if (profilePick.dataset.key !== names.join("|")) {
     profilePick.dataset.key = names.join("|");
@@ -388,6 +394,7 @@ function showHttp(h: HttpState): void {
   setText(httpState, h.running ? `Serving ${h.address} while this window is open · 127.0.0.1 only, access token required` : `Off · starts at ${h.address} on this computer only`);
   httpState.classList.toggle("is-on", h.running);
   setText(httpToggle, h.running ? "Stop" : "Start");
+  home.http(h.running);
   httpToggle.disabled = !invoke;
   httpCopy.disabled = !invoke;
   httpRotate.disabled = !invoke;
@@ -421,6 +428,7 @@ function showSnapshot(s: Snapshot): void {
   showProfiles(s.profiles);
   showAgent();
   showHttp(s.http);
+  home.snapshot(s);
   showClients(s.clients);
   setText(source, s.source);
   const installed = s.apps.filter((a) => a.installed).length;
@@ -555,7 +563,7 @@ if (invoke) {
     const name = secretName.value.trim();
     const value = secretValue.value;
     secretSave.disabled = true;
-    void safetyCall("secret_set", { app, name, value }, `Kept ${name} for ${appName(app)} in the keychain; formMCP gives it to ${appName(app)} the next time it starts the app.`).then((ok) => {
+    void safetyCall("secret_set", { app, name, value }, `Kept ${name} for ${appName(app)}; formMCP gives it to ${appName(app)} the next time it starts the app.`).then((ok) => {
       if (ok) {
         secretValue.value = "";
         secretName.value = "";
@@ -806,11 +814,11 @@ mountDock(
   invoke,
   say,
   () => {
-    const settingsBox = document.getElementById("settings");
-    if (settingsBox?.hidden) document.getElementById("settings-toggle")?.click();
-    document.getElementById("provider-pick")?.focus();
+    openSettings("assistant");
+    document.getElementById("provider-pick")?.focus({ preventScroll: true });
   },
   () => {
+    if (showPage("clients")) return;
     document.querySelector(".clients")?.scrollIntoView({ block: "start" });
     document.querySelector(".log")?.scrollIntoView({ block: "nearest" });
   },

@@ -38,40 +38,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Apt mirror fallback
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          if [ -f /etc/apt/apt-mirrors.txt ]; then
-            sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
-            grep -q mirrors.edge.kernel.org /etc/apt/apt-mirrors.txt || printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\n' | sudo tee -a /etc/apt/apt-mirrors.txt >/dev/null
-            grep -q '//archive.ubuntu.com' /etc/apt/apt-mirrors.txt || printf 'http://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee -a /etc/apt/apt-mirrors.txt >/dev/null
-          fi
-          printf 'Acquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries >/dev/null
+      - name: Linux packages
+        timeout-minutes: 15
+        uses: nodemode-dev/formcompiler/actions/linux-packages@main
+        with:
+          packages: libdbus-1-dev pkg-config
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
-      - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo check --locked -p formmcp-core -p formmcp-cli
 
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Apt mirror fallback
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          if [ -f /etc/apt/apt-mirrors.txt ]; then
-            sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
-            grep -q mirrors.edge.kernel.org /etc/apt/apt-mirrors.txt || printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\n' | sudo tee -a /etc/apt/apt-mirrors.txt >/dev/null
-            grep -q '//archive.ubuntu.com' /etc/apt/apt-mirrors.txt || printf 'http://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee -a /etc/apt/apt-mirrors.txt >/dev/null
-          fi
-          printf 'Acquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-retries >/dev/null
+      - name: Linux packages
+        timeout-minutes: 15
+        uses: nodemode-dev/formcompiler/actions/linux-packages@main
+        with:
+          packages: libdbus-1-dev pkg-config
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
-      - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Third-party notices cover what ships
         run: python3 -I setup/notices.py --check
       - name: Family list, catalogue, reach, MCP over stdio and HTTP, family layers, notices
@@ -88,7 +80,7 @@ jobs:
             bash -n "$f"
           done
       - name: Python compiles
-        run: python3 -m py_compile setup/family.py setup/notices.py setup/notices_crates.py
+        run: python3 -m py_compile setup/agents.py setup/family.py setup/notices.py setup/notices_crates.py
       - name: Family list matches the family spec
         run: python3 -I setup/family.py --family setup/family.spec.json --check
       - name: No em dash in tracked markdown, no emoji in tracked text

@@ -1,4 +1,5 @@
 import { commands, enabled, register, run, toolName } from "./commands";
+import { showPage } from "./home";
 import { engineCall, type Invoke } from "./platform";
 
 type ProviderRow = { id: string; kind: "preset" | "custom"; name: string; base_url: string; model: string; key_ref: string; key: boolean | null; editable_url: boolean };
@@ -57,7 +58,7 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
     if (document.activeElement !== url) url.value = p.base_url;
     url.readOnly = !p.editable_url;
     if (document.activeElement !== model) model.value = p.model;
-    setText(keyState, p.key === null ? "No key needed" : p.key ? "Key kept in the keychain" : "No key yet");
+    setText(keyState, p.key === null ? "No key needed" : p.key ? "Key kept" : "No key yet");
     keyRemove.disabled = !p.key;
     customRemove.hidden = p.kind !== "custom";
     save.disabled = false;
@@ -82,7 +83,10 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
     assistantSwitch.disabled = false;
     assistantSwitch.setAttribute("aria-checked", String(s.assistant.enabled));
     assistantToggle.hidden = !s.assistant.enabled;
+    const narrow = document.querySelector<HTMLElement>('.home-narrow [data-go="assistant"]');
+    if (narrow) narrow.hidden = !s.assistant.enabled;
     if (!s.assistant.enabled && !panel.hidden) {
+      showPage("start");
       panel.hidden = true;
       assistantToggle.setAttribute("aria-expanded", "false");
     }
@@ -102,6 +106,10 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
   };
 
   const togglePanel = (): void => {
+    if (showPage("assistant")) {
+      input.focus({ preventScroll: true });
+      return;
+    }
     const opening = panel.hidden;
     panel.hidden = !opening;
     assistantToggle.setAttribute("aria-expanded", String(opening));
@@ -187,7 +195,7 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
     if (!p || !key.value.trim()) return;
     const value = key.value;
     key.value = "";
-    void act("provider_key", { id: p.id, value }, `Kept the key for ${p.name} in the keychain. It is sent only to ${p.base_url}.`);
+    void act("provider_key", { id: p.id, value }, `Kept the key for ${p.name}. It is sent only to ${p.base_url}.`);
   });
   keyRemove.addEventListener("click", () => {
     const p = current();

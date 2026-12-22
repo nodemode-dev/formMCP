@@ -4,11 +4,11 @@ FormMCP loads extensions made to the Form Extension Contract, API 1. FormPortal 
 
 ## Using them
 
-- **Extensions** in the filter row, beside Profiles and Safety, opens a menu: one item per command an extension adds (`Name: Title`), then Extensions Panel, Reload Extensions and Manage in FormPortal.
+- **Extensions** in the side panel opens their page; **Commands** there opens a menu: one item per command an extension adds (`Name: Title`), then Extensions Panel, Reload Extensions and Manage in FormPortal.
 - **The Extensions panel** has one row per extension: name, version, where it came from (Catalogue, File, Development), the permissions it asks for, and its state: Ready, Needs Permission, or Refused with the reason (made for another app, needs a newer FormMCP, a native extension, a broken manifest). Open shows its panels; a development extension shows its folder.
 - **The first time** a version of an extension runs, FormMCP asks you to allow what it asks for (read and change FormMCP's settings, open files you choose, save files where you choose). Not Now leaves it closed, and FormMCP asks again the next time. A new version, or one that asks for more, asks again.
-- **Undo**: whatever an extension changes in one go is one step. Undo in the filter row puts the settings back as they were before it, until you change something yourself.
-- **Panels** open under the filter row, titled with the extension's name, or as a dialog. Close ends them.
+- **Undo**: whatever an extension changes in one go is one step. Undo on the Extensions page puts the settings back as they were before it, until you change something yourself.
+- **Panels** open on the Extensions page, titled with the extension's name, or as a dialog. Close ends them.
 - FormMCP checks for new or changed extensions every 2 s while its window has focus; Reload Extensions checks at once. Only the rows that changed are redrawn.
 
 ## Not open to extensions

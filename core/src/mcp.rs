@@ -315,7 +315,14 @@ fn start_app_server(app: &App, places: &Places, policy: &str, settings: &Setting
         _ => None,
     };
     let env = secrets::env_for(settings, &app.id).map_err(|e| (failed("secrets", format!("{} was not started: {e}", app.name)), false))?;
-    let server = AppServer::start(&program, &args, dir.as_ref(), &env).map_err(|e| (failed("start", format!("{} did not start through {}: {e}", app.name, route.label())), true))?;
+    let server = AppServer::start(&program, &args, dir.as_ref(), &env).map_err(|e| {
+        let said = matches!(route, Route::Formportal { .. }).then(|| crate::child::portal_reason(&e)).flatten();
+        let text = match said {
+            Some(why) => format!("{} did not start. FormPortal says: {why}", app.name),
+            None => format!("{} did not start through {}: {e}", app.name, route.label()),
+        };
+        (failed("start", text), true)
+    })?;
     log::record("app-start", json!({ "app": app.id, "via": route.label(), "ok": true, "tools": server.tools.len(), "ms": started.elapsed().as_millis() as u64, "policy": policy, "verified": checked.as_ref().map(|c| c.outcome), "files": checked.as_ref().map(|c| c.files), "verify_ms": checked.as_ref().map(|c| c.ms), "secrets": env.len() }));
     span(true, None);
     toolcache::remember(&app.id, &server.server, &server.tools);
@@ -680,6 +687,26 @@ pub fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
         _ => return Some(json!({ "jsonrpc": "2.0", "id": id, "error": { "code": -32601, "message": format!("method {method:?} is not served by formMCP") } })),
     };
     Some(json!({ "jsonrpc": "2.0", "id": id, "result": result }))
+}
+
+pub fn run_from(args: &[String]) -> Option<i32> {
+    let rest = match args {
+        [first, rest @ ..] if first == "mcp" || first == "--mcp" => rest,
+        [first, second, rest @ ..] if first == "run" && second == "mcp" => rest,
+        _ => return None,
+    };
+    let done = if rest.iter().any(|a| a == "--check") {
+        writeln!(io::stdout(), "{}", json!({ "app": crate::family::SELF_ID, "version": CORE_VERSION, "tools": tools().as_array().map_or(0, Vec::len), "transports": ["stdio", "http"] }))
+    } else {
+        serve(rest.iter().position(|a| a == "--client").and_then(|i| rest.get(i + 1)).map(String::as_str))
+    };
+    Some(match done {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("formmcp: {e}");
+            1
+        }
+    })
 }
 
 pub fn serve(client: Option<&str>) -> io::Result<()> {

@@ -194,7 +194,7 @@ async fn safety() -> Result<Value, String> {
 async fn secret_set(app: String, name: String, value: String) -> Result<Value, String> {
     let family = Family::bundled()?;
     let id = family.get(&app).map(|a| a.id.clone()).ok_or_else(|| format!("there is no Form app {app:?}"))?;
-    safety_after(move || secrets::set(&id, name.trim(), &value)).await
+    safety_after(move || secrets::set(&id, name.trim(), &value).map(|_| ())).await
 }
 
 #[tauri::command]
@@ -483,16 +483,7 @@ fn log_tail(from: u64) -> Value {
 }
 
 pub fn run() {
-    if std::env::args().nth(1).as_deref() == Some("mcp") {
-        let args: Vec<String> = std::env::args().collect();
-        let client = args.iter().position(|a| a == "--client").and_then(|i| args.get(i + 1)).cloned();
-        let code = match mcp::serve(client.as_deref()) {
-            Ok(()) => 0,
-            Err(e) => {
-                eprintln!("formmcp: {e}");
-                1
-            }
-        };
+    if let Some(code) = mcp::run_from(&std::env::args().skip(1).collect::<Vec<String>>()) {
         std::process::exit(code);
     }
     #[cfg(target_os = "linux")]

@@ -13,7 +13,7 @@ How changes are made to FormMCP: the rules in `CLAUDE.md`, the checks CI runs, a
 | Tokens | every `z-index` from `frontend/src/styles/layers.css`, every colour, space and radius from `tokens.css` |
 | Generated lists | `core/data/family.json` comes only from `setup/family.py`; never edit it by hand |
 | Scope | FormMCP suggests, FormPortal installs: never add a tool that installs, updates or removes an app. Form family only, no third-party or remote MCP servers |
-| Secrets | only in the system keychain; never in a file, the log, an error, a hook's input or a span |
+| Secrets | in the system keychain, or sealed in `secrets-private.json` where there is none, both through `core/src/keybox.rs`; never in plain text in a file, the log, an error, a hook's input or a span |
 | HTTP | 127.0.0.1 only, token, Host and Origin checked on every request |
 | No emoji, no em dash in Markdown | anywhere |
 | Versions | `vX.Y.Z` with dots |

@@ -33,6 +33,14 @@ fn lossy_lines(from: impl Read) -> impl Iterator<Item = String> {
     })
 }
 
+pub fn portal_reason(text: &str) -> Option<String> {
+    let mark = "formportal app-mcp: ";
+    text.lines().rev().find_map(|line| {
+        let at = line.to_ascii_lowercase().find(mark)?;
+        Some(line[at + mark.len()..].trim().to_string()).filter(|r| !r.is_empty())
+    })
+}
+
 pub struct AppServer {
     process: Child,
     stdin: ChildStdin,
@@ -48,6 +56,10 @@ pub struct AppServer {
 
 impl AppServer {
     pub fn start(program: &PathBuf, args: &[String], dir: Option<&PathBuf>, env: &[(String, String)]) -> Result<AppServer, String> {
+        AppServer::start_within(program, args, dir, env, start_timeout())
+    }
+
+    pub fn start_within(program: &PathBuf, args: &[String], dir: Option<&PathBuf>, env: &[(String, String)], limit: Duration) -> Result<AppServer, String> {
         let mut command = Command::new(program);
         command.args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         command.envs(env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
@@ -84,7 +96,7 @@ impl AppServer {
         let init = app.request(
             "initialize",
             json!({ "protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": { "name": "formmcp", "title": "formMCP", "version": CORE_VERSION } }),
-            start_timeout(),
+            limit,
         )?;
         app.server = init.get("serverInfo").cloned().unwrap_or(Value::Null);
         app.capabilities = init.get("capabilities").cloned().unwrap_or(Value::Null);
@@ -156,7 +168,15 @@ impl AppServer {
             let message = match next {
                 Ok(m) => m,
                 Err(RecvTimeoutError::Timeout) => return Err(format!("the app did not answer {method} within {} s{}", timeout.as_secs(), self.detail())),
-                Err(RecvTimeoutError::Disconnected) => return Err(format!("the app's server exited while answering {method}{}", self.detail())),
+                Err(RecvTimeoutError::Disconnected) => {
+                    for _ in 0..20 {
+                        if !self.stderr_tail().trim().is_empty() {
+                            break;
+                        }
+                        thread::sleep(Duration::from_millis(25));
+                    }
+                    return Err(format!("the app's server exited while answering {method}{}", self.detail()));
+                }
             };
             if let Some(asked) = message.get("method").and_then(Value::as_str) {
                 if asked == "notifications/tools/list_changed" {

@@ -1466,15 +1466,13 @@ html.has-appbar .titlebar {
   height: 30px;
 }
 
-.menu-drop {
-  left: 0;
-  right: auto;
-  max-height: calc(100vh - var(--titlebar-h) - var(--sp-4));
+.is-menu-mnemonics .menubar-button::first-letter {
+  text-decoration: underline;
 }
 
-html.has-appbar .menu-drop {
-  left: auto;
-  right: 0;
+.menu-drop {
+  position: fixed;
+  right: auto;
 }
 
 .menu-item {

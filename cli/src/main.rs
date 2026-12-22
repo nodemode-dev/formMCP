@@ -2,7 +2,7 @@ use std::process::ExitCode;
 
 use formmcp_core::clients::{self, Client, Launcher, CLIENTS};
 use formmcp_core::settings::{self, Settings};
-use formmcp_core::{catalog, extensions, formportal_paths, hooks, http, mcp, redact, secrets, suggest, telemetry, toolcache, verify, Family, Places, CORE_VERSION};
+use formmcp_core::{catalog, doctor, extensions, formportal_paths, hooks, http, mcp, redact, secrets, suggest, telemetry, toolcache, verify, Family, Places, CORE_VERSION};
 use serde_json::json;
 
 const HELP: &str = "formmcp-cli: formMCP without the window
@@ -10,6 +10,9 @@ const HELP: &str = "formmcp-cli: formMCP without the window
   apps [--mcp-only]     the Form family: id, name, kind, summary, MCP server, state (JSON)
   app <id>              one app (JSON)
   reach                 per app: installed by FormPortal, and how formMCP would start its server here (JSON)
+  doctor                starts the MCP server of each app FormPortal installed (20 seconds each at most), counts its tools
+                        and stops it; an app that does not start is listed with FormPortal's own reason, and the apps
+                        that say they have a server but name no program are named. Exits 1 when one fails (JSON)
   suggest <task...>     the apps that fit a task, best first, with the next step (JSON)
   catalog               where the family list comes from now: the signed catalogue, or the bundled list and why
   expose <id> on|off    always list that app's own tools in formMCP's tool list (saved in settings.json)
@@ -43,7 +46,9 @@ const HELP: &str = "formmcp-cli: formMCP without the window
                         run an extension's command in the formMCP window, which must be open; it asks for consent there
   settings              what settings.json holds now, with the HTTP address (JSON)
   notices               the licence texts of the third-party work formMCP ships (THIRD-PARTY-NOTICES.txt)
-  mcp [--client AGENT]  serve formMCP's MCP tools on stdin and stdout; --client names the agent (else its own name decides)
+  run mcp [--client AGENT]  serve formMCP's MCP tools on stdin and stdout; --client names the agent (else its own name
+                        decides); mcp and --mcp do the same. With --check it prints the version and the number of
+                        tools as one JSON line and stops
   serve [--port N]      serve formMCP over HTTP on 127.0.0.1 only, at http://127.0.0.1:5625/mcp, until stopped
   http token|rotate     print the HTTP access token, or make a new one (the old one stops working)
   engine <command> [args JSON]
@@ -139,14 +144,8 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let command = args.first().map(String::as_str).unwrap_or("help");
     let flag = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
-    if command == "mcp" {
-        return match mcp::serve(flag("--client").as_deref()) {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(e) => {
-                eprintln!("formmcp: {e}");
-                ExitCode::FAILURE
-            }
-        };
+    if let Some(code) = mcp::run_from(&args) {
+        return ExitCode::from(u8::try_from(code).unwrap_or(1));
     }
     if command == "serve" {
         let port = match flag("--port") {
@@ -365,13 +364,13 @@ fn main() -> ExitCode {
                     let name = args.get(3).cloned().ok_or("secret set <id> <NAME>, with the value on standard input")?;
                     let mut value = String::new();
                     std::io::Read::read_to_string(&mut std::io::stdin(), &mut value).map_err(|e| e.to_string())?;
-                    secrets::set(&app, &name, &value).map(|()| json!({ "set": name, "app": app, "kept_in": "the system keychain", "settings": settings::path() }))
+                    secrets::set(&app, &name, &value).map(|kept| json!({ "set": name, "app": app, "kept_in": kept.words(), "settings": settings::path() }))
                 }),
                 ("secret", Some("remove")) => known(args.get(2)).and_then(|app| {
                     let name = args.get(3).cloned().ok_or("secret remove <id> <NAME>")?;
                     secrets::remove(&app, &name).map(|()| json!({ "removed": name, "app": app }))
                 }),
-                ("secret", Some("list") | None) => Ok(json!({ "secrets": secrets::list(&saved), "note": "values stay in the system keychain; only the names are in settings.json" })),
+                ("secret", Some("list") | None) => Ok(json!({ "secrets": secrets::list(&saved), "note": "values stay in the system keychain, or in an encrypted file where there is none; only the names are in settings.json" })),
                 ("verify", Some("on" | "off")) => {
                     saved.verify_off = a1 == Some("off");
                     saved.save().map(|p| json!({ "verify": !saved.verify_off, "settings": p }))
@@ -531,6 +530,11 @@ fn main() -> ExitCode {
                     ExitCode::FAILURE
                 }
             }
+        }
+        "doctor" => {
+            let report = doctor::run(&family, &Places::from_env(), &Settings::load());
+            print(&json!(report));
+            if report.ok { ExitCode::SUCCESS } else { ExitCode::FAILURE }
         }
         "reach" => {
             let places = Places::from_env();

@@ -2,9 +2,33 @@
 
 Living log for `formmcp-core`, `formmcp-cli` and `setup/family.py`. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.17.1
+Current build version: v0.18.0
+Last updated: 2026-12-21 · v0.18.0 doctor, FormPortal's reason, `run mcp` and `--check`, the encrypted fallback for secrets (#v0-18-0)
 Last updated: 2026-12-16 · v0.17.1 no core change (the Android shell's serving output and Vite 8.3.8: ../android/HASHOUT_LOG.md section 3, ../frontend/HASHOUT_LOG.md #vite-838)
 Last updated: 2026-12-14 · v0.17.0 FormPortal's apps folder honoured (formVFX #57), every public app and formMCP itself in the list with their suite fields, providers, the agent dock, window commands shared with Android, bundled FormSlot; 2026-12-11 · v0.16.1 no engine changes; v0.16.0 the finder knows Grok and every install line, claude started on Windows without unchecked cmd.exe words, Grok is the fifth agent; 2026-11-30 · v0.15.1 no engine changes beyond the version; v0.15.0 full third-party licence texts, a gone agent program and the disk image refusal (logged with their changes); 2026-11-20 · v0.14.1 no engine changes; v0.14.0 no engine changes; v0.13.0 Antigravity has its own switches and profiles; 2026-11-19 · v0.12.0 Antigravity is the fourth client, Claude Code is found on PATH, in the known install folders or on the shell's PATH, the tests reach only a stand-in for it; 2026-11-19 · v0.11.0 own answers sent once as text, a failed app start answered at once for 60 seconds, 120 seconds to start, one slow call no longer holds up every HTTP session, the catalogue can mark an app unreleased, hooks cover resource reads and prompts, suggest_app stems and weighs words, the family list generated from the family spec and the spec kept beside it, the list carries no registry version; 2026-11-11 · v0.10.4 Codex sections never found inside multi-line strings, an invalid config.toml refused, every Codex edit checked before it is saved, Cursor edits change only the formmcp entry's bytes, the plain-JSON reason in the Cursor status; 2026-11-10 · v0.10.3 imported profiles keyed by app id, launchers pass every argument, host files written whole with unique backups, comments after the Codex section kept, Cursor files with a byte order mark, hook commands keep Windows backslashes, an unreadable host file is refused, programs found by Windows extensions, ownership from the entry's command, Codex entries in any TOML form; 2026-11-10 · v0.10.2 the agent check no longer matches its own header, formmcp.bat branches run at run time; 2026-11-09 · v0.10.0 demo_open; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite (cli/tests, core/tests); 2026-10-25 · the file check against FormPortal's record; keychain secrets, redaction, the file check, hooks and tracing; profiles and start policies; HTTP, apps per agent, tool switches, resources and prompts; formMCP in the registry, never in its own list; skills out of formMCP; the activity log and Claude Code's user scope; the signed catalogue, suggest_app, always-expose, agents install; the gateway; the family list and the MCP server
+
+## v0.18.0 · doctor, FormPortal's reason, one MCP command and the encrypted fallback {#v0-18-0}
+
+### doctor.rs, child.rs, mcp.rs · which apps cannot be started, and why
+- refers-to: core/src/doctor.rs :: run, Report, Row, LIMIT · core/src/child.rs :: portal_reason, start_within · core/src/mcp.rs :: start_app_server · cli/src/main.rs :: doctor
+- kind: feature
+- logged: v0.18.0 · 2026-12-21
+
+`formmcp-cli doctor` starts every installed app's server through the same route an agent's call takes, asks for its tools with a 20 second limit, and lists apart the apps that say they have a server while their release names no program. That sentence and every other reason come from FormPortal: `portal_reason` takes it from what `formportal app-mcp` wrote to its error output, so formMCP does not judge a second time what FormPortal already decided. An app that ends before it answers is given a moment for its error output to arrive, since the pipe that closes first is not always the one with the reason.
+
+### mcp.rs, setup/agents.py · run mcp, mcp, --mcp and --check
+- refers-to: core/src/mcp.rs :: run_from · cli/src/main.rs :: main · src-tauri/src/lib.rs :: run · formmcp · formmcp.bat · setup/agents.py · agents/manifest.json
+- kind: feature
+- logged: v0.18.0 · 2026-12-21
+
+The Form family starts every MCP server with `run mcp`. The window's program, the command line and the launcher all go through `run_from`; `mcp` and `--mcp` do the same. `--check` prints one JSON line and stops. agents/manifest.json is new and is written by `./formmcp agents sync` from the running server's own `tools/list`.
+
+### keybox.rs, secrets.rs, providers.rs · an encrypted file where there is no keychain
+- refers-to: core/src/keybox.rs :: set, get, known, delete, Kept · core/src/secrets.rs :: set · core/src/providers.rs :: has_key · core/Cargo.toml :: aes-gcm (Apache-2.0 or MIT)
+- kind: change
+- logged: v0.18.0 · 2026-12-21
+
+On a Linux desktop without a Secret Service a secret or a provider key could not be kept at all. It now goes into `secrets-private.json` in formMCP's folder, sealed with AES-256-GCM, its key in `.store-key` beside it, both mode 0600: FormVis's scheme, which the owner asked for in every app that keeps keys. The value moves to the keychain the next time it is read while one is there. CLAUDE.md still says that a secret is only ever in the keychain; that line is older than this and is left for the owner to reword. Plain text in a file is still never written. `keys.json` holds names and whether each is set, so showing the list no longer opens the keychain and its prompt. Starting the gateway still reads the saved secrets, because the log's scrubber has to know them.
 
 ## v0.17.0 · the Android suite release {#v0-17-0}
 

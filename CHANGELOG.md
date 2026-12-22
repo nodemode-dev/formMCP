@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.18.0 · 2026-12-21
+
+FormMCP says why an app does not start, and can check them all at once.
+
+### Added
+
+- A home page. FormMCP opens on Start: connect an agent, the Form apps on this computer, and what needs attention. Check the apps starts each installed app's MCP server once and says which ones do not answer, and why. Each section has its own page in a side panel that you can resize or hide.
+- `formmcp cli doctor` starts every installed app's MCP server and lists how many tools each has, which apps say they have a server but name no program to start, and what is wrong with the ones that fail.
+- FormMCP starts with `formmcp run mcp`, the same words every Form app uses. The older `formmcp mcp` still works, and `run mcp --check` prints the version and the number of tools.
+- The menus work from the keyboard: Alt or F10 reaches the menu bar, Alt with a menu's first letter opens it, and the arrows, Home, End, Enter, Escape and typed letters work inside.
+
+### Changed
+
+- When an app does not start, the message an agent gets gives FormPortal's reason, in FormPortal's words.
+- Settings is now called Preferences: a window with two joined panels, the sections on the left and their controls on the right. You can move it, and it remembers where you put it. It opens from the foot of the side panel.
+- A long menu stays inside a small window, scrolls, and shows when there is more below.
+- Secrets and provider keys can be kept on a Linux system without a keychain: they go into an encrypted file that only you can read, and move to the keychain when there is one.
+- Opening Preferences no longer reads your saved keys from the keychain.
+
+FormMCP's own ports are unchanged (the window on 5620, HTTP on 5625). The three demos are not rebuilt for this version.
+
 ## v0.17.1 · 2026-12-16
 
 0.17.0's Android app did not build. 0.17.1 carries everything in 0.17.0.

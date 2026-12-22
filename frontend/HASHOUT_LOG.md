@@ -2,9 +2,46 @@
 
 Living log for formMCP's window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.17.1
+Current build version: v0.18.0
+Last updated: 2026-12-21 · v0.18.0 a side panel, a Start page and a page for each section, Settings as two joined panels, the menus from the keyboard (#v0-18-0)
 Last updated: 2026-12-16 · v0.17.1 Vite 8.3.8 (#vite-838)
 Last updated: 2026-12-14 · v0.17.0 one command list, the own titlebar and menu bar, the agent dock, providers and the assistant, the Android layouts; 2026-12-11 · v0.16.1 the Connecting agents line names the five agents; v0.16.0 a fifth client card, Grok, and cards that keep their names whole; 26 themes, FORM-DARK and FormMCP's accent in a Settings panel; the interface size engine, its Settings row and the zoom keys; the applications menu notice and switch; About shows the version; 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
+
+## v0.18.0 · Settings as two joined panels, and the menus from the keyboard {#v0-18-0}
+
+### home.ts, home.css, index.html · a side panel, a Start page, and a page for each section
+- refers-to: frontend/src/home.ts (new) :: mountHome, showPage, setCount, checkApps, canCheckApps, toggleSidePanel, sidePanel, pages · frontend/src/styles/home.css (new) · frontend/index.html :: #home, [data-page], [data-sheet], [data-go], #ext-slot · frontend/src/menus.ts :: pageCommands, filter, view.panel, agents.check · frontend/src/main.ts :: home, openSetup · frontend/src/providers.ts :: togglePanel · frontend/src/dock.ts · frontend/src/ext/extensions.ts :: slot, page, showPanel, openPanel
+- kind: feature
+- logged: v0.18.0 · 2026-12-21
+
+The owner's word: every app has FormDeck's home but formDAM, formAT, form.md and formledger. The window was one page of stacked sections. Each is now a page with its markup, ids and handlers as they were, so nothing had to be written again. The buttons that opened a section (`profiles-toggle`, `safety-toggle`, `dock-toggle`, `assistant-toggle`, `notices-toggle`, the demos' toggle) are the side panel's rows: their own click handler still runs first and loads what the section needs, then the click reaches `#home`, and `pages` shows that page and puts `hidden` right on every `[data-sheet]`. Both happen in one task, so nothing is painted between them. `showPage` is for code that needs a page and no loading. Without `#home`, as in the demos' own pages, `mountHome` and `showPage` do nothing and the old layout works as before; the demos' type checks pass.
+
+The panel is the family's: 232 px, 180 to 420, hidden by dragging under 120, the arrow tab, keys and a double click on its edge. Width and hiding are `formmcp.homeNav` and `formmcp.homeNavHidden` in the window's storage, where the theme and the Preferences window's place are, and are read before the body is shown. The first page is always Start. Under 720 px the panel is a row of pages. The page itself adapts to its own width (a container query), since the panel can take 420 px of a small window.
+
+Check the apps is the doctor from the window with no new engine command: `tool_load`, which the Tools panel already used, starts one app the way an agent's call does and gives its tools or FormPortal's reason. The apps are asked one after another, each with the doctor's 20 seconds, and only when the person asks. What needs attention without starting anything (a client whose program is gone, a name taken by another server, no FormPortal, an app that cannot be reached) comes from the snapshot. formMCP adds no servers of others, so the start card has no such button. On Android the check and Open FormPortal are left out, because neither works there, and the card tells about Termux.
+
+The status line was between the cards and the list; it is now at the foot of the window on every page. Settings is called Preferences in the window, as in the rest of the family; ids and the engine's names stay.
+
+### settings-window.ts, settings.ts · two panels and a wire
+- refers-to: frontend/src/settings-window.ts :: SettingsWindow, SECTIONS, spot · frontend/src/styles/settings-window.css · frontend/src/settings.ts :: openSettings · frontend/index.html :: the gear button
+- kind: change
+- logged: v0.18.0 · 2026-12-21
+
+Settings is the family's floating pair: the sections on the left, the section's controls on the right, and a wire from the chosen section to the panel. It moves by its head and remembers the place, the rail folds to icons and remembers that, the arrow keys walk the sections, and Escape closes it and gives the focus back to the gear. The existing controls were moved into it, not rewritten, so their ids and handlers are the same. The frame can take the focus itself, because after a drag the focus was on the page and Escape was not heard. The gear is FormDeck's.
+
+### titlebar.ts, app.css · the menu rules of the family
+- refers-to: frontend/src/titlebar.ts :: openMenu, closeMenu, more, keyClosed, keyOpen, mountMenuKeys, asking · frontend/src/styles/app.css :: .menu-drop
+- kind: feature
+- logged: v0.18.0 · 2026-12-21
+
+Alt or F10 reaches the menu bar, Alt with a letter opens a menu, and the arrows, Home, End, Enter, Escape, Tab and typed letters work inside. A menu is at most 75% of the window's height, stays inside its edges, scrolls, and shows a pill when there is more below. The keys are quiet while a dialog is open; every dialog on the page is looked at, not only the first.
+
+### main.ts, providers.ts · "kept" in place of "in the keychain"
+- refers-to: frontend/src/main.ts · frontend/src/providers.ts · frontend/index.html :: the safety note · ../core/HASHOUT_LOG.md#v0-18-0
+- kind: change
+- logged: v0.18.0 · 2026-12-21
+
+A value may be in the encrypted file, so the rows no longer claim the keychain.
 
 ## v0.17.1 · Vite 8.3.8 {#vite-838}
 

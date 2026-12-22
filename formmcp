@@ -13,9 +13,14 @@ cli() {
   exec "$bin" "$@"
 }
 
+if [ "${1:-} ${2:-}" = "run mcp" ]; then
+  shift
+fi
+
 case "${1:-}" in
   cli) shift; cli "$@" ;;
-  mcp) shift; cli mcp "$@" ;;
+  mcp|--mcp) shift; cli mcp "$@" ;;
+  agents) shift; exec python3 setup/agents.py "$@" ;;
   family) shift; exec python3 setup/family.py "$@" ;;
 esac
 

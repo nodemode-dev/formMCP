@@ -1,6 +1,6 @@
-use keyring::Entry;
 use serde::Serialize;
 
+use crate::keybox::{self, Kept};
 use crate::redact;
 use crate::settings::Settings;
 
@@ -18,10 +18,6 @@ pub struct SecretRow {
 
 fn account(app: &str, name: &str) -> String {
     format!("{app}/{name}")
-}
-
-fn entry(app: &str, name: &str) -> Result<Entry, String> {
-    Entry::new(SERVICE, &account(app, name)).map_err(store_error)
 }
 
 fn store_error(e: keyring::Error) -> String {
@@ -42,7 +38,7 @@ pub fn name_problem(name: &str) -> Option<String> {
     None
 }
 
-pub fn set(app: &str, name: &str, value: &str) -> Result<(), String> {
+pub fn set(app: &str, name: &str, value: &str) -> Result<Kept, String> {
     if let Some(problem) = name_problem(name) {
         return Err(problem);
     }
@@ -51,7 +47,7 @@ pub fn set(app: &str, name: &str, value: &str) -> Result<(), String> {
         return Err(format!("a secret is 1 to {LONGEST} bytes"));
     }
     let mut settings = Settings::read()?;
-    entry(app, name)?.set_password(value).map_err(store_error)?;
+    let kept = keybox::set(SERVICE, &account(app, name), value)?;
     let names = settings.secrets.entry(app.to_string()).or_default();
     if !names.iter().any(|n| n == name) {
         names.push(name.to_string());
@@ -59,16 +55,15 @@ pub fn set(app: &str, name: &str, value: &str) -> Result<(), String> {
     }
     settings.save()?;
     redact::remember(value);
-    Ok(())
+    Ok(kept)
 }
 
 pub fn remove(app: &str, name: &str) -> Result<(), String> {
     let mut settings = Settings::read()?;
     let listed = settings.secrets.get(app).is_some_and(|l| l.iter().any(|n| n == name));
-    match entry(app, name)?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => {}
+    match keybox::delete(SERVICE, &account(app, name)) {
         Err(e) if listed => return Err(store_error(e)),
-        Err(_) => {}
+        _ => {}
     }
     if !listed {
         return Err(format!("formMCP keeps no secret {name} for {app}"));
@@ -84,12 +79,12 @@ pub fn remove(app: &str, name: &str) -> Result<(), String> {
 pub fn env_for(settings: &Settings, app: &str) -> Result<Vec<(String, String)>, String> {
     let mut out = Vec::new();
     for name in settings.secrets.get(app).cloned().unwrap_or_default() {
-        match entry(app, &name)?.get_password() {
-            Ok(value) => {
+        match keybox::get(SERVICE, &account(app, &name)) {
+            Ok(Some(value)) => {
                 redact::remember(&value);
                 out.push((name, value));
             }
-            Err(keyring::Error::NoEntry) => return Err(format!("the secret {name} for {app} is listed in formMCP but missing from the system keychain; set it again in formMCP's window or with formmcp-cli secret set")),
+            Ok(None) => return Err(format!("the secret {name} for {app} is listed in formMCP but missing from the system keychain; set it again in formMCP's window or with formmcp-cli secret set")),
             Err(e) => return Err(store_error(e)),
         }
     }
@@ -99,7 +94,7 @@ pub fn env_for(settings: &Settings, app: &str) -> Result<Vec<(String, String)>, 
 pub fn remember_all(settings: &Settings) {
     for (app, names) in &settings.secrets {
         for name in names {
-            if let Ok(value) = entry(app, name).and_then(|e| e.get_password().map_err(store_error)) {
+            if let Ok(Some(value)) = keybox::get(SERVICE, &account(app, name)) {
                 redact::remember(&value);
             }
         }
@@ -110,11 +105,10 @@ pub fn list(settings: &Settings) -> Vec<SecretRow> {
     let mut rows = Vec::new();
     for (app, names) in &settings.secrets {
         for name in names {
-            let (stored, error) = match entry(app, name).map(|e| e.get_password()) {
-                Ok(Ok(_)) => (true, None),
-                Ok(Err(keyring::Error::NoEntry)) => (false, Some("missing from the keychain".to_string())),
-                Ok(Err(e)) => (false, Some(store_error(e))),
-                Err(e) => (false, Some(e)),
+            let (stored, error) = match keybox::known(SERVICE, &account(app, name)) {
+                Ok(true) => (true, None),
+                Ok(false) => (false, Some("missing from the keychain".to_string())),
+                Err(e) => (false, Some(store_error(e))),
             };
             rows.push(SecretRow { app: app.clone(), name: name.clone(), stored, error });
         }
