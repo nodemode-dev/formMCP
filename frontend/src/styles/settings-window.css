@@ -1,8 +1,3 @@
-.set-gear {
-  display: inline-grid;
-  place-items: center;
-}
-
 .set-scrim {
   position: fixed;
   inset: 0;

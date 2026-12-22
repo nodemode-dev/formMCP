@@ -4,14 +4,14 @@ Profiles keep a setup under a name so you can give it to any agent or share it. 
 
 ## Profiles
 
-Open **Profiles** in the filter row (or File, Profiles).
+Open **Profiles** in the side panel (or File, Profiles).
 
 A profile is a name for a set of apps off, tools off and start policies. Used for an agent, it only turns more off; it never turns anything back on. Its start policies replace the apps' own.
 
 | Control | What it does |
 | --- | --- |
 | Profile name, Save (agent)'s settings | saves what the agent chosen in Apps for has now, under the name (1 to 40 letters, digits, spaces, hyphens and underscores) |
-| Profile (in the filter row) | the profile the chosen agent uses, or None |
+| Profile (in Apps, above the cards) | the profile the chosen agent uses, or None |
 | Import | reads a profile file (JSON, up to 256 KB); apps or policies this FormMCP does not know are dropped and named |
 | Export (on a profile) | writes formmcp-profile-(name).json to your Downloads folder, never over an existing file |
 | Delete (on a profile) | removes it |
@@ -24,7 +24,7 @@ A profile is a name for a set of apps off, tools off and start policies. Used fo
 
 ## Safety
 
-Open **Safety** in the filter row (or File, Safety). Everything here applies to every agent from its next request.
+Open **Safety** in the side panel (or File, Safety). Everything here applies to every agent from its next request.
 
 | Section | What it does |
 | --- | --- |

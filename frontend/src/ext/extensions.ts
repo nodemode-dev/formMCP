@@ -1,4 +1,5 @@
 import { ERR, ExtensionHost, HostError, PERMISSION_WORDS, type ExtensionRecord, type Frame, type Permission, type Theme } from "./host-bridge";
+import { setCount, showPage } from "../home";
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 type FamilyApp = { id: string; name: string; kind: string; summary: string; mcp: boolean; state: string };
@@ -118,7 +119,11 @@ export function mountExtensions(o: Options): void {
   const undo = button("Undo", "btn btn-small ext-undo");
   undo.id = "ext-undo";
   undo.disabled = true;
-  safetyToggle.after(wrap, undo);
+  const slot = document.getElementById("ext-slot");
+  if (slot) {
+    setText(toggle, "Commands");
+    slot.append(undo, wrap);
+  } else safetyToggle.after(wrap, undo);
 
   const panel = el("section", "ext-panel");
   panel.id = "ext-panel";
@@ -148,7 +153,11 @@ export function mountExtensions(o: Options): void {
   dockHead.append(dockTitle, dockClose);
   const dockBody = el("div", "ext-dock-body");
   dock.append(dockHead, dockBody);
-  safetyBox.after(panel, dock);
+  const page = document.getElementById("extensions-page");
+  if (page) {
+    panel.dataset.sheet = "";
+    page.append(panel, dock);
+  } else safetyBox.after(panel, dock);
 
   const dialog = el("dialog", "ext-dialog");
   dialog.id = "ext-dialog";
@@ -519,6 +528,7 @@ export function mountExtensions(o: Options): void {
     dockFrame = frame;
     setText(dockTitle, title);
     dock.hidden = false;
+    showPage("extensions");
     dock.dataset.ext = r.id;
     await frame.activate(start).catch(() => undefined);
   };
@@ -629,6 +639,7 @@ export function mountExtensions(o: Options): void {
     }
     if (empty.parentElement !== list) list.append(empty);
     empty.hidden = records.length > 0;
+    setCount("extensions", records.length);
     if (!records.length && listNote) setText(emptyText, listNote);
     else setText(emptyText, "No extensions yet. Find them in FormPortal or make one with form.ext.");
   };
@@ -746,6 +757,7 @@ export function mountExtensions(o: Options): void {
     safetyBox.hidden = true;
     safetyToggle.setAttribute("aria-expanded", "false");
     panel.hidden = false;
+    showPage("extensions");
   };
 
   toggle.addEventListener("click", () => (menu.hidden ? openMenu() : closeMenu()));

@@ -8,6 +8,19 @@ Last updated: 2026-12-14 · v0.17.0 one command list, the own titlebar and menu 
 
 ## v0.18.0 · Settings as two joined panels, and the menus from the keyboard {#v0-18-0}
 
+### home.ts, home.css, index.html · a side panel, a Start page, and a page for each section
+- refers-to: frontend/src/home.ts (new) :: mountHome, showPage, setCount, checkApps, canCheckApps, toggleSidePanel, sidePanel, pages · frontend/src/styles/home.css (new) · frontend/index.html :: #home, [data-page], [data-sheet], [data-go], #ext-slot · frontend/src/menus.ts :: pageCommands, filter, view.panel, agents.check · frontend/src/main.ts :: home, openSetup · frontend/src/providers.ts :: togglePanel · frontend/src/dock.ts · frontend/src/ext/extensions.ts :: slot, page, showPanel, openPanel
+- kind: feature
+- logged: v0.18.0 · 2026-12-21
+
+The owner's word: every app has FormDeck's home but formDAM, formAT, form.md and formledger. The window was one page of stacked sections. Each is now a page with its markup, ids and handlers as they were, so nothing had to be written again. The buttons that opened a section (`profiles-toggle`, `safety-toggle`, `dock-toggle`, `assistant-toggle`, `notices-toggle`, the demos' toggle) are the side panel's rows: their own click handler still runs first and loads what the section needs, then the click reaches `#home`, and `pages` shows that page and puts `hidden` right on every `[data-sheet]`. Both happen in one task, so nothing is painted between them. `showPage` is for code that needs a page and no loading. Without `#home`, as in the demos' own pages, `mountHome` and `showPage` do nothing and the old layout works as before; the demos' type checks pass.
+
+The panel is the family's: 232 px, 180 to 420, hidden by dragging under 120, the arrow tab, keys and a double click on its edge. Width and hiding are `formmcp.homeNav` and `formmcp.homeNavHidden` in the window's storage, where the theme and the Preferences window's place are, and are read before the body is shown. The first page is always Start. Under 720 px the panel is a row of pages. The page itself adapts to its own width (a container query), since the panel can take 420 px of a small window.
+
+Check the apps is the doctor from the window with no new engine command: `tool_load`, which the Tools panel already used, starts one app the way an agent's call does and gives its tools or FormPortal's reason. The apps are asked one after another, each with the doctor's 20 seconds, and only when the person asks. What needs attention without starting anything (a client whose program is gone, a name taken by another server, no FormPortal, an app that cannot be reached) comes from the snapshot. formMCP adds no servers of others, so the start card has no such button. On Android the check and Open FormPortal are left out, because neither works there, and the card tells about Termux.
+
+The status line was between the cards and the list; it is now at the foot of the window on every page. Settings is called Preferences in the window, as in the rest of the family; ids and the engine's names stay.
+
 ### settings-window.ts, settings.ts · two panels and a wire
 - refers-to: frontend/src/settings-window.ts :: SettingsWindow, SECTIONS, spot · frontend/src/styles/settings-window.css · frontend/src/settings.ts :: openSettings · frontend/index.html :: the gear button
 - kind: change

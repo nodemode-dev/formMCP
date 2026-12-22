@@ -6,7 +6,8 @@ The window is `frontend/`: vanilla TypeScript built with Vite, with zero runtime
 
 | Path | What lives there |
 | --- | --- |
-| `frontend/index.html` | every panel's markup: the agent cards, the HTTP bar, the filter row, Profiles, Safety, Agents (the dock), Assistant, Settings, Demos, the list, Activity, About and licences |
+| `frontend/index.html` | the side panel and every page's markup (`data-page`): Start, Apps, Clients with the HTTP bar, Profiles, Safety, Activity, Extensions, Demos, Agents (the dock), Assistant, About and licences; and Preferences |
+| `frontend/src/home.ts`, `frontend/src/styles/home.css` | the side panel (`showPage`, its width and hiding), the Start page, Check the apps |
 | `frontend/src/main.ts` | building the list and the cards from the snapshot, the switches, start selects, tools panels, profiles, safety, the activity log, HTTP |
 | `frontend/src/commands.ts` | the one command list: id, label, menu, shortcut, enabled, whether the Assistant may run it; `mountShortcuts` |
 | `frontend/src/menus.ts` | the File, Edit, View, Window and Help commands; the Linux titlebar setting |

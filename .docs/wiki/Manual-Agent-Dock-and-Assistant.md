@@ -1,6 +1,6 @@
 # Agent Dock and Assistant
 
-The **Agents** button in the filter row (and the Agents menu) lists the agent programs and language model providers on this computer, starts the ones that are installed, and tells you how to install the rest. The Assistant is a small optional panel that runs FormMCP's own menu commands for you through a language model you choose.
+The **Agents** row in the side panel (and the Agents menu) lists the agent programs and language model providers on this computer, starts the ones that are installed, and tells you how to install the rest. The Assistant is a small optional panel that runs FormMCP's own menu commands for you through a language model you choose.
 
 ## The Agents panel
 
@@ -8,7 +8,7 @@ The **Agents** button in the filter row (and the Agents menu) lists the agent pr
 | --- | --- |
 | Claude Code, Codex, OpenCode, Grok Build, Cursor | start the program in a new terminal (also Agents, Start ...) |
 | Antigravity, Ollama | start the program |
-| Language model providers | opens Settings at the provider choice |
+| Language model providers | opens Preferences at the provider choice |
 | Not found | programs that are not on this computer, each with its maker's install line |
 | Open Terminal | a terminal in your home folder |
 | Agent Activity and Setup | jumps to the agent cards and the activity |
@@ -17,7 +17,7 @@ The panel starts programs; it does not connect them. An agent reaches the Form a
 
 ## Providers
 
-Settings, Provider:
+Preferences, Assistant, Provider:
 
 1. Choose a provider: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or one you added.
 2. The address is filled in (change it for Ollama, LM Studio and your own).
@@ -28,7 +28,7 @@ To add your own: Name, an OpenAI-compatible address (for example https://example
 
 ## The Assistant
 
-1. Settings, Assistant panel: turn it on. The **Assistant** button appears in the filter row, and Agents, Assistant in the menu.
+1. Preferences, Assistant panel: turn it on. **Assistant** appears in the side panel, and Agents, Assistant in the menu.
 2. Open it and type what you want, for example "show only the apps with an MCP server". **Send**.
 3. It answers by running FormMCP's own menu commands through the chosen model. **Clear** empties the conversation.
 

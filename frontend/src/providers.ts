@@ -1,4 +1,5 @@
 import { commands, enabled, register, run, toolName } from "./commands";
+import { showPage } from "./home";
 import { engineCall, type Invoke } from "./platform";
 
 type ProviderRow = { id: string; kind: "preset" | "custom"; name: string; base_url: string; model: string; key_ref: string; key: boolean | null; editable_url: boolean };
@@ -82,7 +83,10 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
     assistantSwitch.disabled = false;
     assistantSwitch.setAttribute("aria-checked", String(s.assistant.enabled));
     assistantToggle.hidden = !s.assistant.enabled;
+    const narrow = document.querySelector<HTMLElement>('.home-narrow [data-go="assistant"]');
+    if (narrow) narrow.hidden = !s.assistant.enabled;
     if (!s.assistant.enabled && !panel.hidden) {
+      showPage("start");
       panel.hidden = true;
       assistantToggle.setAttribute("aria-expanded", "false");
     }
@@ -102,6 +106,10 @@ export function mountProviders(invoke: Invoke | undefined, say: (text: string) =
   };
 
   const togglePanel = (): void => {
+    if (showPage("assistant")) {
+      input.focus({ preventScroll: true });
+      return;
+    }
     const opening = panel.hidden;
     panel.hidden = !opening;
     assistantToggle.setAttribute("aria-expanded", String(opening));

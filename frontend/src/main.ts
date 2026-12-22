@@ -11,6 +11,7 @@ import { mountMenus } from "./menus";
 import { mountProviders } from "./providers";
 import { mountDock } from "./dock";
 import { FORM, OS } from "./platform";
+import { mountHome, setCount, showPage } from "./home";
 
 bootScale();
 applyTheme();
@@ -42,6 +43,8 @@ function badge(label: string, kind: string, on: boolean): HTMLElement {
 function row(app: App): HTMLLIElement {
   const li = el("li", "app");
   li.dataset.mcp = String(app.mcp);
+  li.dataset.app = app.id;
+  li.tabIndex = -1;
   const head = el("div", "app-head");
   const name = el("span", "app-name", app.name);
   name.translate = false;
@@ -145,6 +148,7 @@ const LINK: Record<ClientState["state"], string> = { connected: "Connected", mis
 const LOG_ROWS = 300;
 let logNext = 0;
 let lastSnapshot = 0;
+const home = mountHome({ invoke, say: (text) => setText(status, text), family: family.apps, names: AGENTS });
 
 function setText(node: Element | null, text: string): void {
   if (node && node.textContent !== text) node.textContent = text;
@@ -172,6 +176,7 @@ function showClients(list: ClientState[]): void {
     btn.disabled = c.state === "taken" || c.state === "no-client";
     btn.title = c.note ?? "";
   }
+  home.clients(list);
 }
 
 const agentPick = document.getElementById("agent") as HTMLSelectElement;
@@ -306,6 +311,7 @@ function profileNameOk(name: string): boolean {
 
 function showProfiles(p: Profiles): void {
   profilesNow = p;
+  setCount("profiles", p.list.length);
   const names = p.list.map((r) => r.name);
   if (profilePick.dataset.key !== names.join("|")) {
     profilePick.dataset.key = names.join("|");
@@ -388,6 +394,7 @@ function showHttp(h: HttpState): void {
   setText(httpState, h.running ? `Serving ${h.address} while this window is open · 127.0.0.1 only, access token required` : `Off · starts at ${h.address} on this computer only`);
   httpState.classList.toggle("is-on", h.running);
   setText(httpToggle, h.running ? "Stop" : "Start");
+  home.http(h.running);
   httpToggle.disabled = !invoke;
   httpCopy.disabled = !invoke;
   httpRotate.disabled = !invoke;
@@ -421,6 +428,7 @@ function showSnapshot(s: Snapshot): void {
   showProfiles(s.profiles);
   showAgent();
   showHttp(s.http);
+  home.snapshot(s);
   showClients(s.clients);
   setText(source, s.source);
   const installed = s.apps.filter((a) => a.installed).length;
@@ -810,6 +818,7 @@ mountDock(
     document.getElementById("provider-pick")?.focus({ preventScroll: true });
   },
   () => {
+    if (showPage("clients")) return;
     document.querySelector(".clients")?.scrollIntoView({ block: "start" });
     document.querySelector(".log")?.scrollIntoView({ block: "nearest" });
   },

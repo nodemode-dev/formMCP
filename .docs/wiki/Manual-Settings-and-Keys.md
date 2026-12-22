@@ -2,9 +2,9 @@
 
 How the window looks and works on this computer, the language model its Assistant uses, and every shortcut. Nothing here changes what your agents see.
 
-## Settings
+## Preferences
 
-Open **Settings** with the gear in the filter row, File, Settings, or Ctrl+, (Cmd+, on a Mac). The window has two panels, the list of sections and the section's controls, joined by a wire; drag it by its head.
+Open **Preferences** at the foot of the side panel, with File, Preferences, or Ctrl+, (Cmd+, on a Mac). The window has two panels, the list of sections and the section's controls, joined by a wire; drag it by its head.
 
 | Setting | What it does |
 | --- | --- |
@@ -29,14 +29,15 @@ On a Mac read Cmd for Ctrl.
 
 | Key | Does |
 | --- | --- |
-| Ctrl+, | Settings |
+| Ctrl+, | Preferences |
+| Left, Right on the side panel's edge | makes the panel 8 px narrower or wider, 32 px with Shift; Home and End go to the smallest and largest, Enter to the usual width |
 | Ctrl+Q | Quit (Linux and Windows) |
 | Ctrl+= or Ctrl++, Ctrl+-, Ctrl+0 | Zoom In, Zoom Out, Actual Size (interface size) |
 | Ctrl+Z, Ctrl+Shift+Z | Undo, Redo in a text field |
 | Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A | Cut, Copy, Paste, Select All in a text field |
 | Cmd+M, Cmd+W | Minimise, Close Window (macOS) |
 
-The filter row's Undo reverses the last change an extension made.
+Undo on the Extensions page reverses the last change an extension made.
 
 ## Related
 

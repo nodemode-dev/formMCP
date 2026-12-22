@@ -91,10 +91,11 @@ FormMCP suggests; FormPortal installs. The agent sees one short list and loads o
 
 ## Agents, providers and menus
 
-- **Agent dock:** Agents in the filter row, and the Agents menu, list Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama and the language model providers. What is installed starts in a new terminal; what is missing sits under Not found with its install line. Open Terminal and Agent Activity and Setup are there too.
-- **Providers:** Settings, Provider picks OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama or LM Studio, or a custom OpenAI-compatible address, with the model typed or picked from the provider's list. Keys stay in the system keychain and go only to that provider's address.
-- **Assistant:** an optional panel, off until Settings turns it on, that runs FormMCP's own menu commands for you through the chosen model.
-- **Menus:** on Linux and Windows FormMCP draws one titlebar with its menu bar (File, Edit, View, Agents, Window, Help), the title and its window buttons; on Linux, Settings can use the desktop's titlebar instead, with the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen.
+- **Home:** the window opens on Start: connect an agent, the Form apps on this computer, and what needs attention. A side panel you can resize or hide leads to Apps, Clients, Profiles, Safety, Activity, Extensions, Demos and Agents.
+- **Agent dock:** Agents in the side panel, and the Agents menu, list Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama and the language model providers. What is installed starts in a new terminal; what is missing sits under Not found with its install line. Open Terminal and Agent Activity and Setup are there too.
+- **Providers:** Preferences, Provider picks OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama or LM Studio, or a custom OpenAI-compatible address, with the model typed or picked from the provider's list. Keys stay in the system keychain and go only to that provider's address.
+- **Assistant:** an optional panel, off until Preferences turns it on, that runs FormMCP's own menu commands for you through the chosen model.
+- **Menus:** on Linux and Windows FormMCP draws one titlebar with its menu bar (File, Edit, View, Agents, Window, Help), the title and its window buttons; on Linux, Preferences can use the desktop's titlebar instead, with the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen.
 - **FormPortal's apps folder:** apps installed into a folder chosen in FormPortal (Preferences, Apps) are found and checked there.
 
 ## Android
@@ -103,7 +104,7 @@ FormMCP runs on Android 14 and newer (64-bit Arm): tablets, Samsung DeX, Chromeb
 
 ## Extensions
 
-FormMCP loads extensions made to the Form Extension Contract (API 1): FormPortal installs them, form.ext runs one from a folder. The Extensions button in the filter row lists their commands, opens the Extensions panel and reloads the list; each extension runs in a sandboxed frame, asks once per version for what it needs, and changes FormMCP's settings only through the window's own commands, as one step you can undo. Agents reach them with `extensions_list` and `extension_command` (`./formmcp cli extensions`). What an extension can read and change is in [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md).
+FormMCP loads extensions made to the Form Extension Contract (API 1): FormPortal installs them, form.ext runs one from a folder. The Extensions page lists them, runs their commands and reloads the list; each extension runs in a sandboxed frame, asks once per version for what it needs, and changes FormMCP's settings only through the window's own commands, as one step you can undo. Agents reach them with `extensions_list` and `extension_command` (`./formmcp cli extensions`). What an extension can read and change is in [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md).
 
 ## Under the hood
 
@@ -131,7 +132,7 @@ All FormMCP builds are compiled and released from [FormCompiler](https://github.
 
 Three demos open in a browser by double-click, with no server or install, and each runs the real FormMCP window on the real family list. Nothing is installed or sent anywhere, and they link to each other.
 
-The app opens the same three demos itself: the Demos button at the top right of the window lists them, and on macOS the Help menu has one item per demo. Each opens in its own window, a sandboxed FormMCP in a prepared state that has no access to the app's commands, so it never changes your settings, your agents' files, the keychain or any app; close the window to leave. Agents can open one with the MCP tool `demo_open` (`window`, `connect` or `safety`) while FormMCP's window is open.
+The app opens the same three demos itself: Demos in the side panel lists them, and on macOS the Help menu has one item per demo. Each opens in its own window, a sandboxed FormMCP in a prepared state that has no access to the app's commands, so it never changes your settings, your agents' files, the keychain or any app; close the window to leave. Agents can open one with the MCP tool `demo_open` (`window`, `connect` or `safety`) while FormMCP's window is open.
 
 - [`demo/index.html`](demo/index.html), demo 1: rank apps for a task with `suggest_app`, run the MCP tools in a console, hide secrets in results, and save, import and export profiles. See [`demo/README.md`](demo/README.md).
 - [`demos/connect/index.html`](demos/connect/index.html), demo 2, connecting agents: the config FormMCP writes for Claude Code, Codex, Cursor, Antigravity and Grok, HTTP mode with its token and refusals, and what each agent sees under a profile. See [`demos/connect/README.md`](demos/connect/README.md).

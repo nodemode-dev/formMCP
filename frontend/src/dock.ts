@@ -118,5 +118,5 @@ export function mountDock(invoke: Invoke | undefined, say: (text: string) => voi
     if (opening) void refresh();
   });
   if (invoke) void refresh();
-  else toggle.disabled = true;
+  else if (!toggle.dataset.go) toggle.disabled = true;
 }

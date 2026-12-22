@@ -1,6 +1,6 @@
 # Apps and Tools
 
-The middle of the window is the Form family as your agents see it: one card per app. Above it, the filter row chooses which agent you are setting up and which apps show. Every change here applies from that agent's next request; nothing needs a restart.
+**Apps** in the side panel is the Form family as your agents see it: one card per app. Above it, the filter row chooses which agent you are setting up and which apps show. Every change here applies from that agent's next request; nothing needs a restart.
 
 ## The filter row
 

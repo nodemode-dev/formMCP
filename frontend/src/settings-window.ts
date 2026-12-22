@@ -90,7 +90,7 @@ export class SettingsWindow {
     this.frame.setAttribute("aria-labelledby", "set-title");
     const mark = el("span", "set-headicon");
     mark.append(drawn(GEAR, 16, true));
-    const title = el("h2", "set-title", "Settings");
+    const title = el("h2", "set-title", "Preferences");
     title.id = "set-title";
     const x = el("button", "set-x");
     x.type = "button";
@@ -102,7 +102,7 @@ export class SettingsWindow {
 
     this.nav.setAttribute("role", "tablist");
     this.nav.setAttribute("aria-orientation", "vertical");
-    this.nav.setAttribute("aria-label", "Settings sections");
+    this.nav.setAttribute("aria-label", "Preferences sections");
     if (note) this.pages.append(note);
     for (const section of SECTIONS) this.add(section);
 

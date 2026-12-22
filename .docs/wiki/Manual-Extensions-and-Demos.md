@@ -8,16 +8,16 @@ FormPortal installs extensions made to the Form Extension Contract (API 1); form
 
 | Where | What |
 | --- | --- |
-| **Extensions** in the filter row | a menu: one item per command an extension adds (Name: Title), then Extensions Panel, Reload Extensions and Manage in FormPortal |
+| **Extensions** in the side panel, **Commands** | a menu: one item per command an extension adds (Name: Title), then Extensions Panel, Reload Extensions and Manage in FormPortal |
 | The Extensions panel | one row per extension: name, version, where it came from (Catalogue, File, Development), the permissions it asks for, and its state: Ready, Needs Permission, or Refused with the reason. Open shows its panels |
 | The first run of a version | FormMCP asks you to allow what it asks for (read and change FormMCP's settings, open files you choose, save files where you choose). Not Now leaves it closed |
-| Undo | whatever an extension changes in one go is one step you can undo from the filter row |
+| Undo | whatever an extension changes in one go is one step you can undo from the Extensions page |
 
 Extensions can never reach secrets, hooks, tracing, the HTTP server and its token, the safety switches, connecting agents, or profile export and import. The window never reaches the internet, so extensions cannot either. Extensions are not available on Android. [[Extensions]] has the developer side.
 
 ## Demos
 
-The **Demos** button at the top right lists three demos; on macOS the Help menu has one item per demo. Each opens in its own window: a sandboxed FormMCP in a prepared state with no access to the app's commands, so it never changes your settings, your agents' files, the keychain or any app. Close the window to leave.
+**Demos** in the side panel lists three demos; on macOS the Help menu has one item per demo. Each opens in its own window: a sandboxed FormMCP in a prepared state with no access to the app's commands, so it never changes your settings, your agents' files, the keychain or any app. Close the window to leave.
 
 | Demo | What it shows |
 | --- | --- |
