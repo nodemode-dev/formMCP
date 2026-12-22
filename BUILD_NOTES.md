@@ -2,6 +2,13 @@
 
 What was built, how it was checked, and the decisions behind it. Times are US Eastern.
 
+## v0.18.0 · run mcp, doctor, the encrypted fallback, a home page, Preferences in two panels · 2026-12-21
+
+- What was built and why: core/HASHOUT_LOG.md and frontend/HASHOUT_LOG.md, `#v0-18-0`. aes-gcm 0.10 is the one new crate (Apache-2.0 or MIT); THIRD-PARTY-NOTICES.txt is regenerated for it and the six crates it brings.
+- Checked with a throwaway FormPortal folder and no keychain: `doctor` with an app that names no program, one that answers and one that ends at once; an agent's `app_tools` call gets FormPortal's reason; a secret is kept, listed and removed, and its value is not in any file.
+- The home page was checked in headless Chrome with a stand-in engine, in FORM-DARK and Paper at 1440 and 720 px and as a phone: every page, the side panel's edge, keys, hiding and reload, the check, the menus, and no layout shift at the start.
+- Not run: the Tauri shell and the packaged app, a real keychain, Android, Windows and macOS.
+
 ## v0.17.1 · the Android APK compiles, Vite 8.3.8 · 2026-12-16
 
 - 0.17.0's android extra failed in `:app:compileReleaseKotlin`: `Engine.kt` used `ProcessBuilder.Redirect.DISCARD`, which Android's `java.lang` does not have. The serving engine's output now goes to `/dev/null` (android/HASHOUT_LOG.md, section 3).

@@ -1206,7 +1206,7 @@ dependencies = [
 
 [[package]]
 name = "formmcp"
-version = "0.17.1"
+version = "0.18.0"
 dependencies = [
  "formmcp-core",
  "objc2",
@@ -1219,7 +1219,7 @@ dependencies = [
 
 [[package]]
 name = "formmcp-cli"
-version = "0.17.1"
+version = "0.18.0"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -1229,7 +1229,7 @@ dependencies = [
 
 [[package]]
 name = "formmcp-core"
-version = "0.17.1"
+version = "0.18.0"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",

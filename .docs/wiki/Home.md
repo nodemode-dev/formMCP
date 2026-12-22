@@ -2,7 +2,7 @@
 
 FormMCP is one MCP server for the whole Form family. Add it once to Claude Code, Codex, Cursor, Antigravity or Grok Build, and the agent sees every Form app in one short list, with a line on what each is for and whether it has an MCP server, whether or not any app is installed. An app's own tools load only when a task needs them (`app_tools`, `call_app`), and their results pass through unchanged. FormMCP suggests and FormPortal installs: FormMCP never installs anything. A Rust engine (`formmcp-core`) does all the work; the command line, the MCP server over stdio or local HTTP, a Tauri 2 window, and an Android app all call it. The window chooses which apps and tools each agent gets, keeps secrets in the system keychain, runs hooks and tracing, shows the activity, and starts agent programs from its dock.
 
-**Current version:** v0.17.1 · **Stack:** Rust (`formmcp-core`, `formmcp-cli`), Tauri 2 shell, vanilla TypeScript and Vite window with no runtime dependencies, Kotlin (Android shell) · **Platforms:** macOS, Windows, Linux, web (the window in a browser shows the family list only), Android (in testing)
+**Current version:** v0.18.0 · **Stack:** Rust (`formmcp-core`, `formmcp-cli`), Tauri 2 shell, vanilla TypeScript and Vite window with no runtime dependencies, Kotlin (Android shell) · **Platforms:** macOS, Windows, Linux, web (the window in a browser shows the family list only), Android (in testing)
 
 ## Status at a glance
 
