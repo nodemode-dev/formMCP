@@ -7,6 +7,15 @@ Last updated: 2026-12-21 · v0.18.0 a side panel, a Start page and a page for ea
 Last updated: 2026-12-16 · v0.17.1 Vite 8.3.8 (#vite-838)
 Last updated: 2026-12-14 · v0.17.0 one command list, the own titlebar and menu bar, the agent dock, providers and the assistant, the Android layouts; 2026-12-11 · v0.16.1 the Connecting agents line names the five agents; v0.16.0 a fifth client card, Grok, and cards that keep their names whole; 26 themes, FORM-DARK and FormMCP's accent in a Settings panel; the interface size engine, its Settings row and the zoom keys; the applications menu notice and switch; About shows the version; 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
 
+## v0.18.1 · right-click never opens the browser's menu {#v0-18-1}
+
+### browser-menu.ts, main.ts, public/splash.html · the browser's menu only where text is typed
+- refers-to: frontend/src/browser-menu.ts (new) :: keepsBrowserMenu, hideBrowserMenu · frontend/src/main.ts :: the first call · frontend/public/splash.html :: script · ../src-tauri/HASHOUT_LOG.md#v0-18-1
+- kind: fix
+- logged: v0.18.1 · 2026-12-23
+
+The window is a web page, so a right-click opened the web view's own menu: Back, Refresh, Save as, Print. The module is the same file in every Form app. It keeps that menu only where text is typed, for Cut, Copy and Paste; `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, such as the accent in Preferences. `.xterm` is for the apps with a terminal: xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste; this window has none. Android is skipped, because there a long press selects text and no browser menu exists. The splash has one line in the script it already had. An extension's panel is a sandboxed page from another origin, so the window cannot reach into it and that page decides for itself; the sandbox is not loosened for this.
+
 ## v0.18.0 · Settings as two joined panels, and the menus from the keyboard {#v0-18-0}
 
 ### home.ts, home.css, index.html · a side panel, a Start page, and a page for each section

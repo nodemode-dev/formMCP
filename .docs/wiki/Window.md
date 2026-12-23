@@ -15,6 +15,7 @@ The window is `frontend/`: vanilla TypeScript built with Vite, with zero runtime
 | `frontend/src/dock.ts` | the Agents panel and the Agents menu's Start rows |
 | `frontend/src/providers.ts` | Settings, Provider, and the Assistant panel |
 | `frontend/src/settings.ts`, `frontend/src/family-themes.ts`, `frontend/src/ui-scale.ts` | Settings, the 26 themes and the accent, interface size |
+| `frontend/src/browser-menu.ts` | hides the browser's own right-click menu everywhere but in text fields |
 | `frontend/src/desktop-entry.ts`, `frontend/src/notices.ts`, `frontend/src/demos.ts` | the AppImage's menu entry, About and licences, the Demos list |
 | `frontend/src/platform.ts` | which system, the `invoke` bridge, `engineCall` |
 | `frontend/src/ext/extensions.ts`, `frontend/src/ext/host-bridge.ts` | the extension host: the menu, the panel, sandboxed frames, consent |
