@@ -9,6 +9,13 @@ Last updated: 2026-12-14 · v0.17.0 the undecorated window on Linux and Windows,
 
 ## v0.18.1 · right-click never opens the browser's menu {#v0-18-1}
 
+### browser_menu.rs, lib.rs · the same rule inside an extension's panel
+- refers-to: src/browser_menu.rs (new) :: FRAMES · src/lib.rs :: run (main window builder) · ../frontend/src/ext/host-bridge.ts :: ExtensionHost.mount · ../frontend/HASHOUT_LOG.md#v0-18-1
+- kind: fix
+- logged: v0.18.1 · 2026-12-23
+
+A panel is a sandboxed `formext:` page that the window cannot reach, so the browser's menu still opened inside it. The shell can do what the page cannot: `initialization_script_for_all_frames` runs `FRAMES` in every frame of the main window before the panel's own scripts. In the window's own page it does nothing, since that page has the rule already, and it listens on the window, after the panel's own handlers, so a right-click menu that an extension draws still opens. The sandbox, the content security policies and the permissions are as they were, and nothing is written into the extension's files. The demo windows do not get it: their stand-in engine answers no extension command, so no panel can open there. The file is the same in every Form app that has it.
+
 ### lib.rs · the demo windows hide it from the shell
 - refers-to: src/lib.rs :: DEMO_RIGHT_CLICK, demo_window · ../frontend/HASHOUT_LOG.md#v0-18-1
 - kind: fix

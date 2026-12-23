@@ -1,3 +1,4 @@
+mod browser_menu;
 mod reveal;
 #[cfg(target_os = "linux")]
 mod desktop_entry;
@@ -522,6 +523,7 @@ pub fn run() {
                 .visible(reveal::BUILD_VISIBLE)
                 .background_color(reveal::BACKGROUND)
                 .initialization_script(&format!("window.__FORMMCP_CHROME__={};", json!({ "os": os, "own": own })))
+                .initialization_script_for_all_frames(browser_menu::FRAMES)
                 .build()?;
             reveal::conceal(&window);
             handle.on_menu_event(|app, event| {
