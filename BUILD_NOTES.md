@@ -2,6 +2,13 @@
 
 What was built, how it was checked, and the decisions behind it. Times are US Eastern.
 
+## v0.18.1 · right-click never opens the browser's menu · 2026-12-23
+
+- What was built and why: frontend/HASHOUT_LOG.md and src-tauri/HASHOUT_LOG.md, `#v0-18-1`.
+- Checked on Linux: `npm run build`, the demos' type checks, `cargo check --locked` of the desktop shell, and a real right mouse button in headless Chrome on every page of the window but Assistant, in Preferences, on the splash, and on the three demos with the shell's script.
+- An extension's panel, with the shell's script for frames: form.ext's FormMCP template and a panel with every kind of control, in the dock and in a dialog in Chrome, and in the dock in WebKitGTK 2.52.6 with the `formext:` scheme. The browser's menu shows only in the panel's text fields, and a right-click menu of its own still opens.
+- Not run: the Tauri shell and the packaged app, Android, Windows and macOS.
+
 ## v0.18.0 · run mcp, doctor, the encrypted fallback, a home page, Preferences in two panels · 2026-12-21
 
 - What was built and why: core/HASHOUT_LOG.md and frontend/HASHOUT_LOG.md, `#v0-18-0`. aes-gcm 0.10 is the one new crate (Apache-2.0 or MIT); THIRD-PARTY-NOTICES.txt is regenerated for it and the six crates it brings.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.18.1 · 2026-12-23
+
+A small fix release.
+
+### Fixed
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print), in the main window, inside an extension's panel, on the opening screen and in the demo windows. Text fields keep Cut, Copy and Paste, and a right-click menu that an extension brings itself still opens.
+
 ## v0.18.0 · 2026-12-21
 
 FormMCP says why an app does not start, and can check them all at once.

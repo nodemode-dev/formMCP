@@ -9,7 +9,7 @@ The desktop app is a Tauri 2 shell in `src-tauri/` around the window in `fronten
 | `src-tauri/src/main.rs` | calls `formmcp_shell::run()` |
 | `src-tauri/src/lib.rs` | `run`: the `mcp` short-cut, the main window, the HTTP server while the window is open, and every command the page calls (`snapshot`, `set_expose`, `set_for`, `tool_list`, `tool_load`, `set_tool`, `http_switch`, `http_token`, `http_rotate`, `connect`, `log_tail`, `set_start`, the `profile_*` commands, `safety` and the secret, switch, hook and telemetry commands, `verify_trust`, the extension commands, `open_portal`, `open_demo`, `notices`, `engine`, `menu_set`, `titlebar_set`) |
 | `src-tauri/src/reveal.rs` | the window stays hidden until the page calls `app_ready` |
-| `src-tauri/src/ui_scale.rs`, `src-tauri/src/desktop_entry.rs`, `src-tauri/src/system_wayland.rs` | the family's modules: interface size as page zoom, the AppImage's menu entry, the system's Wayland libraries |
+| `src-tauri/src/ui_scale.rs`, `src-tauri/src/desktop_entry.rs`, `src-tauri/src/system_wayland.rs`, `src-tauri/src/browser_menu.rs` | the family's modules: interface size as page zoom, the AppImage's menu entry, the system's Wayland libraries, the browser's right-click menu hidden inside extension panels |
 | `src-tauri/build.rs`, `src-tauri/capabilities/`, `src-tauri/permissions/` | the commands the page may call |
 | `src-tauri/tauri.conf.json` | `FormMCP`, `ai.nodemode.formmcp`, the version formcompiler reads |
 | `build_app`, `build_app.bat` | building the app and its installers ([[Getting-Started]]) |

@@ -1,3 +1,4 @@
+mod browser_menu;
 mod reveal;
 #[cfg(target_os = "linux")]
 mod desktop_entry;
@@ -326,6 +327,8 @@ const DEMOS: [(&str, &str, &str); 3] = [
     ("safety", "demos/safety/index.html", "FormMCP demo: safety and activity"),
 ];
 
+const DEMO_RIGHT_CLICK: &str = r#"document.addEventListener("contextmenu", (e) => { if (!e.target.closest?.("textarea, input:not([type=button], [type=checkbox], [type=color], [type=file], [type=image], [type=radio], [type=range], [type=reset], [type=submit])")) e.preventDefault(); });"#;
+
 fn demo_window(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     let (id, page, title) = DEMOS.iter().copied().find(|(d, _, _)| *d == id).ok_or_else(|| format!("there is no demo {id:?}; the demos are window, connect and safety"))?;
     let label = format!("demo-{id}");
@@ -339,6 +342,7 @@ fn demo_window(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
         .resizable(true)
         .center()
         .background_color(reveal::BACKGROUND)
+        .initialization_script(DEMO_RIGHT_CLICK)
         .build()
         .map(|_| ())
         .map_err(|e| e.to_string())
@@ -519,6 +523,7 @@ pub fn run() {
                 .visible(reveal::BUILD_VISIBLE)
                 .background_color(reveal::BACKGROUND)
                 .initialization_script(&format!("window.__FORMMCP_CHROME__={};", json!({ "os": os, "own": own })))
+                .initialization_script_for_all_frames(browser_menu::FRAMES)
                 .build()?;
             reveal::conceal(&window);
             handle.on_menu_event(|app, event| {

@@ -2,10 +2,27 @@
 
 Living log for formMCP's desktop shell. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.18.0
+Current build version: v0.18.1
+Last updated: 2026-12-23 · v0.18.1 the browser's right-click menu hidden inside extension panels and in the demo windows (#v0-18-1)
 Last updated: 2026-12-21 · v0.18.0 the program answers `run mcp`, `mcp` and `--mcp` through the core's `run_from`, and `secret_set` says where the value is kept (../core/HASHOUT_LOG.md #v0-18-0)
 Last updated: 2026-12-16 · v0.17.1 no shell change
 Last updated: 2026-12-14 · v0.17.0 the undecorated window on Linux and Windows, the macOS menu from the command list, the engine command; 2026-12-11 · v0.16.1 no shell changes; v0.16.0 the descriptions name five programs, the AppImage uses the system's Wayland libraries, the interface size engine and the macOS View menu's zoom items, the AppImage's applications menu entry; 2026-11-30 · v0.15.1 no shell changes beyond the version; v0.15.0 the notices ship with the app, and small command changes that follow the core's fixes since v0.14.1 (see those commits); 2026-11-20 · v0.14.1 no shell changes; v0.14.0 no shell changes; v0.13.0 no shell changes; 2026-11-19 · v0.12.0 the descriptions name four programs; 2026-11-19 · v0.11.0 no shell changes; 2026-11-11 · v0.10.4 no shell changes; 2026-11-10 · v0.10.3 profile_import stores app ids; 2026-11-10 · v0.10.2 no shell changes; 2026-11-09 · v0.10.0 demo windows, the Help menu and the command list; 2026-11-07 · v0.9.1 no shell changes (Greg's README note on FormPortal updates); v0.9.0 the formext protocol and the extension commands; v0.8.4 no shell changes (demos 2 and 3 in demos/); v0.8.3 the macos-private-api feature; v0.8.2 the splash, the rounded card and the reveal; v0.8.1 no shell changes (real media in the demo); v0.8.0 no shell changes (the browser demo in demo/); 2026-11-04 · v0.7.8 no shell changes (README in the Form family template, Mackin's #6, merged with main); v0.7.7 no shell changes (README only); 2026-11-03 · v0.7.6 the bundle names the publisher and the licence; 2026-10-25 · the safety commands; profiles and start policies; HTTP inside the window, agents and tool switches; the window's commands; the shell, and `formmcp mcp` without a window
+
+## v0.18.1 · right-click never opens the browser's menu {#v0-18-1}
+
+### browser_menu.rs, lib.rs · the same rule inside an extension's panel
+- refers-to: src/browser_menu.rs (new) :: FRAMES · src/lib.rs :: run (main window builder) · ../frontend/src/ext/host-bridge.ts :: ExtensionHost.mount · ../frontend/HASHOUT_LOG.md#v0-18-1
+- kind: fix
+- logged: v0.18.1 · 2026-12-23
+
+A panel is a sandboxed `formext:` page that the window cannot reach, so the browser's menu still opened inside it. The shell can do what the page cannot: `initialization_script_for_all_frames` runs `FRAMES` in every frame of the main window before the panel's own scripts. In the window's own page it does nothing, since that page has the rule already, and it listens on the window, after the panel's own handlers, so a right-click menu that an extension draws still opens. The sandbox, the content security policies and the permissions are as they were, and nothing is written into the extension's files. The demo windows do not get it: their stand-in engine answers no extension command, so no panel can open there. The file is the same in every Form app that has it.
+
+### lib.rs · the demo windows hide it from the shell
+- refers-to: src/lib.rs :: DEMO_RIGHT_CLICK, demo_window · ../frontend/HASHOUT_LOG.md#v0-18-1
+- kind: fix
+- logged: v0.18.1 · 2026-12-23
+
+The three demos are finished pages that also open in anybody's browser, where the right-click belongs to the visitor, and they are not rebuilt for this version. So their pages stay as they are, and the shell adds the rule with an initialization script only when it shows one in FormMCP's own window. It is the window's rule (`frontend/src/browser-menu.ts`) in one line: the menu stays where text is typed.
 
 ## v0.17.0 · the Android suite release {#v0-17-0}
 

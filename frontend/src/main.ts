@@ -5,6 +5,7 @@ import { mountNotices } from "./notices";
 import { applyTheme } from "./family-themes";
 import { mountScaleKeys, mountSettings, openSettings } from "./settings";
 import { bootScale } from "./ui-scale";
+import { hideBrowserMenu } from "./browser-menu";
 import { mountDesktopEntry } from "./desktop-entry";
 import { mountTitlebar } from "./titlebar";
 import { mountMenus } from "./menus";
@@ -13,6 +14,7 @@ import { mountDock } from "./dock";
 import { FORM, OS } from "./platform";
 import { mountHome, setCount, showPage } from "./home";
 
+hideBrowserMenu();
 bootScale();
 applyTheme();
 document.documentElement.dataset.os = OS;
