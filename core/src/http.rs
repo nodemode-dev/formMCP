@@ -13,6 +13,7 @@ use crate::log;
 use crate::mcp::{self, Gateway};
 use crate::reach::Places;
 use crate::settings;
+use crate::watch::{Calls, Watch};
 
 const PATH: &str = "/mcp";
 const HEADERS_MAX: usize = 64 * 1024;
@@ -57,6 +58,7 @@ struct State {
     gateway: Gateway,
     sessions: HashMap<String, String>,
     order: VecDeque<String>,
+    calls: Calls,
 }
 
 pub struct Server {
@@ -259,7 +261,7 @@ fn handle(req: Request, state: &Mutex<State>, port: u16) -> Reply {
                 one => vec![one.clone()],
             };
             let initializing = messages.iter().any(|m| m.get("method").and_then(Value::as_str) == Some("initialize"));
-            let mut gateway = {
+            let (mut gateway, calls) = {
                 let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
                 let mut gateway = st.gateway.session();
                 if initializing {
@@ -277,10 +279,12 @@ fn handle(req: Request, state: &Mutex<State>, port: u16) -> Reply {
                         },
                     }
                 }
-                gateway
+                (gateway, st.calls.clone())
             };
             gateway.transport = "http";
-            let replies: Vec<Value> = messages.iter().filter_map(|m| mcp::answer(&mut gateway, m)).collect();
+            let asker = session.unwrap_or_default();
+            let watched: Vec<Watch> = messages.iter().map(|m| calls.arrived(&asker, m)).collect();
+            let replies: Vec<Value> = messages.iter().zip(&watched).filter_map(|(m, watch)| mcp::answer_watched(&mut gateway, &calls, &asker, m, watch)).collect();
             gateway.take_list_changed();
             let client = gateway.client.clone();
             let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
@@ -321,7 +325,7 @@ pub fn start(port: u16) -> Result<Server, String> {
     settings::token()?;
     let listener = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port)).map_err(|e| format!("127.0.0.1:{port} could not be opened ({e}); another program may use it, or set another port"))?;
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
-    let state = Arc::new(Mutex::new(State { gateway: Gateway::new(family, Places::from_env()), sessions: HashMap::new(), order: VecDeque::new() }));
+    let state = Arc::new(Mutex::new(State { gateway: Gateway::new(family, Places::from_env()), sessions: HashMap::new(), order: VecDeque::new(), calls: Calls::default() }));
     let stop = Arc::new(AtomicBool::new(false));
     let halt = Arc::clone(&stop);
     log::record("http-start", json!({ "port": port }));

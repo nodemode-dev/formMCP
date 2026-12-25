@@ -13,6 +13,7 @@ use crate::family::{App, Family};
 use crate::reach::{Places, Route};
 use crate::settings::{client_key, client_label, Settings};
 use crate::suggest::suggest;
+use crate::watch::{Calls, Tell, Watch};
 use crate::{extensions, hooks, log, redact, secrets, telemetry, toolcache, verify};
 use crate::CORE_VERSION;
 
@@ -29,6 +30,8 @@ pub struct Gateway {
     catalog_read: bool,
     list_changed: bool,
     settings_problem: Option<String>,
+    watch: Watch,
+    send: Option<Tell>,
 }
 
 type Shared = Arc<Mutex<AppServer>>;
@@ -80,11 +83,11 @@ impl Gateway {
                 (Settings::load(), Some(problem))
             }
         };
-        Gateway { family, places, settings, client: "other".into(), transport: "stdio", forced_client: false, pool: Arc::default(), catalog_read: false, list_changed: false, settings_problem }
+        Gateway { family, places, settings, client: "other".into(), transport: "stdio", forced_client: false, pool: Arc::default(), catalog_read: false, list_changed: false, settings_problem, watch: Watch::default(), send: None }
     }
 
     pub fn session(&self) -> Gateway {
-        Gateway { family: self.family.clone(), places: self.places.clone(), settings: self.settings.clone(), client: self.client.clone(), transport: self.transport, forced_client: self.forced_client, pool: Arc::clone(&self.pool), catalog_read: self.catalog_read, list_changed: false, settings_problem: self.settings_problem.clone() }
+        Gateway { family: self.family.clone(), places: self.places.clone(), settings: self.settings.clone(), client: self.client.clone(), transport: self.transport, forced_client: self.forced_client, pool: Arc::clone(&self.pool), catalog_read: self.catalog_read, list_changed: false, settings_problem: self.settings_problem.clone(), watch: Watch::default(), send: self.send.clone() }
     }
 
     pub fn absorb(&mut self, used: Gateway) {
@@ -146,6 +149,7 @@ impl Gateway {
 
     fn exposed_tools(&mut self) -> Vec<Value> {
         self.ensure_catalog();
+        let watch = self.watch.clone();
         let mut out = Vec::new();
         for id in self.settings.expose.clone() {
             let Some(app) = self.family.get(&id).cloned() else { continue };
@@ -155,7 +159,7 @@ impl Gateway {
             let started = self.server(&app).map(|(_, s)| {
                 let mut s = lock(&s);
                 if s.tools_changed {
-                    let _ = s.load_tools();
+                    let _ = s.load_tools(&watch);
                 }
                 s.tools.clone()
             });
@@ -505,7 +509,7 @@ fn app_tools(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     let (via, server) = gateway.server(&app)?;
     let mut server = lock(&server);
     if refresh || server.tools_changed {
-        server.load_tools()?;
+        server.load_tools(&gateway.watch)?;
         toolcache::remember(&app.id, &server.server, &server.tools);
     }
     let named = |t: &Value| t.get("name").and_then(Value::as_str).unwrap_or_default().to_string();
@@ -539,8 +543,8 @@ fn app_resources(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     if !server.offers("resources") {
         return Ok(json!({ "app": app.id, "via": via, "count": 0, "resources": [], "templates": [], "note": format!("{} offers no resources", app.name) }));
     }
-    let (resources, cut) = server.list_all("resources/list", "resources")?;
-    let (templates, templates_cut) = server.list_all("resources/templates/list", "resourceTemplates").unwrap_or_default();
+    let (resources, cut) = server.list_all("resources/list", "resources", &gateway.watch)?;
+    let (templates, templates_cut) = server.list_all("resources/templates/list", "resourceTemplates", &gateway.watch).unwrap_or_default();
     Ok(marked(json!({ "app": app.id, "via": via, "count": resources.len(), "resources": resources, "templates": templates }), cut || templates_cut, &app))
 }
 
@@ -551,11 +555,11 @@ fn read_app_resource(gateway: &mut Gateway, args: &Value) -> Result<Value, Strin
         return Err("uri is required: one from app_resources".into());
     }
     let name = app.name.clone();
-    let read = hooked(gateway, &app, "read_app_resource", ("uri", &uri), &json!({ "uri": uri }), |server| {
+    let read = hooked(gateway, &app, "read_app_resource", ("uri", &uri), &json!({ "uri": uri }), |server, watch| {
         if !server.offers("resources") {
             return Err(format!("{name} offers no resources"));
         }
-        server.request("resources/read", json!({ "uri": uri }), call_timeout())
+        server.request("resources/read", json!({ "uri": uri }), call_timeout(), watch)
     })?;
     let contents: Vec<Value> = read.get("contents").and_then(Value::as_array).cloned().unwrap_or_default();
     let blocks: Vec<Value> = contents.into_iter().map(|c| json!({ "type": "resource", "resource": c })).collect();
@@ -569,7 +573,7 @@ fn app_prompts(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     if !server.offers("prompts") {
         return Ok(json!({ "app": app.id, "via": via, "count": 0, "prompts": [], "note": format!("{} offers no prompts", app.name) }));
     }
-    let (prompts, cut) = server.list_all("prompts/list", "prompts")?;
+    let (prompts, cut) = server.list_all("prompts/list", "prompts", &gateway.watch)?;
     Ok(marked(json!({ "app": app.id, "via": via, "count": prompts.len(), "prompts": prompts }), cut, &app))
 }
 
@@ -582,11 +586,11 @@ fn get_app_prompt(gateway: &mut Gateway, args: &Value) -> Result<Value, String> 
     let arguments = args.get("arguments").cloned().unwrap_or_else(|| json!({}));
     let label = app.name.clone();
     let request = json!({ "name": name, "arguments": arguments });
-    let filled = hooked(gateway, &app, "get_app_prompt", ("prompt", &name), &arguments, |server| {
+    let filled = hooked(gateway, &app, "get_app_prompt", ("prompt", &name), &arguments, |server, watch| {
         if !server.offers("prompts") {
             return Err(format!("{label} offers no prompts"));
         }
-        server.request("prompts/get", request, call_timeout())
+        server.request("prompts/get", request, call_timeout(), watch)
     })?;
     Ok(json!({ "app": app.id, "prompt": name, "description": filled.get("description"), "messages": filled.get("messages") }))
 }
@@ -602,10 +606,10 @@ fn call_app(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     }
     let arguments = args.get("arguments").cloned().unwrap_or_else(|| json!({}));
     let request = json!({ "name": tool, "arguments": arguments });
-    hooked(gateway, &app, "call_app", ("tool", &tool), &arguments, |server| server.request("tools/call", request, call_timeout()))
+    hooked(gateway, &app, "call_app", ("tool", &tool), &arguments, |server, watch| server.request("tools/call", request, call_timeout(), watch))
 }
 
-fn hooked(gateway: &mut Gateway, app: &App, call: &str, subject: (&str, &str), arguments: &Value, run: impl FnOnce(&mut AppServer) -> Result<Value, String>) -> Result<Value, String> {
+fn hooked(gateway: &mut Gateway, app: &App, call: &str, subject: (&str, &str), arguments: &Value, run: impl FnOnce(&mut AppServer, &Watch) -> Result<Value, String>) -> Result<Value, String> {
     let exposed = gateway.settings.expose.iter().any(|e| e == &app.id);
     let hook_set = gateway.settings.hooks.clone();
     let event = |kind: &str| {
@@ -622,7 +626,7 @@ fn hooked(gateway: &mut Gateway, app: &App, call: &str, subject: (&str, &str), a
     let started = Instant::now();
     let (_, server) = gateway.server(app)?;
     let mut server = lock(&server);
-    let result = run(&mut server);
+    let result = run(&mut server, &gateway.watch);
     if exposed && server.tools_changed {
         gateway.list_changed = true;
     }
@@ -679,7 +683,30 @@ fn call(gateway: &mut Gateway, name: &str, args: &Value) -> Result<Outcome, Stri
     }
 }
 
-pub fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
+fn progress_to(gateway: &Gateway, params: &Value) -> Option<Tell> {
+    let send = gateway.send.clone()?;
+    let token = params.pointer("/_meta/progressToken").filter(|t| t.is_string() || t.is_number())?.clone();
+    let hide = !gateway.settings.redact_off;
+    Some(Arc::new(move |said: &Value| {
+        let mut told = json!({ "progressToken": token, "progress": said["progress"] });
+        if let Some(total) = said.get("total").filter(|t| t.is_number()) {
+            told["total"] = total.clone();
+        }
+        if let Some(message) = said.get("message").and_then(Value::as_str) {
+            told["message"] = json!(if hide { redact::text(message).0 } else { message.to_string() });
+        }
+        send(&json!({ "jsonrpc": "2.0", "method": "notifications/progress", "params": told }));
+    }))
+}
+
+pub fn answer_watched(gateway: &mut Gateway, calls: &Calls, session: &str, msg: &Value, watch: &Watch) -> Option<Value> {
+    gateway.watch = watch.clone();
+    let reply = if watch.stopped() { None } else { answer(gateway, msg) };
+    calls.answered(session, msg, watch);
+    reply.filter(|_| !watch.stopped())
+}
+
+fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
     let id = msg.get("id").cloned()?;
     let method = msg.get("method").and_then(Value::as_str).unwrap_or_default();
     gateway.reload_settings();
@@ -713,6 +740,7 @@ pub fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
             let args = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
             let started = std::time::Instant::now();
             let wall = std::time::SystemTime::now();
+            gateway.watch = gateway.watch.with(progress_to(gateway, &params));
             let mut answer = match call(gateway, name, &args) {
                 Ok(Outcome::Passed(result)) => result,
                 Ok(Outcome::Mine(v)) => {
@@ -731,7 +759,7 @@ pub fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
             };
             let ok = !answer.get("isError").and_then(Value::as_bool).unwrap_or(false);
             let ms = started.elapsed().as_millis() as u64;
-            log::record("call", json!({ "name": name, "app": app, "tool": tool, "ok": ok, "ms": ms, "as": gateway.client, "transport": gateway.transport, "redacted": (redacted > 0).then_some(redacted) }));
+            log::record("call", json!({ "name": name, "app": app, "tool": tool, "ok": ok, "ms": ms, "as": gateway.client, "transport": gateway.transport, "redacted": (redacted > 0).then_some(redacted), "cancelled": gateway.watch.stopped().then_some(true) }));
             let mut attributes = vec![("formmcp.tool", name.to_string()), ("formmcp.client", gateway.client.clone()), ("formmcp.transport", gateway.transport.to_string())];
             attributes.extend(app.map(|a| ("formmcp.app", a)));
             attributes.extend(tool.map(|t| ("formmcp.app_tool", t)));
@@ -770,31 +798,69 @@ pub fn serve(client: Option<&str>) -> io::Result<()> {
     if let Some(name) = client {
         gateway.force_client(name);
     }
-    let stdin = io::stdin();
-    let mut out = io::stdout().lock();
-    for raw in stdin.lock().split(b'\n') {
-        let raw = raw?;
-        let line = String::from_utf8_lossy(&raw);
-        if line.trim().is_empty() {
-            continue;
+    gateway.send = Some(Arc::new(|message: &Value| {
+        let _ = say(message);
+    }));
+    let calls = Calls::default();
+    let arriving = calls.clone();
+    let (send, lines) = mpsc::channel();
+    thread::spawn(move || {
+        for raw in io::stdin().lock().split(b'\n') {
+            let line = raw.map(|raw| read_line(&arriving, &String::from_utf8_lossy(&raw)));
+            let last = line.is_err();
+            if send.send(line).is_err() || last {
+                break;
+            }
         }
-        let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(Value::Array(batch)) => {
-                let replies: Vec<Value> = batch.iter().filter_map(|m| answer(&mut gateway, m)).collect();
+    });
+    for line in lines {
+        let reply = match line? {
+            Line::Blank => None,
+            Line::Unreadable => Some(json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32700, "message": "Parse error" } })),
+            Line::One(msg, watch) => answer_watched(&mut gateway, &calls, "", &msg, &watch),
+            Line::Batch(batch) => {
+                let replies: Vec<Value> = batch.iter().filter_map(|(m, watch)| answer_watched(&mut gateway, &calls, "", m, watch)).collect();
                 if replies.is_empty() { None } else { Some(Value::Array(replies)) }
             }
-            Ok(msg) => answer(&mut gateway, &msg),
-            Err(_) => Some(json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32700, "message": "Parse error" } })),
         };
         if let Some(reply) = reply {
-            writeln!(out, "{reply}")?;
-            out.flush()?;
+            say(&reply)?;
         }
         if gateway.take_list_changed() {
-            writeln!(out, "{}", json!({ "jsonrpc": "2.0", "method": "notifications/tools/list_changed" }))?;
-            out.flush()?;
+            say(&json!({ "jsonrpc": "2.0", "method": "notifications/tools/list_changed" }))?;
         }
     }
     telemetry::flush(Duration::from_secs(5));
     Ok(())
+}
+
+enum Line {
+    Blank,
+    Unreadable,
+    One(Value, Watch),
+    Batch(Vec<(Value, Watch)>),
+}
+
+fn read_line(calls: &Calls, line: &str) -> Line {
+    if line.trim().is_empty() {
+        return Line::Blank;
+    }
+    let watched = |msg: Value| {
+        let watch = calls.arrived("", &msg);
+        (msg, watch)
+    };
+    match serde_json::from_str(line) {
+        Ok(Value::Array(batch)) => Line::Batch(batch.into_iter().map(watched).collect()),
+        Ok(msg) => {
+            let (msg, watch) = watched(msg);
+            Line::One(msg, watch)
+        }
+        Err(_) => Line::Unreadable,
+    }
+}
+
+fn say(message: &Value) -> io::Result<()> {
+    let mut out = io::stdout().lock();
+    writeln!(out, "{message}")?;
+    out.flush()
 }

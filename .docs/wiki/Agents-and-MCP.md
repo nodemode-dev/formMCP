@@ -44,6 +44,8 @@ On macOS, formMCP will not connect an agent while it runs from a disk image (a m
 
 formMCP has no consent step of its own for `call_app`: what it refuses is what the person turned off in its window. The app being called decides too. Every Form app asks the person in its own window before an outside agent changes anything, and to the app formMCP is an outside agent, so a changing call can come back refused, or wait for an answer, even though formMCP let it through. The refusal is the app's own message and is passed on unchanged. The person opens the app and answers its question, or sets the app's Outside agents choice (Ask, Allowed or Blocked) in the app's own settings; only the app's window can change it, and under Blocked the app refuses every time.
 
+An agent can stop a call (`notifications/cancelled`): formMCP tells the app, sends no answer for that call and goes on to the next one, and a call still waiting its turn is never sent. Whether work already begun stops is up to the app. Over stdio, an agent that asks for progress (`_meta.progressToken`) gets the app's progress notices while the call runs, with secrets hidden in their text.
+
 ## Apps per agent, and single tools
 
 The window's Apps for picker chooses an agent (Claude Code, Codex, Cursor, Antigravity, Grok Build, or other agents); each card's On for switch offers that app to it or not. `./formmcp cli for codex formvis off` does the same. An app turned off for an agent is left out of `family_apps`, `suggest_app` and the always-shown tools, and `app_tools`, `call_app` and the resource and prompt tools refuse it with the reason. The agent is known by `--client <name>` on `formmcp mcp`, by `?client=<name>` on the HTTP address, or else by the name the agent sends when it starts (Claude Code sends `claude-code`, which counts as claude; a name that holds `antigravity` in any letter case counts as antigravity, though the name Antigravity sends has not been seen yet, so until it is an Antigravity session may still count as other agents); anything else counts as other agents.
@@ -77,7 +79,7 @@ Press Start in the window's HTTP bar, or run `./formmcp cli serve` (`--port N`, 
 - the `Host` must be this computer at this port and an `Origin`, when sent, a page on this computer (DNS rebinding cannot reach it)
 - `initialize` returns an `Mcp-Session-Id`; later requests need it (400 without, 404 for an ended one); DELETE ends a session
 - one request holds at most 8 MiB; a larger one gets 413 with a JSON-RPC error that names the limit, and nothing is run (stdio has no such limit)
-- notifications get 202; GET gets 405, because formMCP sends no server stream (so no list-changed notices over HTTP)
+- notifications get 202; GET gets 405, because formMCP sends no server stream (so no list-changed or progress notices over HTTP); a call the same session cancels gets 202 with no body
 - sessions are answered side by side, calls to one app run one at a time, and an app two sessions need at once is started once; app servers started over HTTP are shared by all HTTP sessions and stop with the window or `serve`
 
 For Claude Code: `claude mcp add --scope user --transport http formmcp http://127.0.0.1:5625/mcp --header "Authorization: Bearer <token>"` (Copy setup gives this line with the token). Refused requests are written to the activity log with the reason.

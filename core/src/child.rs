@@ -9,11 +9,13 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
+use crate::watch::{Watch, CANCELLED};
 use crate::CORE_VERSION;
 
 const PROTOCOL: &str = "2025-06-18";
 const STDERR_TAIL: usize = 20;
 const STOP_GRACE: Duration = Duration::from_secs(2);
+pub const STOP_CHECK: Duration = Duration::from_millis(100);
 const PAGES_MAX: usize = 1000;
 
 pub fn start_timeout() -> Duration {
@@ -100,16 +102,18 @@ impl AppServer {
             "initialize",
             json!({ "protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": { "name": "formmcp", "title": "formMCP", "version": CORE_VERSION } }),
             limit,
+            &Watch::default(),
         )?;
         app.server = init.get("serverInfo").cloned().unwrap_or(Value::Null);
         app.capabilities = init.get("capabilities").cloned().unwrap_or(Value::Null);
         app.instructions = init.get("instructions").and_then(Value::as_str).map(str::to_string);
         app.notify("notifications/initialized", json!({}))?;
-        app.load_tools()?;
+        app.load_tools(&Watch::default())?;
         Ok(app)
     }
 
-    pub fn list_all(&mut self, method: &str, key: &str) -> Result<(Vec<Value>, bool), String> {
+    pub fn list_all(&mut self, method: &str, key: &str, watch: &Watch) -> Result<(Vec<Value>, bool), String> {
+        let quiet = watch.with(None);
         let mut found = Vec::new();
         let mut cursor: Option<String> = None;
         let mut seen = HashSet::new();
@@ -118,7 +122,7 @@ impl AppServer {
                 Some(c) => json!({ "cursor": c }),
                 None => json!({}),
             };
-            let page = self.request(method, params, call_timeout())?;
+            let page = self.request(method, params, call_timeout(), &quiet)?;
             found.extend(page.get(key).and_then(Value::as_array).cloned().unwrap_or_default());
             cursor = page.get("nextCursor").and_then(Value::as_str).map(str::to_string);
             let Some(next) = &cursor else { return Ok((found, false)) };
@@ -133,8 +137,8 @@ impl AppServer {
         self.capabilities.get(capability).is_some_and(|c| !c.is_null())
     }
 
-    pub fn load_tools(&mut self) -> Result<(), String> {
-        (self.tools, self.tools_cut) = self.list_all("tools/list", "tools")?;
+    pub fn load_tools(&mut self, watch: &Watch) -> Result<(), String> {
+        (self.tools, self.tools_cut) = self.list_all("tools/list", "tools", watch)?;
         self.tools_changed = false;
         Ok(())
     }
@@ -161,18 +165,26 @@ impl AppServer {
         self.write(&json!({ "jsonrpc": "2.0", "method": method, "params": params }))
     }
 
-    pub fn request(&mut self, method: &str, params: Value, timeout: Duration) -> Result<Value, String> {
+    pub fn request(&mut self, method: &str, mut params: Value, timeout: Duration, watch: &Watch) -> Result<Value, String> {
+        if watch.stopped() {
+            return Err(CANCELLED.into());
+        }
         let id = self.next_id;
         self.next_id += 1;
+        if watch.telling() {
+            params["_meta"] = json!({ "progressToken": id });
+        }
         self.write(&json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }))?;
         let deadline = Instant::now().checked_add(timeout);
         loop {
-            let next = match deadline {
-                Some(d) => self.lines.recv_timeout(d.saturating_duration_since(Instant::now())),
-                None => self.lines.recv().map_err(|_| RecvTimeoutError::Disconnected),
-            };
-            let message = match next {
+            if watch.stopped() {
+                let _ = self.notify("notifications/cancelled", json!({ "requestId": id, "reason": CANCELLED }));
+                return Err(CANCELLED.into());
+            }
+            let left = deadline.map_or(Duration::MAX, |d| d.saturating_duration_since(Instant::now()));
+            let message = match self.lines.recv_timeout(left.min(STOP_CHECK)) {
                 Ok(m) => m,
+                Err(RecvTimeoutError::Timeout) if left > STOP_CHECK => continue,
                 Err(RecvTimeoutError::Timeout) => return Err(format!("the app did not answer {method} within {} s{}", timeout.as_secs(), self.detail())),
                 Err(RecvTimeoutError::Disconnected) => {
                     for _ in 0..20 {
@@ -187,6 +199,9 @@ impl AppServer {
             if let Some(asked) = message.get("method").and_then(Value::as_str) {
                 if asked == "notifications/tools/list_changed" {
                     self.tools_changed = true;
+                }
+                if asked == "notifications/progress" {
+                    watch.progress(id, &message);
                 }
                 if let Some(their_id) = message.get("id").cloned() {
                     let refusal = json!({ "jsonrpc": "2.0", "id": their_id, "error": { "code": -32601, "message": format!("formMCP does not answer {asked}") } });
