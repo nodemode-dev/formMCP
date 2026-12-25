@@ -288,11 +288,7 @@ impl Gateway {
         self.ensure_catalog();
         self.places.refresh();
         for app in self.family.apps.clone() {
-            let known = {
-                let pool = lock(&self.pool);
-                pool.running.contains_key(&app.id) || pool.pending.contains_key(&app.id) || pool.starting.get(&app.id).is_some_and(|g| g.try_lock().is_err())
-            };
-            if !app.mcp || self.is_off(&app.id) || known {
+            if !app.mcp || self.is_off(&app.id) {
                 continue;
             }
             if self.settings.start_of(&self.client, &app.id) != "session" || self.places.reach(&app).route.is_none() {
@@ -301,37 +297,52 @@ impl Gateway {
             let (send, receive) = mpsc::channel();
             let places = self.places.clone();
             let settings = self.settings.clone();
-            let id = app.id.clone();
+            {
+                // Looked up and entered under one lock, or two agents connecting together start the app twice.
+                let mut pool = lock(&self.pool);
+                pool.users.entry(app.id.clone()).or_default().insert(self.client.clone());
+                if pool.running.contains_key(&app.id) || pool.pending.contains_key(&app.id) || pool.starting.get(&app.id).is_some_and(|g| g.try_lock().is_err()) {
+                    continue;
+                }
+                pool.pending.insert(app.id.clone(), receive);
+            }
             thread::spawn(move || {
                 let _ = send.send(start_app_server(&app, &places, "session", &settings));
             });
-            let mut pool = lock(&self.pool);
-            pool.users.entry(id.clone()).or_default().insert(self.client.clone());
-            pool.pending.insert(id, receive);
         }
     }
 
     pub fn sweep_idle(&mut self) {
-        let idle = idle_limit();
-        let mut pool = lock(&self.pool);
-        pool.collect();
-        let stale: Vec<String> = pool
-            .running
-            .iter()
-            .filter(|(id, (_, s))| pool.users.get(*id).is_none_or(|users| users.iter().all(|client| self.settings.start_of(client, id) == "demand")) && pool.last_used.get(*id).is_some_and(|t| t.elapsed() >= idle) && s.try_lock().is_ok())
-            .map(|(id, _)| id.clone())
-            .collect();
-        let mut stopped = Vec::new();
-        for id in stale {
-            stopped.extend(pool.running.remove(&id));
-            pool.last_used.remove(&id);
-            pool.users.remove(&id);
-            log::record("app-stop", json!({ "app": id, "reason": "idle", "minutes": idle.as_secs() / 60 }));
+        let limit = idle_limit();
+        let stale: Vec<(String, Arc<Mutex<()>>)> = {
+            let mut pool = lock(&self.pool);
+            pool.collect();
+            let ids: Vec<String> = pool.running.keys().filter(|id| self.idle(&pool, id, limit)).cloned().collect();
+            ids.into_iter().map(|id| (id.clone(), Arc::clone(pool.starting.entry(id).or_default()))).collect()
+        };
+        for (id, gate) in stale {
+            // Held until the app has stopped, or a call arriving now starts a second one beside it.
+            let Ok(_starting) = gate.try_lock() else { continue };
+            let stopped = {
+                let mut pool = lock(&self.pool);
+                if !self.idle(&pool, &id, limit) {
+                    continue;
+                }
+                pool.last_used.remove(&id);
+                pool.users.remove(&id);
+                pool.running.remove(&id)
+            };
+            log::record("app-stop", json!({ "app": id, "reason": "idle", "minutes": limit.as_secs() / 60 }));
             self.list_changed |= self.settings.expose.iter().any(|e| e == &id);
+            // Stopping an app can take seconds: never while the pool lock is held.
+            drop(stopped);
         }
-        // Stopping an app can take seconds: never while the pool lock is held.
-        drop(pool);
-        drop(stopped);
+    }
+
+    fn idle(&self, pool: &Pool, id: &str, limit: Duration) -> bool {
+        pool.users.get(id).is_none_or(|users| users.iter().all(|client| self.settings.start_of(client, id) == "demand"))
+            && pool.last_used.get(id).is_some_and(|t| t.elapsed() >= limit)
+            && pool.running.get(id).is_some_and(|(_, s)| s.try_lock().is_ok())
     }
 
     pub fn running_apps(&self) -> Vec<String> {
