@@ -165,8 +165,28 @@ fn backup(path: &Path) -> Result<(), String> {
             target = path.with_file_name(format!("{name}.bak-{stamp}-{n}"));
         }
         fs::copy(path, target).map_err(|e| format!("{}: {e}", path.display()))?;
+        prune_backups(path, &format!("{name}.bak-"));
     }
     Ok(())
+}
+
+// Deletes files: only names that backup() itself writes, a time and perhaps a counter, may match.
+fn prune_backups(path: &Path, prefix: &str) {
+    let Some(Ok(entries)) = path.parent().map(fs::read_dir) else { return };
+    let mut old: Vec<(u128, u32, PathBuf)> = entries
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name();
+            let rest = name.to_str()?.strip_prefix(prefix)?;
+            let (stamp, n) = rest.split_once('-').unwrap_or((rest, "0"));
+            let ours = stamp.len() >= 13 && stamp.bytes().chain(n.bytes()).all(|b| b.is_ascii_digit());
+            ours.then(|| Some((stamp.parse().ok()?, n.parse().ok()?, e.path())))?
+        })
+        .collect();
+    old.sort();
+    for (_, _, file) in old.iter().rev().skip(3) {
+        let _ = fs::remove_file(file);
+    }
 }
 
 fn save(path: &Path, text: &str) -> Result<(), String> {
