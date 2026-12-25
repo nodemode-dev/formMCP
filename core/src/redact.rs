@@ -63,10 +63,14 @@ pub fn text(input: &str) -> (String, usize) {
     (out, found)
 }
 
+fn base64ish(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"+/=-_\r\n".contains(&b))
+}
+
 pub fn value(v: &mut Value) -> usize {
     match v {
         Value::String(s) => {
-            if s.len() > 8 * 1024 * 1024 {
+            if s.len() > 8 * 1024 * 1024 && base64ish(s) {
                 return 0;
             }
             let (clean, n) = text(s);
@@ -76,7 +80,8 @@ pub fn value(v: &mut Value) -> usize {
             n
         }
         Value::Array(items) => items.iter_mut().map(value).sum(),
-        Value::Object(map) => map.iter_mut().filter(|(k, _)| !matches!(k.as_str(), "blob" | "data")).map(|(_, v)| value(v)).sum(),
+        // Short values are scanned even if they look like base64: most keys do too.
+        Value::Object(map) => map.iter_mut().filter(|(k, v)| !(matches!(k.as_str(), "blob" | "data") && v.as_str().is_some_and(|s| s.len() >= 512 && base64ish(s)))).map(|(_, v)| value(v)).sum(),
         _ => 0,
     }
 }
