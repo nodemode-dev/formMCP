@@ -17,7 +17,7 @@ For every project, add it to your user account instead: in the formMCP window, p
 ```bash
 ./formmcp cli agents install                 # Claude Code, Codex, Cursor, Antigravity and Grok Build
 ./formmcp cli agents install codex,cursor    # some of them: claude, codex, cursor, antigravity, grok
-./formmcp cli agents status                  # connected, missing, not connected, taken by another server, or no client
+./formmcp cli agents status                  # connected, missing, not connected, taken by another server, unknown (Claude Code's answer could not be read), or no client
 ./formmcp cli agents remove
 ```
 
