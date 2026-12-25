@@ -19,7 +19,8 @@ A reliability release: keys, apps shared by several agents, and long calls.
 ### Fixed
 
 - A key you replaced while the system keychain was locked is the one that is used, also after the keychain is unlocked. Before, the old key came back.
-- Keys saved at the same moment by several FormMCP programs are all kept.
+- Keys saved at the same moment by several FormMCP programs are all kept, and settings you change while the keychain is asking a question stay as you set them.
+- A key you removed while the system keychain was locked stays removed after the keychain is unlocked.
 - The HTTP access token stays the same when its file cannot be read for a moment. Before, a new one was made and every agent set up with the old one was refused.
 - An app that two agents need at the same moment is started once, and an app that is shutting down is not started again beside itself.
 - An app is stopped as idle only when every agent that used it leaves it on demand. Before, one agent's setting could stop an app another agent wanted to keep.

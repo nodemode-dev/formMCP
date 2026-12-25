@@ -12,11 +12,13 @@ Last updated: 2026-12-14 · v0.17.0 FormPortal's apps folder honoured (formVFX #
 ## v0.18.2 · keys, app servers shared by several agents, and calls that can be stopped {#v0-18-2}
 
 ### keybox.rs, secrets.rs, mcp.rs · the newest key wins, and a key is read when its app starts
-- refers-to: core/src/keybox.rs :: turn, get, set, keep, delete, all · core/src/mcp.rs :: Gateway::new, Gateway::reload_settings · core/src/secrets.rs :: env_for, remember_all
+- refers-to: core/src/keybox.rs :: turn, get, set, keep, delete, all · core/src/mcp.rs :: Gateway::new, Gateway::reload_settings · core/src/secrets.rs :: set, remove, env_for, remember_all
 - kind: fix
 - logged: v0.18.2 · 2026-12-25
 
 `set` drops the file copy whenever the keychain takes a value, so a value in `secrets-private.json` is always newer than the keychain's: `get` uses it first and moves it back. The keychain is still asked before the move, so a computer without one does not write the file at every read. There is one formMCP for each agent, so every change, a move back included, holds `keys.lock` over all of them; `get` looks at the file before the keychain and once more in turn, because the other order can miss a value that is moved in between. The lock is held through a keychain question on purpose: another program that needs the same key would only ask the same question. A file that exists but cannot be read is an error for a save, never an empty list to write over.
+
+A key that is removed while the keychain refuses leaves an empty sealed value in the file, because an older one may still be in the keychain; the next `get` that reaches the keychain takes that one out and drops the empty value. `secrets.rs` reads the settings again after the keychain has answered, in turn: a keychain question can stay open for minutes, and saving the settings read before it put back whatever was changed in between, the names of other keys included.
 
 The gateway no longer reads every kept secret when it starts, which raised keychain questions while an agent was connecting. This replaces the last sentence of the encrypted file entry in v0.18.0 below. `env_for` remembers a value for `redact.rs` when it hands it to an app, so an exact value is hidden from the first start of its app in that process; the token shapes are always hidden. `redact check` still reads them all.
 

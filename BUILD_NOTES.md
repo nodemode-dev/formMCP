@@ -6,7 +6,7 @@ What was built, how it was checked, and the decisions behind it. Times are US Ea
 
 - What was built and why: core/HASHOUT_LOG.md, frontend/HASHOUT_LOG.md and src-tauri/HASHOUT_LOG.md, `#v0-18-2`. No new crate: libc, already used on macOS and in the lock file, is now used on every system but Windows.
 - Checked on Linux: `npm ci`, `npm audit`, `npm run build`, the demos' type checks, `cargo check --locked` of the whole workspace, `cargo test --locked` of the engine and the command line, the notices check, the family list check, and the em dash and emoji check.
-- Keys against a stand-in Secret Service on a private bus: replaced while it refuses and used after it works again, reads without writes, no keychain at all, a save during a move, ten saves at once.
+- Keys against a stand-in Secret Service on a private bus: replaced while it refuses and used after it works again, reads without writes, no keychain at all, a save during a move, a removal while it refuses, ten saves at once with all ten names in the settings.
 - Calls and app servers with stand-in apps, over stdio and HTTP: cancelling a running, a waiting and a starting call, an agent that is gone, sessions that end, six agents connecting at once, apps that ignore their closed input.
 - The window under Xvfb with WebKitGTK, in a throwaway home: Start, Apps, Clients (could not be read), Safety (a hook refused, then saved), the permission question (no answer, Not Now, Allow), Activity, its own HTTP server, demo 1, and closing it.
 - Not run: a real keychain on any system, the packaged app, `formmcp.bat`, Windows, macOS and Android. The three demos are not rebuilt.
