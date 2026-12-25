@@ -1,4 +1,5 @@
 use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::thread;
@@ -6,7 +7,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
-use crate::log;
+use crate::{log, programs};
 
 const DENY_EXIT: i32 = 2;
 const OUTPUT_LIMIT: usize = 64 * 1024;
@@ -62,6 +63,38 @@ pub fn split(line: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+pub fn quoted_path(word: &str) -> String {
+    if !word.contains(char::is_whitespace) || !Path::new(word).is_file() {
+        return word.to_string();
+    }
+    if word.contains('\'') { format!("\"{}\"", word.replace('\\', "\\\\").replace('"', "\\\"")) } else { format!("'{word}'") }
+}
+
+fn bare(word: &str) -> bool {
+    Path::new(word).parent().is_some_and(|dir| dir.as_os_str().is_empty())
+}
+
+fn program_file(word: &str) -> Option<PathBuf> {
+    if bare(word) {
+        let ending = [".exe", ".cmd", ".bat"].iter().find(|end| cfg!(windows) && word.to_ascii_lowercase().ends_with(*end));
+        return programs::find(&word[..word.len() - ending.map_or(0, |end| end.len())]);
+    }
+    let with_ending = PathBuf::from(format!("{word}{}", std::env::consts::EXE_SUFFIX));
+    [PathBuf::from(word), with_ending].into_iter().find(|path| programs::runnable(path))
+}
+
+pub fn startable(line: &str) -> Result<Vec<String>, String> {
+    let words = split(line)?;
+    let Some(program) = words.first() else { return Ok(words) };
+    if !bare(program) && !Path::new(program).is_absolute() {
+        return Err(format!("{program:?} is not a full path, and agents start formMCP from other folders, so the hook would not start; give the program's full path"));
+    }
+    if program_file(program).is_none() {
+        return Err(format!("there is no program {program:?} that can be started on this computer, so the hook would not start; give its full path, and put quotes around a path that holds a space"));
+    }
+    Ok(words)
+}
+
 pub fn shorten(v: &mut Value) {
     match v {
         Value::String(s) if s.len() > LONG_STRING => *s = format!("[{} bytes left out by formMCP]", s.len()),
@@ -80,7 +113,8 @@ struct Ran {
 fn run(line: &str, input: &Value) -> Result<Ran, String> {
     let words = split(line)?;
     let (program, args) = words.split_first().ok_or("the hook command is empty")?;
-    let mut child = Command::new(program).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| format!("could not start {program} ({e})"))?;
+    let exe = program_file(program).unwrap_or_else(|| PathBuf::from(program));
+    let mut child = Command::new(&exe).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| format!("could not start {program} ({e})"))?;
     let mut stdin = child.stdin.take().ok_or("no stdin for the hook")?;
     let text = input.to_string();
     thread::spawn(move || {

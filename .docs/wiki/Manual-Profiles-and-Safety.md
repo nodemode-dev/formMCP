@@ -40,7 +40,7 @@ Names that change how programs run (PATH and the like) are refused as secret nam
 ### Steps: refuse every call to one app's tool from a script
 
 1. Write a small program that reads the call as JSON and prints `{"decision":"deny","reason":"..."}` for that tool.
-2. Safety, Hooks, Before: the command that runs it. Save.
+2. Safety, Hooks, Before: the command that runs it. Save. Use a program's name, like `python3`, or its full path, and put quotes around a path that holds a space. A program that is not on this computer is refused, and the hook you had stays.
 3. A hook that cannot start, prints something that is not JSON, or takes longer than 10 seconds refuses the call, so test it first.
 
 ## Activity

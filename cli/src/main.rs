@@ -358,7 +358,7 @@ fn main() -> ExitCode {
             let mut saved = Settings::saved();
             let known = |id: Option<&String>| id.and_then(|i| family.get(i)).map(|a| a.id.clone()).ok_or_else(|| "name an app id; apps lists them".to_string());
             let a1 = args.get(1).map(String::as_str);
-            let rest = args.get(2..).map(|r| r.join(" ")).unwrap_or_default();
+            let rest = args.get(2..).map(|r| r.iter().map(|w| hooks::quoted_path(w)).collect::<Vec<_>>().join(" ")).unwrap_or_default();
             let result: Result<serde_json::Value, String> = match (command, a1) {
                 ("secret", Some("set")) => known(args.get(2)).and_then(|app| {
                     let name = args.get(3).cloned().ok_or("secret set <id> <NAME>, with the value on standard input")?;
@@ -397,7 +397,7 @@ fn main() -> ExitCode {
                 }
                 ("hook", Some(which @ ("before" | "after"))) if !rest.trim().is_empty() => {
                     let line = if rest.trim() == "off" { String::new() } else { rest.trim().to_string() };
-                    hooks::split(&line).and_then(|words| {
+                    hooks::startable(&line).and_then(|words| {
                         if which == "before" { saved.hooks.before = line.clone() } else { saved.hooks.after = line.clone() }
                         saved.save().map(|p| json!({ "hooks": saved.hooks, "words": words, "settings": p }))
                     })
