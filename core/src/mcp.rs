@@ -451,13 +451,20 @@ fn suggest_app(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     if task.is_empty() {
         return Err("task is required: what the person wants done, in their words".into());
     }
-    let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(3) as usize;
+    let limit = args.get("limit").and_then(Value::as_u64).filter(|n| *n > 0).unwrap_or(3).min(5) as usize;
     gateway.places.refresh();
     let running = gateway.running_labels();
-    let mut picks = suggest(&gateway.family, &gateway.places, &|id: &str| running.get(id).cloned(), &task, 5);
-    picks.retain(|p| !gateway.is_off(&p.id));
-    picks.truncate(limit);
-    let note = if picks.is_empty() { "No app matched the words of the task; call family_apps and choose by kind and summary." } else { "Best first. formMCP never installs: FormPortal installs and updates the Form apps." };
+    let label = |id: &str| running.get(id).cloned();
+    let mut on = gateway.family.clone();
+    on.apps.retain(|a| !gateway.is_off(&a.id));
+    let picks = suggest(&on, &gateway.places, &label, &task, limit);
+    let note = if !picks.is_empty() {
+        "Best first. formMCP never installs: FormPortal installs and updates the Form apps."
+    } else if !suggest(&gateway.family, &gateway.places, &label, &task, 1).is_empty() {
+        "Every app that fits the task is turned off for this agent in formMCP; the person can turn one on in formMCP's window."
+    } else {
+        "No app matched the words of the task; call family_apps and choose by kind and summary."
+    };
     Ok(json!({ "task": task, "apps": picks, "note": note }))
 }
 
