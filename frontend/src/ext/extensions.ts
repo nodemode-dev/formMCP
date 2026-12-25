@@ -736,6 +736,15 @@ export function mountExtensions(o: Options): void {
           }
           if (!r) throw new HostError(ERR.NOT_FOUND, `there is no extension ${req.id}`);
           say(`${AGENT_LABELS[req.client ?? ""] ?? req.client ?? "An agent"} runs ${r.name}: ${r.commands.find((c) => c.id === req.command)?.title ?? req.command}`);
+          if (r.state === "ready" && !host.isGranted(r)) {
+            const answer = host.ensureConsent(r).then((ok) => {
+              updateRows();
+              return ok;
+            });
+            const allowed = await Promise.race([answer, new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 25_000))]);
+            if (allowed === null) throw new HostError(ERR.PERMISSION, `The formMCP window is asking the person to allow ${r.name}. Make the call again once they have.`);
+            if (!allowed) throw new HostError(ERR.PERMISSION, `${r.name} was not allowed to run`);
+          }
           outcome = { result: (await runCommand(r, req.command, req.args ?? {})) ?? null };
         } catch (e) {
           const err = e as { code?: number; message?: string };
