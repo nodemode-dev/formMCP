@@ -511,7 +511,7 @@ fn app_tools(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     let named = |t: &Value| t.get("name").and_then(Value::as_str).unwrap_or_default().to_string();
     let shown: Vec<Value> = server.tools.iter().filter(|t| !settings.hides_tool(&client, &app.id, &named(t))).cloned().collect();
     let hidden: Vec<String> = server.tools.iter().map(named).filter(|n| settings.hides_tool(&client, &app.id, n)).collect();
-    Ok(json!({
+    let answer = json!({
         "app": app.id,
         "via": via,
         "server": server.server,
@@ -520,7 +520,16 @@ fn app_tools(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
         "tools": shown,
         "hidden": hidden,
         "offers": { "resources": server.offers("resources"), "prompts": server.offers("prompts") }
-    }))
+    });
+    Ok(marked(answer, server.tools_cut, &app))
+}
+
+fn marked(mut answer: Value, cut: bool, app: &App) -> Value {
+    if cut {
+        answer["truncated"] = json!(true);
+        answer["note"] = json!(format!("this list is not complete: {} kept sending more pages, or the same page again, so formMCP stopped asking", app.name));
+    }
+    answer
 }
 
 fn app_resources(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
@@ -530,9 +539,9 @@ fn app_resources(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     if !server.offers("resources") {
         return Ok(json!({ "app": app.id, "via": via, "count": 0, "resources": [], "templates": [], "note": format!("{} offers no resources", app.name) }));
     }
-    let resources = server.list_all("resources/list", "resources")?;
-    let templates = server.list_all("resources/templates/list", "resourceTemplates").unwrap_or_default();
-    Ok(json!({ "app": app.id, "via": via, "count": resources.len(), "resources": resources, "templates": templates }))
+    let (resources, cut) = server.list_all("resources/list", "resources")?;
+    let (templates, templates_cut) = server.list_all("resources/templates/list", "resourceTemplates").unwrap_or_default();
+    Ok(marked(json!({ "app": app.id, "via": via, "count": resources.len(), "resources": resources, "templates": templates }), cut || templates_cut, &app))
 }
 
 fn read_app_resource(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
@@ -560,8 +569,8 @@ fn app_prompts(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     if !server.offers("prompts") {
         return Ok(json!({ "app": app.id, "via": via, "count": 0, "prompts": [], "note": format!("{} offers no prompts", app.name) }));
     }
-    let prompts = server.list_all("prompts/list", "prompts")?;
-    Ok(json!({ "app": app.id, "via": via, "count": prompts.len(), "prompts": prompts }))
+    let (prompts, cut) = server.list_all("prompts/list", "prompts")?;
+    Ok(marked(json!({ "app": app.id, "via": via, "count": prompts.len(), "prompts": prompts }), cut, &app))
 }
 
 fn get_app_prompt(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {

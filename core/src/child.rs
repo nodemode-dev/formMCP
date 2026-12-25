@@ -1,4 +1,4 @@
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -14,6 +14,7 @@ use crate::CORE_VERSION;
 const PROTOCOL: &str = "2025-06-18";
 const STDERR_TAIL: usize = 20;
 const STOP_GRACE: Duration = Duration::from_secs(2);
+const PAGES_MAX: usize = 1000;
 
 pub fn start_timeout() -> Duration {
     Duration::from_secs(std::env::var("FORMMCP_START_TIMEOUT").ok().and_then(|v| v.parse().ok()).unwrap_or(120))
@@ -52,6 +53,7 @@ pub struct AppServer {
     pub capabilities: Value,
     pub instructions: Option<String>,
     pub tools: Vec<Value>,
+    pub tools_cut: bool,
     pub tools_changed: bool,
 }
 
@@ -93,7 +95,7 @@ impl AppServer {
                 }
             }
         });
-        let mut app = AppServer { process, stdin: Some(stdin), lines, stderr: tail, next_id: 1, server: Value::Null, capabilities: Value::Null, instructions: None, tools: Vec::new(), tools_changed: false };
+        let mut app = AppServer { process, stdin: Some(stdin), lines, stderr: tail, next_id: 1, server: Value::Null, capabilities: Value::Null, instructions: None, tools: Vec::new(), tools_cut: false, tools_changed: false };
         let init = app.request(
             "initialize",
             json!({ "protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": { "name": "formmcp", "title": "formMCP", "version": CORE_VERSION } }),
@@ -107,10 +109,11 @@ impl AppServer {
         Ok(app)
     }
 
-    pub fn list_all(&mut self, method: &str, key: &str) -> Result<Vec<Value>, String> {
+    pub fn list_all(&mut self, method: &str, key: &str) -> Result<(Vec<Value>, bool), String> {
         let mut found = Vec::new();
         let mut cursor: Option<String> = None;
-        for _ in 0..50 {
+        let mut seen = HashSet::new();
+        for _ in 0..PAGES_MAX {
             let params = match &cursor {
                 Some(c) => json!({ "cursor": c }),
                 None => json!({}),
@@ -118,11 +121,12 @@ impl AppServer {
             let page = self.request(method, params, call_timeout())?;
             found.extend(page.get(key).and_then(Value::as_array).cloned().unwrap_or_default());
             cursor = page.get("nextCursor").and_then(Value::as_str).map(str::to_string);
-            if cursor.is_none() {
+            let Some(next) = &cursor else { return Ok((found, false)) };
+            if !seen.insert(next.clone()) {
                 break;
             }
         }
-        Ok(found)
+        Ok((found, true))
     }
 
     pub fn offers(&self, capability: &str) -> bool {
@@ -130,7 +134,7 @@ impl AppServer {
     }
 
     pub fn load_tools(&mut self) -> Result<(), String> {
-        self.tools = self.list_all("tools/list", "tools")?;
+        (self.tools, self.tools_cut) = self.list_all("tools/list", "tools")?;
         self.tools_changed = false;
         Ok(())
     }
