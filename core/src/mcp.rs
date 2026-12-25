@@ -43,6 +43,30 @@ struct Pool {
     users: HashMap<String, HashSet<String>>,
 }
 
+impl Pool {
+    fn collect(&mut self) {
+        let ids: Vec<String> = self.pending.keys().cloned().collect();
+        for id in ids {
+            let done = match self.pending.get(&id).map(Receiver::try_recv) {
+                Some(Ok(done)) => Some(done),
+                Some(Err(mpsc::TryRecvError::Disconnected)) => None,
+                _ => continue,
+            };
+            self.pending.remove(&id);
+            match done {
+                Some(Ok((via, server))) => {
+                    self.last_used.insert(id.clone(), Instant::now());
+                    self.running.insert(id, (via, Arc::new(Mutex::new(server))));
+                }
+                Some(Err((error, true))) => {
+                    self.failed.insert(id, (Instant::now(), error));
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -223,7 +247,9 @@ impl Gateway {
     }
 
     fn running_labels(&self) -> HashMap<String, String> {
-        lock(&self.pool).running.iter().map(|(k, (v, _))| (k.clone(), v.clone())).collect()
+        let mut pool = lock(&self.pool);
+        pool.collect();
+        pool.running.iter().map(|(k, (v, _))| (k.clone(), v.clone())).collect()
     }
 
     pub fn start_early(&mut self) {
@@ -260,6 +286,7 @@ impl Gateway {
     pub fn sweep_idle(&mut self) {
         let idle = idle_limit();
         let mut pool = lock(&self.pool);
+        pool.collect();
         let stale: Vec<String> = pool
             .running
             .iter()
@@ -276,7 +303,9 @@ impl Gateway {
     }
 
     pub fn running_apps(&self) -> Vec<String> {
-        let mut ids: Vec<String> = lock(&self.pool).running.keys().cloned().collect();
+        let mut pool = lock(&self.pool);
+        pool.collect();
+        let mut ids: Vec<String> = pool.running.keys().cloned().collect();
         ids.sort();
         ids
     }
