@@ -23,8 +23,14 @@ pub fn record(event: &str, fields: Value) {
     if let Some(dir) = file.parent() {
         let _ = fs::create_dir_all(dir);
     }
-    if fs::metadata(&file).map(|m| m.len() > LIMIT).unwrap_or(false) {
-        let _ = fs::rename(&file, file.with_file_name("log.1.jsonl"));
+    let full = || fs::metadata(&file).map(|m| m.len() > LIMIT).unwrap_or(false);
+    if full() {
+        // Size is read again under the lock, or a second process renames the new file over the rolled one.
+        let turn = fs::File::create(file.with_file_name("log.lock"));
+        let _locked = turn.as_ref().map(|lock| lock.lock());
+        if full() {
+            let _ = fs::rename(&file, file.with_file_name("log.1.jsonl"));
+        }
     }
     let mut line = json!({ "t": now_ms(), "event": event, "pid": std::process::id() });
     if let (Some(base), Some(extra)) = (line.as_object_mut(), fields.as_object()) {
