@@ -260,7 +260,7 @@ fn handle(req: Request, state: &Mutex<State>, port: u16) -> Reply {
             };
             let initializing = messages.iter().any(|m| m.get("method").and_then(Value::as_str) == Some("initialize"));
             let mut gateway = {
-                let st = state.lock().unwrap_or_else(PoisonError::into_inner);
+                let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
                 let mut gateway = st.gateway.session();
                 if initializing {
                     gateway.set_session_client(param(&req.query, "client"));
@@ -268,7 +268,11 @@ fn handle(req: Request, state: &Mutex<State>, port: u16) -> Reply {
                     match &session {
                         None => return Reply::text(400, "Bad Request", "Mcp-Session-Id is required after initialize"),
                         Some(id) => match st.sessions.get(id).cloned() {
-                            Some(client) => gateway.client = client,
+                            Some(client) => {
+                                gateway.client = client;
+                                st.order.retain(|s| s != id);
+                                st.order.push_back(id.clone());
+                            }
                             None => return Reply::text(404, "Not Found", "this session is over; initialize again"),
                         },
                     }
