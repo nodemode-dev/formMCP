@@ -2,6 +2,7 @@ use std::process::ExitCode;
 
 use formmcp_core::clients::{self, Client, Launcher, CLIENTS};
 use formmcp_core::settings::{self, Settings};
+use formmcp_core::watch::Watch;
 use formmcp_core::{catalog, doctor, extensions, formportal_paths, hooks, http, mcp, redact, secrets, suggest, telemetry, toolcache, verify, Family, Places, CORE_VERSION};
 use serde_json::json;
 
@@ -88,7 +89,7 @@ fn extensions_command(command: &str, rest: &[String]) -> ExitCode {
             Some(Ok(v)) => v,
             Some(Err(e)) => return fail(format!("the args are not JSON ({e})")),
         };
-        return match extensions::request(id, name, &given, "cli") {
+        return match extensions::request(id, name, &given, "cli", &Watch::default()) {
             Ok(result) => {
                 print(&json!({ "id": id, "command": name, "result": result }));
                 ExitCode::SUCCESS

@@ -6,6 +6,7 @@ use regex::Regex;
 use serde_json::{json, Map, Value};
 
 use crate::settings;
+use crate::watch::{Watch, CANCELLED};
 use crate::CORE_VERSION;
 
 pub const API: &str = "1";
@@ -543,7 +544,7 @@ pub fn finish(rid: &str, outcome: &Value) -> Result<(), String> {
     write_atomic(&mailbox().join("results").join(format!("{rid}.json")), &outcome.to_string())
 }
 
-pub fn request(id: &str, command: &str, args: &Value, client: &str) -> Result<Value, String> {
+pub fn request(id: &str, command: &str, args: &Value, client: &str, watch: &Watch) -> Result<Value, String> {
     let ext = current().into_iter().find(|e| e.id == id).ok_or_else(|| format!("there is no extension {id:?} for {APP_NAME}; extensions_list has them"))?;
     if ext.state != "ready" {
         return Err(format!("{} is refused: {}", ext.name, ext.reason));
@@ -554,17 +555,17 @@ pub fn request(id: &str, command: &str, args: &Value, client: &str) -> Result<Va
     if !window_open() {
         return Err(format!("extension commands run in the {APP_NAME} window; open {APP_NAME} and ask again"));
     }
-    ask_window(id, &ext.name, command, args, client)
+    ask_window(id, &ext.name, command, args, client, watch)
 }
 
-pub fn window_command(command: &str, args: &Value, client: &str) -> Result<Value, String> {
+pub fn window_command(command: &str, args: &Value, client: &str, watch: &Watch) -> Result<Value, String> {
     if !window_open() {
         return Err(format!("this runs in the {APP_NAME} window; open {APP_NAME} and ask again"));
     }
-    ask_window(PRODUCT, APP_NAME, command, args, client)
+    ask_window(PRODUCT, APP_NAME, command, args, client, watch)
 }
 
-fn ask_window(id: &str, name: &str, command: &str, args: &Value, client: &str) -> Result<Value, String> {
+fn ask_window(id: &str, name: &str, command: &str, args: &Value, client: &str, watch: &Watch) -> Result<Value, String> {
     let rid = new_rid();
     write_atomic(&mailbox().join("requests").join(format!("{rid}.json")), &json!({ "rid": rid, "id": id, "command": command, "args": args, "client": client }).to_string())?;
     let result = mailbox().join("results").join(format!("{rid}.json"));
@@ -576,6 +577,10 @@ fn ask_window(id: &str, name: &str, command: &str, args: &Value, client: &str) -
                 Some(e) => Err(e.get("message").and_then(Value::as_str).unwrap_or("the extension failed").to_string()),
                 None => Ok(outcome.get("result").cloned().unwrap_or(Value::Null)),
             };
+        }
+        if watch.stopped() {
+            let _ = std::fs::remove_file(mailbox().join("requests").join(format!("{rid}.json")));
+            return Err(CANCELLED.into());
         }
         if started.elapsed() > ALIVE_FOR * 2 && !window_open() {
             let _ = std::fs::remove_file(mailbox().join("requests").join(format!("{rid}.json")));

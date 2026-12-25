@@ -712,14 +712,14 @@ fn call(gateway: &mut Gateway, name: &str, args: &Value) -> Result<Outcome, Stri
             let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::to_string).ok_or_else(|| format!("{key} is required"));
             let (id, command) = (text("id")?, text("command")?);
             let given = args.get("args").cloned().unwrap_or_else(|| json!({}));
-            extensions::request(&id, &command, &given, &gateway.client).map(|result| Outcome::Mine(json!({ "id": id, "command": command, "result": result })))
+            extensions::request(&id, &command, &given, &gateway.client, &gateway.watch).map(|result| Outcome::Mine(json!({ "id": id, "command": command, "result": result })))
         }
         "demo_open" => {
             let id = args.get("id").and_then(Value::as_str).ok_or("id is required: window, connect or safety")?;
             if !["window", "connect", "safety"].contains(&id) {
                 return Err(format!("there is no demo {id:?}; the demos are window, connect and safety"));
             }
-            extensions::window_command("demo.open", &json!({ "id": id }), &gateway.client).map(|result| Outcome::Mine(json!({ "opened": id, "result": result })))
+            extensions::window_command("demo.open", &json!({ "id": id }), &gateway.client, &gateway.watch).map(|result| Outcome::Mine(json!({ "opened": id, "result": result })))
         }
         other => match other.split_once(EXPOSED_SEPARATOR) {
             Some((id, tool)) if gateway.settings.expose.iter().any(|e| e == id) && !gateway.is_off(id) => {
@@ -859,6 +859,15 @@ pub fn serve(client: Option<&str>) -> io::Result<()> {
                 break;
             }
         }
+        drop(send);
+        // A script may close stdin and still read its answers: calls are stopped only when nobody reads them either.
+        while cfg!(unix) {
+            if unread() {
+                arriving.left("");
+                break;
+            }
+            thread::sleep(Duration::from_millis(500));
+        }
     });
     for line in lines {
         let reply = match line? {
@@ -904,6 +913,17 @@ fn read_line(calls: &Calls, line: &str) -> Line {
         }
         Err(_) => Line::Unreadable,
     }
+}
+
+#[cfg(unix)]
+fn unread() -> bool {
+    let mut out = libc::pollfd { fd: libc::STDOUT_FILENO, events: libc::POLLOUT, revents: 0 };
+    unsafe { libc::poll(&mut out, 1, 0) > 0 && out.revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL) != 0 }
+}
+
+#[cfg(not(unix))]
+fn unread() -> bool {
+    false
 }
 
 fn say(message: &Value) -> io::Result<()> {

@@ -63,6 +63,12 @@ impl Calls {
         watch
     }
 
+    pub fn left(&self, session: &str) {
+        for (_, watch) in self.open().iter().filter(|((asker, _), _)| asker == session) {
+            watch.stop.store(true, Ordering::SeqCst);
+        }
+    }
+
     pub fn answered(&self, session: &str, message: &Value, watch: &Watch) {
         let Some(id) = message.get("id") else { return };
         let key = (session.to_string(), id.to_string());

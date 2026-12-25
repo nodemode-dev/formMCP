@@ -247,6 +247,7 @@ fn handle(req: Request, state: &Mutex<State>, port: u16) -> Reply {
             let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
             if st.sessions.remove(&id).is_some() {
                 st.order.retain(|s| s != &id);
+                st.calls.left(&id);
                 Reply::empty(200, "OK")
             } else {
                 Reply::empty(404, "Not Found")
