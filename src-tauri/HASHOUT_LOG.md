@@ -2,11 +2,28 @@
 
 Living log for formMCP's desktop shell. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.18.1
+Current build version: v0.18.2
+Last updated: 2026-12-25 · v0.18.2 a hook whose program cannot be started is refused, and formmcp.bat waits for the window's interface server and stops it (#v0-18-2)
 Last updated: 2026-12-23 · v0.18.1 the browser's right-click menu hidden inside extension panels and in the demo windows (#v0-18-1)
 Last updated: 2026-12-21 · v0.18.0 the program answers `run mcp`, `mcp` and `--mcp` through the core's `run_from`, and `secret_set` says where the value is kept (../core/HASHOUT_LOG.md #v0-18-0)
 Last updated: 2026-12-16 · v0.17.1 no shell change
 Last updated: 2026-12-14 · v0.17.0 the undecorated window on Linux and Windows, the macOS menu from the command list, the engine command; 2026-12-11 · v0.16.1 no shell changes; v0.16.0 the descriptions name five programs, the AppImage uses the system's Wayland libraries, the interface size engine and the macOS View menu's zoom items, the AppImage's applications menu entry; 2026-11-30 · v0.15.1 no shell changes beyond the version; v0.15.0 the notices ship with the app, and small command changes that follow the core's fixes since v0.14.1 (see those commits); 2026-11-20 · v0.14.1 no shell changes; v0.14.0 no shell changes; v0.13.0 no shell changes; 2026-11-19 · v0.12.0 the descriptions name four programs; 2026-11-19 · v0.11.0 no shell changes; 2026-11-11 · v0.10.4 no shell changes; 2026-11-10 · v0.10.3 profile_import stores app ids; 2026-11-10 · v0.10.2 no shell changes; 2026-11-09 · v0.10.0 demo windows, the Help menu and the command list; 2026-11-07 · v0.9.1 no shell changes (Greg's README note on FormPortal updates); v0.9.0 the formext protocol and the extension commands; v0.8.4 no shell changes (demos 2 and 3 in demos/); v0.8.3 the macos-private-api feature; v0.8.2 the splash, the rounded card and the reveal; v0.8.1 no shell changes (real media in the demo); v0.8.0 no shell changes (the browser demo in demo/); 2026-11-04 · v0.7.8 no shell changes (README in the Form family template, Mackin's #6, merged with main); v0.7.7 no shell changes (README only); 2026-11-03 · v0.7.6 the bundle names the publisher and the licence; 2026-10-25 · the safety commands; profiles and start policies; HTTP inside the window, agents and tool switches; the window's commands; the shell, and `formmcp mcp` without a window
+
+## v0.18.2 · a hook that cannot start, and the Windows source launcher {#v0-18-2}
+
+### lib.rs · hook_set checks the program
+- refers-to: src/lib.rs :: hook_set · ../core/src/hooks.rs :: startable · ../core/HASHOUT_LOG.md#v0-18-2
+- kind: fix
+- logged: v0.18.2 · 2026-12-25
+
+Only a line that changed is checked. The panel saves both hooks with one button, and a hook saved by an older version, or whose program is on a drive that is away, must not stop the person from changing the other one.
+
+### formmcp.bat · the interface server is waited for and stopped
+- refers-to: ../formmcp.bat · ../formmcp :: stop · ../frontend/vite.config.ts :: strictPort
+- kind: fix
+- logged: v0.18.2 · 2026-12-25
+
+The shell script had both already. PowerShell starts the server because `start /b` gives no process id, and `taskkill /T` needs one to end npm together with the node it starts; a server that is left over keeps port 5620, and the next start fails on `strictPort`. The wait tries `localhost`, which Vite may answer on IPv6 only. Not run: written without a Windows computer.
 
 ## v0.18.1 · right-click never opens the browser's menu {#v0-18-1}
 

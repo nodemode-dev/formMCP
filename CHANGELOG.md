@@ -1,5 +1,45 @@
 # Changelog
 
+## v0.18.2 · 2026-12-25
+
+A reliability release: keys, apps shared by several agents, and long calls.
+
+### Added
+
+- An agent can stop a call that is running. FormMCP tells the app, and the agent's next request is answered at once. Before, the call ran to its end, for up to 15 minutes, and everything after it waited.
+- An agent connected over stdio that asks for progress gets the app's own progress notices while a long call runs.
+
+### Changed
+
+- An app's key is read from the keychain when that app starts, not each time an agent connects, so connecting an agent no longer raises keychain questions.
+- FormMCP tells an app to shut down and gives it a moment to save before it is stopped. Before, it was stopped at once.
+- FormMCP keeps the three newest backups of each agent's settings file and removes its own older ones.
+- `formmcp cli doctor` also checks installed apps that are reached through a checkout.
+
+### Fixed
+
+- A key you replaced while the system keychain was locked is the one that is used, also after the keychain is unlocked. Before, the old key came back.
+- Keys saved at the same moment by several FormMCP programs are all kept.
+- The HTTP access token stays the same when its file cannot be read for a moment. Before, a new one was made and every agent set up with the old one was refused.
+- An app that two agents need at the same moment is started once, and an app that is shutting down is not started again beside itself.
+- An app is stopped as idle only when every agent that used it leaves it on demand. Before, one agent's setting could stop an app another agent wanted to keep.
+- An app that is slow to stop no longer holds up other agents.
+- Apps started ahead with a session count as running.
+- When an agent quits or ends its session during a call, the app is told to stop. On Windows this works over HTTP only.
+- A hook whose program cannot be started is refused when you set it, with the reason, and the hook you had stays. Before, it was saved and every call was refused.
+- When an extension waits for your permission and nobody answers, the agent is told so after 25 seconds. Before, it waited five minutes. The question is asked once, however often the agent calls.
+- Secrets are also hidden when an app returns them in a field named data or blob.
+- Checkouts of FormAT, FormPDF, FormREC and FormVFX are found on Linux.
+- Long lists of an app's tools, resources and prompts are no longer cut without a word.
+- `suggest_app` gives as many apps as were asked for when some are turned off, and says so when every app that fits is turned off.
+- A request over HTTP that is larger than 8 MiB is answered with the reason and the limit.
+- The HTTP session that makes way for a new one is the one unused for longest, not the oldest.
+- Claude Code is recognised as connected when it words its answer differently. An answer FormMCP cannot read shows as Could not be read, and the entry is left alone.
+- Activity keeps every line when several FormMCP programs write at once, and a call the agent stopped reads cancelled.
+- From source on Windows, `formmcp.bat` waits for the window's interface server and stops it when the window closes.
+
+FormMCP's own ports are unchanged (the window on 5620, HTTP on 5625). The three demos are not rebuilt for this version.
+
 ## v0.18.1 · 2026-12-23
 
 A small fix release.
