@@ -180,12 +180,17 @@ pub fn set(service: &str, account: &str, value: &str) -> Result<Kept, String> {
 
 pub fn get(service: &str, account: &str) -> Result<Option<String>, Error> {
     let name = slot(service, account);
-    let found = match Entry::new(service, account).and_then(|e| e.get_password()) {
-        Ok(value) => Some(value),
-        Err(Error::NoEntry) => file_get(&name).inspect(|value| {
-            let _ = set(service, account, value);
-        }),
-        Err(refused) => Some(file_get(&name).ok_or(refused)?),
+    let held = Entry::new(service, account).and_then(|e| e.get_password());
+    // A value in the file is newer than the keychain's: set() drops the file copy whenever the keychain takes one.
+    let found = match (file_get(&name), held) {
+        (Some(value), Ok(_) | Err(Error::NoEntry)) => {
+            let _ = set(service, account, &value);
+            Some(value)
+        }
+        (Some(value), Err(_)) => Some(value),
+        (None, Ok(value)) => Some(value),
+        (None, Err(Error::NoEntry)) => None,
+        (None, Err(refused)) => return Err(refused),
     };
     note(&name, found.is_some());
     Ok(found)
