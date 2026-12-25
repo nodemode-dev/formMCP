@@ -13,6 +13,7 @@ use crate::CORE_VERSION;
 
 const PROTOCOL: &str = "2025-06-18";
 const STDERR_TAIL: usize = 20;
+const STOP_GRACE: Duration = Duration::from_secs(2);
 
 pub fn start_timeout() -> Duration {
     Duration::from_secs(std::env::var("FORMMCP_START_TIMEOUT").ok().and_then(|v| v.parse().ok()).unwrap_or(120))
@@ -43,7 +44,7 @@ pub fn portal_reason(text: &str) -> Option<String> {
 
 pub struct AppServer {
     process: Child,
-    stdin: ChildStdin,
+    stdin: Option<ChildStdin>,
     lines: Receiver<Value>,
     stderr: Arc<Mutex<VecDeque<String>>>,
     next_id: u64,
@@ -92,7 +93,7 @@ impl AppServer {
                 }
             }
         });
-        let mut app = AppServer { process, stdin, lines, stderr: tail, next_id: 1, server: Value::Null, capabilities: Value::Null, instructions: None, tools: Vec::new(), tools_changed: false };
+        let mut app = AppServer { process, stdin: Some(stdin), lines, stderr: tail, next_id: 1, server: Value::Null, capabilities: Value::Null, instructions: None, tools: Vec::new(), tools_changed: false };
         let init = app.request(
             "initialize",
             json!({ "protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": { "name": "formmcp", "title": "formMCP", "version": CORE_VERSION } }),
@@ -143,7 +144,8 @@ impl AppServer {
     }
 
     fn write(&mut self, message: &Value) -> Result<(), String> {
-        writeln!(self.stdin, "{message}").and_then(|_| self.stdin.flush()).map_err(|e| format!("the app's server stopped reading ({e}){}", self.detail()))
+        let Some(stdin) = self.stdin.as_mut() else { return Err("the app's server is closing".into()) };
+        writeln!(stdin, "{message}").and_then(|_| stdin.flush()).map_err(|e| format!("the app's server stopped reading ({e}){}", self.detail()))
     }
 
     fn detail(&self) -> String {
@@ -202,6 +204,11 @@ impl AppServer {
 
 impl Drop for AppServer {
     fn drop(&mut self) {
+        drop(self.stdin.take());
+        let deadline = Instant::now() + STOP_GRACE;
+        while self.alive() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(20));
+        }
         let _ = self.process.kill();
         let _ = self.process.wait();
     }
