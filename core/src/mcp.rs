@@ -54,7 +54,6 @@ impl Gateway {
                 (Settings::load(), Some(problem))
             }
         };
-        secrets::remember_all(&settings);
         Gateway { family, places, settings, client: "other".into(), transport: "stdio", forced_client: false, pool: Arc::default(), catalog_read: false, list_changed: false, settings_problem }
     }
 
@@ -93,9 +92,6 @@ impl Gateway {
             }
         };
         self.settings_problem = None;
-        if fresh.secrets != self.settings.secrets {
-            secrets::remember_all(&fresh);
-        }
         self.settings = fresh;
     }
 
