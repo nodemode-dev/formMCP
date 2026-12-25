@@ -293,13 +293,17 @@ impl Gateway {
             .filter(|(id, (_, s))| pool.users.get(*id).is_none_or(|users| users.iter().all(|client| self.settings.start_of(client, id) == "demand")) && pool.last_used.get(*id).is_some_and(|t| t.elapsed() >= idle) && s.try_lock().is_ok())
             .map(|(id, _)| id.clone())
             .collect();
+        let mut stopped = Vec::new();
         for id in stale {
-            pool.running.remove(&id);
+            stopped.extend(pool.running.remove(&id));
             pool.last_used.remove(&id);
             pool.users.remove(&id);
             log::record("app-stop", json!({ "app": id, "reason": "idle", "minutes": idle.as_secs() / 60 }));
             self.list_changed |= self.settings.expose.iter().any(|e| e == &id);
         }
+        // Stopping an app can take seconds: never while the pool lock is held.
+        drop(pool);
+        drop(stopped);
     }
 
     pub fn running_apps(&self) -> Vec<String> {
