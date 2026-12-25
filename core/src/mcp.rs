@@ -39,6 +39,7 @@ struct Pool {
     pending: HashMap<String, Receiver<Result<(String, AppServer), (String, bool)>>>,
     failed: HashMap<String, (Instant, String)>,
     last_used: HashMap<String, Instant>,
+    starting: HashMap<String, Arc<Mutex<()>>>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -172,6 +173,9 @@ impl Gateway {
         if let Some(problem) = &self.settings_problem {
             return Err(format!("formMCP does not use {} while its settings cannot be read: {problem}", app.name));
         }
+        // Always the app's gate before the pool lock, never the other way round.
+        let gate = Arc::clone(lock(&self.pool).starting.entry(app.id.clone()).or_default());
+        let _starting = lock(&gate);
         let early = {
             let mut pool = lock(&self.pool);
             let stale = pool.running.get(&app.id).is_some_and(|(_, s)| s.try_lock().is_ok_and(|mut s| !s.alive()));
@@ -228,7 +232,7 @@ impl Gateway {
         for app in self.family.apps.clone() {
             let known = {
                 let pool = lock(&self.pool);
-                pool.running.contains_key(&app.id) || pool.pending.contains_key(&app.id)
+                pool.running.contains_key(&app.id) || pool.pending.contains_key(&app.id) || pool.starting.get(&app.id).is_some_and(|g| g.try_lock().is_err())
             };
             if !app.mcp || self.is_off(&app.id) || known {
                 continue;

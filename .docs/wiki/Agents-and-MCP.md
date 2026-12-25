@@ -77,7 +77,7 @@ Press Start in the window's HTTP bar, or run `./formmcp cli serve` (`--port N`, 
 - the `Host` must be this computer at this port and an `Origin`, when sent, a page on this computer (DNS rebinding cannot reach it)
 - `initialize` returns an `Mcp-Session-Id`; later requests need it (400 without, 404 for an ended one); DELETE ends a session
 - notifications get 202; GET gets 405, because formMCP sends no server stream (so no list-changed notices over HTTP)
-- calls are answered one at a time, as on stdio; app servers started over HTTP are shared by all HTTP sessions and stop with the window or `serve`
+- sessions are answered side by side, calls to one app run one at a time, and an app two sessions need at once is started once; app servers started over HTTP are shared by all HTTP sessions and stop with the window or `serve`
 
 For Claude Code: `claude mcp add --scope user --transport http formmcp http://127.0.0.1:5625/mcp --header "Authorization: Bearer <token>"` (Copy setup gives this line with the token). Refused requests are written to the activity log with the reason.
 
