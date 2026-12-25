@@ -100,7 +100,7 @@ fn all(folder: &Path) -> Result<BTreeMap<String, String>, String> {
 }
 
 // One change at a time over every formMCP process, or two of them drop each other's keys.
-fn turn() -> (Option<fs::File>, MutexGuard<'static, ()>) {
+pub(crate) fn turn() -> (Option<fs::File>, MutexGuard<'static, ()>) {
     let here = FILE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let _ = fs::create_dir_all(folder());
     let everywhere = fs::File::create(folder().join(TURN)).ok().filter(|f| f.lock().is_ok());
@@ -202,6 +202,17 @@ pub fn get(service: &str, account: &str) -> Result<Option<String>, Error> {
     let held = Entry::new(service, account).and_then(|e| e.get_password());
     // A value in the file is newer than the keychain's: keep() drops the file copy whenever the keychain takes one.
     let found = match (filed, held) {
+        // An empty value: removed while the keychain refused, so an older one may still be in there.
+        (Some(value), held) if value.is_empty() => {
+            let gone = match held {
+                Ok(_) => Entry::new(service, account).and_then(|e| e.delete_credential()).is_ok(),
+                Err(e) => matches!(e, Error::NoEntry),
+            };
+            if gone {
+                let _ = file_drop(&name);
+            }
+            None
+        }
         (Some(value), Ok(_) | Err(Error::NoEntry)) => {
             let _ = keep(service, account, &value);
             Some(value)
@@ -218,12 +229,14 @@ pub fn get(service: &str, account: &str) -> Result<Option<String>, Error> {
 pub fn delete(service: &str, account: &str) -> Result<(), Error> {
     let _turn = turn();
     let name = slot(service, account);
-    let had = file_drop(&name).unwrap_or(false);
+    let said = |e: String| Error::PlatformFailure(e.into());
     match Entry::new(service, account).and_then(|e| e.delete_credential()) {
-        Err(e) if !had && !matches!(e, Error::NoEntry) => Err(e),
-        _ => {
-            note(&name, false);
-            Ok(())
+        Ok(()) | Err(Error::NoEntry) => {
+            file_drop(&name).map_err(said)?;
         }
+        Err(refused) if !all(&folder()).is_ok_and(|kept| kept.contains_key(&name)) => return Err(refused),
+        Err(_) => file_set(&name, "").map_err(said)?,
     }
+    note(&name, false);
+    Ok(())
 }

@@ -46,8 +46,11 @@ pub fn set(app: &str, name: &str, value: &str) -> Result<Kept, String> {
     if value.is_empty() || value.len() > LONGEST {
         return Err(format!("a secret is 1 to {LONGEST} bytes"));
     }
-    let mut settings = Settings::read()?;
+    Settings::read()?;
     let kept = keybox::set(SERVICE, &account(app, name), value)?;
+    // Read only now: the keychain may have asked the person, and other settings or names were saved meanwhile.
+    let _turn = keybox::turn();
+    let mut settings = Settings::read()?;
     let names = settings.secrets.entry(app.to_string()).or_default();
     if !names.iter().any(|n| n == name) {
         names.push(name.to_string());
@@ -59,8 +62,7 @@ pub fn set(app: &str, name: &str, value: &str) -> Result<Kept, String> {
 }
 
 pub fn remove(app: &str, name: &str) -> Result<(), String> {
-    let mut settings = Settings::read()?;
-    let listed = settings.secrets.get(app).is_some_and(|l| l.iter().any(|n| n == name));
+    let listed = Settings::read()?.secrets.get(app).is_some_and(|l| l.iter().any(|n| n == name));
     match keybox::delete(SERVICE, &account(app, name)) {
         Err(e) if listed => return Err(store_error(e)),
         _ => {}
@@ -68,6 +70,8 @@ pub fn remove(app: &str, name: &str) -> Result<(), String> {
     if !listed {
         return Err(format!("formMCP keeps no secret {name} for {app}"));
     }
+    let _turn = keybox::turn();
+    let mut settings = Settings::read()?;
     if let Some(list) = settings.secrets.get_mut(app) {
         list.retain(|n| n != name);
     }
