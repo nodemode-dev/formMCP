@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::io::{self, BufRead, Write};
-use std::sync::mpsc::{self, Receiver};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -8,12 +8,12 @@ use std::time::{Duration, Instant};
 use serde_json::{json, Value};
 
 use crate::catalog;
-use crate::child::{call_timeout, AppServer};
+use crate::child::{call_timeout, AppServer, STOP_CHECK};
 use crate::family::{App, Family};
 use crate::reach::{Places, Route};
 use crate::settings::{client_key, client_label, Settings};
 use crate::suggest::suggest;
-use crate::watch::{Calls, Tell, Watch};
+use crate::watch::{Calls, Tell, Watch, CANCELLED};
 use crate::{extensions, hooks, log, redact, secrets, telemetry, toolcache, verify};
 use crate::CORE_VERSION;
 
@@ -35,11 +35,12 @@ pub struct Gateway {
 }
 
 type Shared = Arc<Mutex<AppServer>>;
+type Started = Result<(String, AppServer), (String, bool)>;
 
 #[derive(Default)]
 struct Pool {
     running: HashMap<String, (String, Shared)>,
-    pending: HashMap<String, Receiver<Result<(String, AppServer), (String, bool)>>>,
+    pending: HashMap<String, Receiver<Started>>,
     failed: HashMap<String, (Instant, String)>,
     last_used: HashMap<String, Instant>,
     starting: HashMap<String, Arc<Mutex<()>>>,
@@ -225,11 +226,24 @@ impl Gateway {
             }
             pool.pending.remove(&app.id)
         };
-        let started = match early.and_then(|rx| rx.recv().ok()) {
-            Some(result) => result,
+        let coming = match early {
+            Some(coming) => coming,
             None => {
                 self.places.refresh();
-                start_app_server(app, &self.places, self.settings.start_of(&self.client, &app.id), &self.settings)
+                self.start_aside(app)
+            }
+        };
+        let started = loop {
+            match coming.recv_timeout(STOP_CHECK) {
+                Ok(result) => break result,
+                Err(RecvTimeoutError::Timeout) if !self.watch.stopped() => {}
+                Err(RecvTimeoutError::Timeout) => {
+                    let mut pool = lock(&self.pool);
+                    pool.users.entry(app.id.clone()).or_default().insert(self.client.clone());
+                    pool.pending.insert(app.id.clone(), coming);
+                    return Err(CANCELLED.into());
+                }
+                Err(RecvTimeoutError::Disconnected) => break Err((format!("{} did not start", app.name), false)),
             }
         };
         let mut pool = lock(&self.pool);
@@ -248,6 +262,16 @@ impl Gateway {
                 Err(error)
             }
         }
+    }
+
+    fn start_aside(&self, app: &App) -> Receiver<Started> {
+        let (send, receive) = mpsc::channel();
+        let (app, places, settings) = (app.clone(), self.places.clone(), self.settings.clone());
+        let policy = self.settings.start_of(&self.client, &app.id).to_string();
+        thread::spawn(move || {
+            let _ = send.send(start_app_server(&app, &places, &policy, &settings));
+        });
+        receive
     }
 
     fn running_labels(&self) -> HashMap<String, String> {

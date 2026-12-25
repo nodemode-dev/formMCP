@@ -44,7 +44,7 @@ On macOS, formMCP will not connect an agent while it runs from a disk image (a m
 
 formMCP has no consent step of its own for `call_app`: what it refuses is what the person turned off in its window. The app being called decides too. Every Form app asks the person in its own window before an outside agent changes anything, and to the app formMCP is an outside agent, so a changing call can come back refused, or wait for an answer, even though formMCP let it through. The refusal is the app's own message and is passed on unchanged. The person opens the app and answers its question, or sets the app's Outside agents choice (Ask, Allowed or Blocked) in the app's own settings; only the app's window can change it, and under Blocked the app refuses every time.
 
-An agent can stop a call (`notifications/cancelled`): formMCP tells the app, sends no answer for that call and goes on to the next one, and a call still waiting its turn is never sent. Whether work already begun stops is up to the app. Over stdio, an agent that asks for progress (`_meta.progressToken`) gets the app's progress notices while the call runs, with secrets hidden in their text.
+An agent can stop a call (`notifications/cancelled`): formMCP tells the app, sends no answer for that call and goes on to the next one, and a call still waiting its turn is never sent. An app that was still starting goes on starting, ready for the next call. Whether work already begun stops is up to the app. Over stdio, an agent that asks for progress (`_meta.progressToken`) gets the app's progress notices while the call runs, with secrets hidden in their text.
 
 ## Apps per agent, and single tools
 
