@@ -478,7 +478,7 @@ async function pollLog(): Promise<void> {
     if (events.length) {
       const atEnd = logList.scrollTop + logList.clientHeight >= logList.scrollHeight - 4;
       const items = events.map((e) => {
-        const li = el("li", `log-row${e.ok === false || e.event === "http-refused" || e.event === "telemetry" ? " is-fail" : ""}`);
+        const li = el("li", `log-row${(e.ok === false && !e.cancelled) || e.event === "http-refused" || e.event === "telemetry" ? " is-fail" : ""}`);
         li.append(el("time", "log-time", clock(e.t)), el("span", "log-text", describe(e)));
         return li;
       });
@@ -592,6 +592,7 @@ if (invoke) {
     const after = hookAfter.value.trim();
     const ok = (before === (safetyNow?.hooks.before ?? "") || (await safetyCall("hook_set", { which: "before", line: before }, ""))) && (await safetyCall("hook_set", { which: "after", line: after }, ""));
     if (ok) setText(safetyNote, before || after ? `Hooks saved: ${before ? "before each call" : ""}${before && after ? " and " : ""}${after ? "after each call" : ""}. A before hook that fails or times out refuses the call.` : "No hooks: calls run without them.");
+    else [hookBefore.value, hookAfter.value] = [before, after];
     hookReady();
   });
   traceAddress.addEventListener("input", () => {
