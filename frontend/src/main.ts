@@ -138,7 +138,7 @@ type HttpState = { running: boolean; port: number; address: string };
 type Snapshot = { source: string; apps: LiveApp[]; clients: ClientState[]; formportal: boolean; env_expose: boolean; http: HttpState; profiles: Profiles; engines_note?: string };
 type ToolRow = { name: string; description: string; read_only: boolean; on: boolean };
 type ToolList = { app: string; loaded: number | null; tools: ToolRow[] };
-type LogEvent = { t: number; event: string; client?: string; name?: string; app?: string | null; tool?: string | null; ok?: boolean; ms?: number; via?: string; error?: string; tools?: number; as?: string; transport?: string; port?: number; status?: number; reason?: string | null; minutes?: number; policy?: string; profile?: string | null; stage?: string; hook?: string; redacted?: number | null; verified?: string | null };
+type LogEvent = { t: number; event: string; client?: string; name?: string; app?: string | null; tool?: string | null; ok?: boolean; ms?: number; via?: string; error?: string; tools?: number; as?: string; transport?: string; port?: number; status?: number; reason?: string | null; minutes?: number; policy?: string; profile?: string | null; stage?: string; hook?: string; redacted?: number | null; verified?: string | null; cancelled?: boolean | null };
 type SecretRow = { app: string; name: string; stored: boolean; error: string | null };
 type Safety = { redact: boolean; verify: boolean; hooks: { before?: string; after?: string }; telemetry: string | null; secrets: SecretRow[]; checked: { app: string; version: string; files: number; at: number }[] };
 
@@ -467,7 +467,7 @@ function describe(e: LogEvent): string {
   if (e.event === "hook") return e.hook === "before" && e.ok ? `Before-call hook allowed ${e.app} · ${e.tool}` : `${e.hook === "after" ? "After" : "Before"}-call hook ${e.ok ? "ran" : e.error ? `failed: ${e.error}` : `refused ${e.app} · ${e.tool}${e.reason ? `: ${e.reason}` : ""}`}`;
   if (e.event === "telemetry") return `Tracing could not send: ${e.error ?? ""}`;
   const parts = [e.name ?? "call", e.app, e.tool].filter(Boolean).join(" · ");
-  return `${parts} · ${e.ok ? "ok" : "failed"} · ${e.ms ?? 0} ms${e.redacted ? ` · ${e.redacted} hidden` : ""}`;
+  return `${parts} · ${e.cancelled ? "cancelled" : e.ok ? "ok" : "failed"} · ${e.ms ?? 0} ms${e.redacted ? ` · ${e.redacted} hidden` : ""}`;
 }
 
 async function pollLog(): Promise<void> {
