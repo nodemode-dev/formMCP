@@ -76,6 +76,7 @@ Press Start in the window's HTTP bar, or run `./formmcp cli serve` (`--port N`, 
 - every request carries `Authorization: Bearer <token>`; the token is 64 hex characters in `http-token` in formMCP's folder (readable by you only), shown by `./formmcp cli http token` and Copy setup, and replaced by `./formmcp cli http rotate` or New token (the old one stops working at once)
 - the `Host` must be this computer at this port and an `Origin`, when sent, a page on this computer (DNS rebinding cannot reach it)
 - `initialize` returns an `Mcp-Session-Id`; later requests need it (400 without, 404 for an ended one); DELETE ends a session
+- one request holds at most 8 MiB; a larger one gets 413 with a JSON-RPC error that names the limit, and nothing is run (stdio has no such limit)
 - notifications get 202; GET gets 405, because formMCP sends no server stream (so no list-changed notices over HTTP)
 - sessions are answered side by side, calls to one app run one at a time, and an app two sessions need at once is started once; app servers started over HTTP are shared by all HTTP sessions and stop with the window or `serve`
 
