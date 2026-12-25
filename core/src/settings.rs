@@ -383,15 +383,22 @@ pub fn token() -> Result<String, String> {
             Ok(text) if text.trim().len() >= 32 => return Ok(text.trim().to_string()),
             Ok(_) => {}
             Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return first_token(&path),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                if let Some(first) = first_token(&path)? {
+                    return Ok(first);
+                }
+            }
             Err(e) => return Err(format!("the access token could not be read ({}: {e})", path.display())),
         }
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
+    if !path.exists() {
+        return Err(format!("the access token could not be read ({} leads to a file that is not there)", path.display()));
+    }
     rotate_token()
 }
 
-fn first_token(path: &Path) -> Result<String, String> {
+fn first_token(path: &Path) -> Result<Option<String>, String> {
     let fresh = new_token()?;
     let failed = |e: std::io::Error| format!("{}: {e}", path.display());
     if let Some(parent) = path.parent() {
@@ -402,8 +409,8 @@ fn first_token(path: &Path) -> Result<String, String> {
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
     match options.open(path) {
-        Ok(mut file) => std::io::Write::write_all(&mut file, format!("{fresh}\n").as_bytes()).map(|()| fresh).map_err(failed),
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => token(),
+        Ok(mut file) => std::io::Write::write_all(&mut file, format!("{fresh}\n").as_bytes()).map(|()| Some(fresh)).map_err(failed),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(None),
         Err(e) => Err(failed(e)),
     }
 }
