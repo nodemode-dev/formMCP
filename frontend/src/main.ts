@@ -133,7 +133,7 @@ type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 type LiveApp = { id: string; installed: boolean; reach: string | null; exposed: boolean; mcp: boolean; version: string; off_for: string[]; profile_off_for: string[]; start: string; hidden_tools: number; engine?: string };
 type ProfileRow = { name: string; apps_off: number; tools_off: number; starts: number; used_by: string[] };
 type Profiles = { list: ProfileRow[]; in_use: Record<string, string> };
-type ClientState = { client: string; state: "connected" | "missing" | "not-connected" | "taken" | "no-client"; program?: string | null; note: string | null };
+type ClientState = { client: string; state: "connected" | "missing" | "not-connected" | "taken" | "unknown" | "no-client"; program?: string | null; note: string | null };
 type HttpState = { running: boolean; port: number; address: string };
 type Snapshot = { source: string; apps: LiveApp[]; clients: ClientState[]; formportal: boolean; env_expose: boolean; http: HttpState; profiles: Profiles; engines_note?: string };
 type ToolRow = { name: string; description: string; read_only: boolean; on: boolean };
@@ -146,7 +146,7 @@ const invoke = watchInvoke((window as unknown as { __TAURI__?: { core?: { invoke
 const status = document.getElementById("status") as HTMLParagraphElement;
 const source = document.getElementById("source") as HTMLElement;
 const logList = document.getElementById("log") as HTMLOListElement;
-const LINK: Record<ClientState["state"], string> = { connected: "Connected", missing: "Not found", "not-connected": "Not connected", taken: "Another server uses the name", "no-client": "Not installed" };
+const LINK: Record<ClientState["state"], string> = { connected: "Connected", missing: "Not found", "not-connected": "Not connected", taken: "Another server uses the name", unknown: "Could not be read", "no-client": "Not installed" };
 const LOG_ROWS = 300;
 let logNext = 0;
 let lastSnapshot = 0;
@@ -175,7 +175,7 @@ function showClients(list: ClientState[]): void {
     const btn = card.querySelector<HTMLButtonElement>("[data-connect]");
     if (!btn) continue;
     setText(btn, c.state === "connected" ? "Disconnect" : "Connect");
-    btn.disabled = c.state === "taken" || c.state === "no-client";
+    btn.disabled = c.state === "taken" || c.state === "unknown" || c.state === "no-client";
     btn.title = c.note ?? "";
   }
   home.clients(list);
@@ -502,7 +502,7 @@ if (invoke) {
       try {
         const state = (await call("connect", { client, on })) as ClientState;
         showClients([state]);
-        setText(status, on ? `${LINK[state.state]}: ${client} starts formMCP from now on.` : `${client} no longer starts formMCP.`);
+        setText(status, state.state === "unknown" ? state.note ?? LINK.unknown : on ? `${LINK[state.state]}: ${client} starts formMCP from now on.` : `${client} no longer starts formMCP.`);
       } catch (e) {
         btn.disabled = false;
         setText(status, `Could not change ${client}: ${String(e)}`);

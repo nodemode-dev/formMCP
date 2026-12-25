@@ -283,6 +283,7 @@ export function mountHome(o: Options): Home {
     for (const c of clients.values()) {
       const name = o.names[c.client] ?? c.client;
       if (c.state === "missing") out.push({ key: `client:${c.client}`, title: name, text: c.program ? `It is set to start FormMCP from ${c.program}, which is no longer there.` : "It is set to start FormMCP from a place that is no longer there.", action: toClients });
+      if (c.state === "unknown") out.push({ key: `client:${c.client}`, title: name, text: c.note ?? "FormMCP cannot read what it says about its FormMCP entry.", action: toClients });
       if (c.state === "taken") out.push({ key: `client:${c.client}`, title: name, text: c.note ?? "Another MCP server uses FormMCP's name in its settings.", action: toClients });
     }
     if (last && !last.formportal && OS !== "android") out.push({ key: "formportal", title: "FormPortal", text: "It was not found on this computer. FormPortal installs the Form apps and starts their MCP servers." });
