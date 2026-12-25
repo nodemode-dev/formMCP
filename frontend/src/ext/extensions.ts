@@ -206,6 +206,7 @@ export function mountExtensions(o: Options): void {
   let loadedOnce = false;
   const rows = new Map<string, { li: HTMLLIElement; key: string }>();
   let consentQueue: Promise<void> = Promise.resolve();
+  const consentOpen = new Map<string, Promise<boolean>>();
   let dockFrame: Frame | null = null;
   let dialogFrame: Frame | null = null;
   let undoMark: { label: string; text: string } | null = null;
@@ -449,8 +450,12 @@ export function mountExtensions(o: Options): void {
     openFiles: (_ext, accept, multiple) => openFiles(accept, multiple),
     saveFile,
     consent: (ext) => {
+      const key = `${ext.id}@${ext.version}#${ext.permissions.join(",")}`;
+      const open = consentOpen.get(key);
+      if (open) return open;
       const answer = consentQueue.then(() => (host.isGranted(ext) ? true : consent(ext)));
-      consentQueue = answer.then(() => undefined);
+      consentOpen.set(key, answer);
+      consentQueue = answer.then(() => void consentOpen.delete(key));
       return answer;
     },
   });
