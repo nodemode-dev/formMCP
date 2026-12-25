@@ -71,6 +71,18 @@ impl Pool {
     }
 }
 
+impl Drop for Pool {
+    fn drop(&mut self) {
+        self.collect();
+        // Side by side: an agent waits about two seconds in all for formMCP to end, however many apps are open.
+        thread::scope(|scope| {
+            for (_, server) in self.running.drain() {
+                scope.spawn(move || drop(server));
+            }
+        });
+    }
+}
+
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }

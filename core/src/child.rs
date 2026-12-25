@@ -14,7 +14,7 @@ use crate::CORE_VERSION;
 
 const PROTOCOL: &str = "2025-06-18";
 const STDERR_TAIL: usize = 20;
-const STOP_GRACE: Duration = Duration::from_secs(2);
+const STOP_GRACE: Duration = Duration::from_millis(1500);
 pub const STOP_CHECK: Duration = Duration::from_millis(100);
 const PAGES_MAX: usize = 1000;
 
