@@ -67,7 +67,7 @@ A profile is a name for a set of apps off, tools off and start policies. Save on
 | `session` | in the background when an agent's session starts, so the first call does not wait | when the session ends |
 | `keep` | the first time an agent needs it | when the session ends (or, over HTTP, when the window or `serve` stops) |
 
-Set it on the card's start select or with `./formmcp cli start <id> demand|session|keep`. Over HTTP all sessions share the app servers, so `keep` holds an app across sessions.
+Set it on the card's start select or with `./formmcp cli start <id> demand|session|keep`. Over HTTP all sessions share the app servers, so `keep` holds an app across sessions: an app is stopped as idle only when every agent that has used it leaves it on `demand`.
 
 ## HTTP
 

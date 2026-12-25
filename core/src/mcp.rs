@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, BufRead, Write};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -40,6 +40,7 @@ struct Pool {
     failed: HashMap<String, (Instant, String)>,
     last_used: HashMap<String, Instant>,
     starting: HashMap<String, Arc<Mutex<()>>>,
+    users: HashMap<String, HashSet<String>>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -181,9 +182,11 @@ impl Gateway {
             let stale = pool.running.get(&app.id).is_some_and(|(_, s)| s.try_lock().is_ok_and(|mut s| !s.alive()));
             if stale {
                 pool.running.remove(&app.id);
+                pool.users.remove(&app.id);
             }
             if let Some(found) = pool.running.get(&app.id).cloned() {
                 pool.last_used.insert(app.id.clone(), Instant::now());
+                pool.users.entry(app.id.clone()).or_default().insert(self.client.clone());
                 return Ok(found);
             }
             if let Some((at, error)) = pool.failed.get(&app.id) {
@@ -207,6 +210,7 @@ impl Gateway {
                 pool.failed.remove(&app.id);
                 let found = pool.running.entry(app.id.clone()).or_insert_with(|| (via, Arc::new(Mutex::new(server)))).clone();
                 pool.last_used.insert(app.id.clone(), Instant::now());
+                pool.users.entry(app.id.clone()).or_default().insert(self.client.clone());
                 Ok(found)
             }
             Err((error, launched)) => {
@@ -247,7 +251,9 @@ impl Gateway {
             thread::spawn(move || {
                 let _ = send.send(start_app_server(&app, &places, "session", &settings));
             });
-            lock(&self.pool).pending.insert(id, receive);
+            let mut pool = lock(&self.pool);
+            pool.users.entry(id.clone()).or_default().insert(self.client.clone());
+            pool.pending.insert(id, receive);
         }
     }
 
@@ -257,12 +263,13 @@ impl Gateway {
         let stale: Vec<String> = pool
             .running
             .iter()
-            .filter(|(id, (_, s))| self.settings.start_of(&self.client, id) == "demand" && pool.last_used.get(*id).is_some_and(|t| t.elapsed() >= idle) && s.try_lock().is_ok())
+            .filter(|(id, (_, s))| pool.users.get(*id).is_none_or(|users| users.iter().all(|client| self.settings.start_of(client, id) == "demand")) && pool.last_used.get(*id).is_some_and(|t| t.elapsed() >= idle) && s.try_lock().is_ok())
             .map(|(id, _)| id.clone())
             .collect();
         for id in stale {
             pool.running.remove(&id);
             pool.last_used.remove(&id);
+            pool.users.remove(&id);
             log::record("app-stop", json!({ "app": id, "reason": "idle", "minutes": idle.as_secs() / 60 }));
             self.list_changed |= self.settings.expose.iter().any(|e| e == &id);
         }
