@@ -2,11 +2,62 @@
 
 Living log for `formmcp-core`, `formmcp-cli` and `setup/family.py`. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.18.1
+Current build version: v0.18.2
+Last updated: 2026-12-25 · v0.18.2 the newest key wins and is read when its app starts, one server for each app, calls that can be stopped, progress, and smaller fixes (#v0-18-2)
 Last updated: 2026-12-23 · v0.18.1 no core change (the browser's right-click menu: ../frontend/HASHOUT_LOG.md #v0-18-1)
 Last updated: 2026-12-21 · v0.18.0 doctor, FormPortal's reason, `run mcp` and `--check`, the encrypted fallback for secrets (#v0-18-0)
 Last updated: 2026-12-16 · v0.17.1 no core change (the Android shell's serving output and Vite 8.3.8: ../android/HASHOUT_LOG.md section 3, ../frontend/HASHOUT_LOG.md #vite-838)
 Last updated: 2026-12-14 · v0.17.0 FormPortal's apps folder honoured (formVFX #57), every public app and formMCP itself in the list with their suite fields, providers, the agent dock, window commands shared with Android, bundled FormSlot; 2026-12-11 · v0.16.1 no engine changes; v0.16.0 the finder knows Grok and every install line, claude started on Windows without unchecked cmd.exe words, Grok is the fifth agent; 2026-11-30 · v0.15.1 no engine changes beyond the version; v0.15.0 full third-party licence texts, a gone agent program and the disk image refusal (logged with their changes); 2026-11-20 · v0.14.1 no engine changes; v0.14.0 no engine changes; v0.13.0 Antigravity has its own switches and profiles; 2026-11-19 · v0.12.0 Antigravity is the fourth client, Claude Code is found on PATH, in the known install folders or on the shell's PATH, the tests reach only a stand-in for it; 2026-11-19 · v0.11.0 own answers sent once as text, a failed app start answered at once for 60 seconds, 120 seconds to start, one slow call no longer holds up every HTTP session, the catalogue can mark an app unreleased, hooks cover resource reads and prompts, suggest_app stems and weighs words, the family list generated from the family spec and the spec kept beside it, the list carries no registry version; 2026-11-11 · v0.10.4 Codex sections never found inside multi-line strings, an invalid config.toml refused, every Codex edit checked before it is saved, Cursor edits change only the formmcp entry's bytes, the plain-JSON reason in the Cursor status; 2026-11-10 · v0.10.3 imported profiles keyed by app id, launchers pass every argument, host files written whole with unique backups, comments after the Codex section kept, Cursor files with a byte order mark, hook commands keep Windows backslashes, an unreadable host file is refused, programs found by Windows extensions, ownership from the entry's command, Codex entries in any TOML form; 2026-11-10 · v0.10.2 the agent check no longer matches its own header, formmcp.bat branches run at run time; 2026-11-09 · v0.10.0 demo_open; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite (cli/tests, core/tests); 2026-10-25 · the file check against FormPortal's record; keychain secrets, redaction, the file check, hooks and tracing; profiles and start policies; HTTP, apps per agent, tool switches, resources and prompts; formMCP in the registry, never in its own list; skills out of formMCP; the activity log and Claude Code's user scope; the signed catalogue, suggest_app, always-expose, agents install; the gateway; the family list and the MCP server
+
+## v0.18.2 · keys, app servers shared by several agents, and calls that can be stopped {#v0-18-2}
+
+### keybox.rs, secrets.rs, mcp.rs · the newest key wins, and a key is read when its app starts
+- refers-to: core/src/keybox.rs :: turn, get, set, keep, delete, all · core/src/mcp.rs :: Gateway::new, Gateway::reload_settings · core/src/secrets.rs :: set, remove, env_for, remember_all
+- kind: fix
+- logged: v0.18.2 · 2026-12-25
+
+`set` drops the file copy whenever the keychain takes a value, so a value in `secrets-private.json` is always newer than the keychain's: `get` uses it first and moves it back. The keychain is still asked before the move, so a computer without one does not write the file at every read. There is one formMCP for each agent, so every change, a move back included, holds `keys.lock` over all of them; `get` looks at the file before the keychain and once more in turn, because the other order can miss a value that is moved in between. The lock is held through a keychain question on purpose: another program that needs the same key would only ask the same question. A file that exists but cannot be read is an error for a save, never an empty list to write over.
+
+A key that is removed while the keychain refuses leaves an empty sealed value in the file, because an older one may still be in the keychain; the next `get` that reaches the keychain takes that one out and drops the empty value. `secrets.rs` reads the settings again after the keychain has answered, in turn: a keychain question can stay open for minutes, and saving the settings read before it put back whatever was changed in between, the names of other keys included.
+
+The gateway no longer reads every kept secret when it starts, which raised keychain questions while an agent was connecting. This replaces the last sentence of the encrypted file entry in v0.18.0 below. `env_for` remembers a value for `redact.rs` when it hands it to an app, so an exact value is hidden from the first start of its app in that process; the token shapes are always hidden. `redact check` still reads them all.
+
+### settings.rs · the access token is replaced only when it holds nothing
+- refers-to: core/src/settings.rs :: token, first_token, rotate_token
+- kind: fix
+- logged: v0.18.2 · 2026-12-25
+
+A token that cannot be read is an error, because a new one locks out every agent that was set up with the old one. The first token is made with `create_new`, so of two programs starting together the second reads the first one's; the short retries are for a file that is still being written. A link whose target is missing is "not found" to a reader and "exists" to `create_new`, so that case is told apart after the retries.
+
+### mcp.rs, child.rs · one server for each app, whoever asks first, and an orderly end
+- refers-to: core/src/mcp.rs :: Pool (starting, users), Pool::collect, Pool::drop, Gateway::server, Gateway::start_aside, Gateway::start_early, Gateway::sweep_idle, Gateway::idle · core/src/child.rs :: STOP_GRACE, Drop for AppServer
+- kind: fix
+- logged: v0.18.2 · 2026-12-25
+
+Each app has a gate. The order is always the gate and then the pool lock; code that holds the pool lock may only try a gate, never wait for it. The gate is held while the app starts and while it is being stopped, so there is never a second server beside the first, and the pool lock is never held during either, so other apps and sessions go on. `start_early` looks and enters itself in `pending` under one pool lock for the same reason. `users` holds the agents that have used the running app or start it with their session; it is stopped as idle only when all of them leave it on demand. A server is told to end by closing its input. It then has 1.5 seconds, not two, because agents wait about two seconds for formMCP itself before they stop it, and for the same reason all open apps are closed side by side when a session ends.
+
+### watch.rs, mcp.rs, child.rs, http.rs, extensions.rs · calls that can be stopped, and progress
+- refers-to: core/src/watch.rs :: Watch, Calls (arrived, left, answered) · core/src/mcp.rs :: serve, unread, read_line, answer_watched, progress_to · core/src/child.rs :: AppServer::request, STOP_CHECK · core/src/http.rs :: handle · core/src/extensions.rs :: ask_window · core/Cargo.toml :: libc
+- kind: feature
+- logged: v0.18.2 · 2026-12-25
+
+stdin has its own thread, which only notes requests and cancellations; everything is still answered by one thread, in order, so nothing is written twice or out of turn. `Calls` is keyed by session and request id, the id as JSON, so 1 and "1" differ and an HTTP session cannot stop another's call. A stopped call gets no answer (the MCP rule), and one still in the queue is dropped without being sent. An app that is starting is left to finish, since the start may be shared. Progress is passed on with the agent's own token, and only for the running request, so a late notice of a stopped call is not told as progress of the next one; there is none over HTTP, which has no server stream.
+
+An agent that is gone counts as having stopped its calls. Over HTTP that is DELETE, not a closed connection, which MCP says is not a cancellation. Over stdio a closed stdin is not enough, because scripts write their requests, close the pipe and read on, so `unread` asks the system whether anyone still holds the other end of stdout. libc was already a dependency on macOS and is in the lock file through others. Windows has no such question for a pipe, so there a call runs to its end as before.
+
+### mcp.rs, child.rs · long lists, and how many apps suggest_app gives
+- refers-to: core/src/child.rs :: PAGES_MAX, list_all · core/src/mcp.rs :: marked, suggest_app
+- kind: fix
+- logged: v0.18.2 · 2026-12-25
+
+The protection against an app that sends the same page for ever is the set of cursors already seen; the page limit is only the last stop, so it went from 50 to 1000. A list cut by either is marked `truncated` instead of passing for whole. In `suggest_app` a limit of 0 means none was given, which is what models mean by it, and apps that are off are left out before the best are picked.
+
+### hooks.rs, clients.rs, http.rs, log.rs, doctor.rs, reach.rs, redact.rs · smaller ones
+- refers-to: core/src/hooks.rs :: startable, program_file, quoted_path · core/src/clients.rs :: claude_state, claude_line, Link::Unknown, prune_backups · core/src/http.rs :: Reply::too_large, read_out · core/src/log.rs :: record · core/src/doctor.rs :: run · core/src/reach.rs :: Places::checkout · core/src/redact.rs :: value, base64ish
+- kind: fix
+- logged: v0.18.2 · 2026-12-25
+
+A hook with a relative path is refused when it is set, because agents start formMCP from any folder; one that was saved before keeps running as it did. `claude mcp get` has no machine-readable form (seen with 2.1.358), so its lines are matched without regard to capitals, colour or bullets, and an answer that still cannot be read is `Unknown`, which Connect leaves alone, because writing over an entry nobody could read is worse than a card that says so. Backups are pruned by the exact shape of the name `backup` gives them, so a copy a person made stays. After a 413 the rest of the request is read and thrown away: closing with input unread resets the connection, and the answer is lost. The log's size is read again under `log.lock` before the rename. Doctor starts an app through its checkout when that is the route agents get, without the file check, which is for installs. Folder names in a dev root are matched without regard to case; the names in the family list stay as they are. Under `data` and `blob` only long base64 text is passed over; short values are looked at even when they could be base64, because most keys look like that too.
 
 ## v0.18.0 · doctor, FormPortal's reason, one MCP command and the encrypted fallback {#v0-18-0}
 

@@ -17,7 +17,7 @@ How changes are made to FormMCP: the rules in `CLAUDE.md`, the checks CI runs, a
 | HTTP | 127.0.0.1 only, token, Host and Origin checked on every request |
 | No emoji, no em dash in Markdown | anywhere |
 | Versions | `vX.Y.Z` with dots |
-| Commits | `nodemode-ai <mackin@nodemode.ai>`; no `Co-Authored-By:`, `Claude-Session:` or other attribution line; no "Generated with" in pull requests |
+| Commits | nodemode-ai's own work as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, under the contributor's own name and GitHub email; nobody else's commits are re-authored, re-signed, squashed or rebased; no `Co-Authored-By:`, `Claude-Session:` or other attribution line; no "Generated with" in pull requests |
 | Licences | every new dependency, binary, font or data file gets a `NOTICE.md` row first; `setup/notices.py --check` must pass |
 | Tests | live in the crates' tests folders (`core/tests/`, `cli/tests/`); write only the tests the family test plan names |
 
@@ -39,7 +39,7 @@ How changes are made to FormMCP: the rules in `CLAUDE.md`, the checks CI runs, a
 1. Branch from main: `feat/<topic>`, `fix/<topic>`, `docs/<topic>` or `chore/<topic>`.
 2. Make the change by hand; add the HASHOUT log entry.
 3. Run what CI runs: in `frontend/`, `npm run typecheck` and `npm run build`; at the root, `cargo test --locked -p formmcp-core -p formmcp-cli` and `python3 -I setup/notices.py --check`.
-4. Commit as nodemode-ai. The owner signs and pushes with `fpush` (or `formpr`), which opens the pull request.
+4. Commit under the identity the Commits row above gives. The owner signs and pushes the owner's own work with `fpush` (or `formpr`), which opens the pull request; a contributor opens one from a fork.
 5. The pull request merges into main with a merge commit when CI passes. Never squash, never rebase-merge.
 
 ## Related

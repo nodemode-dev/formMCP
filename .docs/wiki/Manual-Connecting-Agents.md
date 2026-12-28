@@ -12,6 +12,7 @@ There is one card each for Claude Code, Codex, Cursor, Antigravity and Grok Buil
 | Not connected | the agent is installed but FormMCP is not in its settings | Connect |
 | Not found | the agent's entry starts a FormMCP that was moved, deleted, or sat on a disk no longer attached; the card shows the path | Connect, which writes this copy in its place |
 | Another server uses the name | a server named formmcp that FormMCP did not write is already there | FormMCP leaves it alone; remove it in the agent's settings, then Connect |
+| Could not be read | Claude Code has a server named formmcp, but its answer about it is in words FormMCP does not know | FormMCP leaves it as it is; `claude mcp get formmcp` shows it |
 | Not installed | the agent program is not on this computer | the Claude Code card gives its install line; or install from the Agents panel |
 
 Connect copies the agent's settings file to a backup (`<name>.bak-<time>`) before it changes it, changes only FormMCP's entry, and refuses to touch a file that is not valid (TOML with errors, JSON with comments or trailing commas), saying why.

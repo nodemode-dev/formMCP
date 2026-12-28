@@ -2,11 +2,28 @@
 
 Living log for formMCP's window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.18.1
+Current build version: v0.18.2
+Last updated: 2026-12-25 · v0.18.2 one permission question at a time and 25 seconds for an agent, Could not be read, cancelled in Activity (#v0-18-2)
 Last updated: 2026-12-23 · v0.18.1 the browser's right-click menu only in text fields (#v0-18-1)
 Last updated: 2026-12-21 · v0.18.0 a side panel, a Start page and a page for each section, Settings as two joined panels, the menus from the keyboard (#v0-18-0)
 Last updated: 2026-12-16 · v0.17.1 Vite 8.3.8 (#vite-838)
 Last updated: 2026-12-14 · v0.17.0 one command list, the own titlebar and menu bar, the agent dock, providers and the assistant, the Android layouts; 2026-12-11 · v0.16.1 the Connecting agents line names the five agents; v0.16.0 a fifth client card, Grok, and cards that keep their names whole; 26 themes, FORM-DARK and FormMCP's accent in a Settings panel; the interface size engine, its Settings row and the zoom keys; the applications menu notice and switch; About shows the version; 2026-11-30 · v0.15.1 no window changes; v0.15.0 the Extensions menu takes the cap and the more-below hint, Licences in the footer, Not found with the path; 2026-11-20 · v0.14.1 no window changes; v0.14.0 no window changes; v0.13.0 FormVis's surfaces, text, borders, radii and shadows, Antigravity in the agent picker; 2026-11-19 · v0.12.0 a fourth client card, Antigravity, and four names under the title; 2026-11-19 · v0.11.0 the footer names the list's repository only; 2026-11-11 · v0.10.4 no window changes; 2026-11-10 · v0.10.3 no window changes; 2026-11-10 · v0.10.2 no window changes; 2026-11-09 · v0.10.1 app card overflow; v0.10.0 the demos inside the app; 2026-11-07 · v0.9.1 no window changes (Greg's README note on FormPortal updates); v0.9.0 the extension host; v0.8.4 no window changes (demos 2 and 3 in demos/); the splash page and the ready call; 2026-10-25 · the log names FormPortal's file check; the Safety panel; profiles and start selects; the HTTP bar, apps per agent and the Tools panel; no Skills filter or badge; clients, local state, switches and activity; the family list window
+
+## v0.18.2 · an unanswered permission question, and states the engine now has {#v0-18-2}
+
+### ext/extensions.ts · an agent does not wait for a person who is away
+- refers-to: frontend/src/ext/extensions.ts :: serveAgents, consent handler, consentOpen · ../core/src/extensions.rs :: WAIT
+- kind: fix
+- logged: v0.18.2 · 2026-12-25
+
+An agent's command for an extension that has not been allowed yet waits 25 seconds for the answer, less than most agents' own limit, and then fails with the words that the window is asking. The dialog stays open: the person's answer counts for the next call. Only this wait is short; a command that was allowed and is slow keeps the engine's five minutes. Agents call again while the dialog is open, so one question is shared by all who wait for it (`consentOpen`, by extension, version and permissions); without that each call would put one more dialog behind it, and Not Now would have to be pressed as many times.
+
+### main.ts, home.ts · could not be read, cancelled, and a refused hook
+- refers-to: frontend/src/main.ts :: ClientState, LINK, showClients, describe, pollLog, hookForm · frontend/src/home.ts :: wanted
+- kind: change
+- logged: v0.18.2 · 2026-12-25
+
+`unknown` is the engine's word for an answer from Claude Code that it cannot read (../core/HASHOUT_LOG.md#v0-18-2). Connect is off in that state, as it is for `taken`, because the entry may be a good one. A call the agent stopped reads cancelled in Activity and is not in the colour of a failure. The engine refuses a hook whose program cannot be started; the line stays in the field so it can be corrected, while the saved hook is the old one.
 
 ## v0.18.1 · right-click never opens the browser's menu {#v0-18-1}
 

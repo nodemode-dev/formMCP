@@ -1,6 +1,6 @@
 # Branching
 
-- `main` is always releasable. Work lands on `main` in small commits by `nodemode-ai <mackin@nodemode.ai>`, with no attribution trailers.
+- `main` is always releasable. Work lands on `main` in small commits, with no attribution trailers. nodemode-ai's own work is committed as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased.
 - Work branches are short-lived and named by intent: `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>`, each from `main` and back to `main` through a pull request.
 - Pull requests merge into `main` with a merge commit, through the owner's `fpush` (or `formpr`), once `ci.yml` passes. Never squash and never rebase-merge.
 - A release is a branch `compile_vX.Y.Z` that the owner's `formai-build` creates or moves to `main`'s head after the version bump commit; nobody pushes one by hand. CI runs on it, and formcompiler (nodemode-dev/formcompiler) builds it with `./build_app` and drafts the release `formMCP-vX.Y.Z` from it (its registry entry for FormMCP). This repository's CI builds nothing itself.

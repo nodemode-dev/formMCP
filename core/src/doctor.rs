@@ -34,7 +34,7 @@ pub struct Report {
 
 fn ask(id: &str, places: &Places, settings: &Settings, route: &Route) -> Result<usize, String> {
     let (program, args, dir) = route.command()?;
-    if !settings.verify_off {
+    if matches!(route, Route::Formportal { .. }) && !settings.verify_off {
         verify::check(&places.portal_root, id)?;
     }
     let env = secrets::env_for(settings, id)?;
@@ -51,8 +51,7 @@ pub fn run(family: &Family, places: &Places, settings: &Settings) -> Report {
             continue;
         }
         let route = match reach.route {
-            Some(route @ Route::Formportal { .. }) => route,
-            Some(_) => continue,
+            Some(route) => route,
             None => {
                 unreachable |= app.id != crate::family::SELF_ID;
                 continue;

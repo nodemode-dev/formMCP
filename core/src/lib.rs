@@ -24,6 +24,7 @@ pub mod suggest;
 pub mod telemetry;
 pub mod toolcache;
 pub mod verify;
+pub mod watch;
 pub mod window;
 
 pub use family::{App, Family, Source};

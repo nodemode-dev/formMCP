@@ -29,7 +29,7 @@ Open **Safety** in the side panel (or File, Safety). Everything here applies to 
 | Section | What it does |
 | --- | --- |
 | Secrets | choose the app, type the variable name (for example FORMMD_MCP_TOKEN) and the value, then **Keep**. The value goes into the system keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux); only the name is in FormMCP's settings. The app's server gets it as that environment variable when FormMCP starts it. Remove takes it out |
-| Protect: Hide secrets in results | replaces known secrets and token-shaped text in what apps send back, before an agent sees it. On by default. The activity log is always cleaned |
+| Protect: Hide secrets in results | replaces known secrets and token-shaped text in what apps send back, before an agent sees it. A secret you keep here is known once the app it belongs to has started. On by default. The activity log is always cleaned |
 | Protect: Check installed apps' files before they start | before starting an app FormPortal installed, compares its files with FormPortal's record (FormPortal 0.46.0 and later) or with what FormMCP recorded the first time it started that version. A changed install is refused, with the new, changed and gone files named. On by default |
 | Hooks | a Before command run before each app tool call, resource read or prompt, which can refuse it; an After command run after each call with the outcome |
 | Tracing | an OpenTelemetry collector address (for example http://127.0.0.1:4318); empty for off. Sends names and outcomes, never arguments |
@@ -40,7 +40,7 @@ Names that change how programs run (PATH and the like) are refused as secret nam
 ### Steps: refuse every call to one app's tool from a script
 
 1. Write a small program that reads the call as JSON and prints `{"decision":"deny","reason":"..."}` for that tool.
-2. Safety, Hooks, Before: the command that runs it. Save.
+2. Safety, Hooks, Before: the command that runs it. Save. Use a program's name, like `python3`, or its full path, and put quotes around a path that holds a space. A program that is not on this computer is refused, and the hook you had stays.
 3. A hook that cannot start, prints something that is not JSON, or takes longer than 10 seconds refuses the call, so test it first.
 
 ## Activity

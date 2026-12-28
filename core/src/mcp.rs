@@ -1,6 +1,6 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, BufRead, Write};
-use std::sync::mpsc::{self, Receiver};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -8,11 +8,12 @@ use std::time::{Duration, Instant};
 use serde_json::{json, Value};
 
 use crate::catalog;
-use crate::child::{call_timeout, AppServer};
+use crate::child::{call_timeout, AppServer, STOP_CHECK};
 use crate::family::{App, Family};
 use crate::reach::{Places, Route};
 use crate::settings::{client_key, client_label, Settings};
 use crate::suggest::suggest;
+use crate::watch::{Calls, Tell, Watch, CANCELLED};
 use crate::{extensions, hooks, log, redact, secrets, telemetry, toolcache, verify};
 use crate::CORE_VERSION;
 
@@ -29,16 +30,57 @@ pub struct Gateway {
     catalog_read: bool,
     list_changed: bool,
     settings_problem: Option<String>,
+    watch: Watch,
+    send: Option<Tell>,
 }
 
 type Shared = Arc<Mutex<AppServer>>;
+type Started = Result<(String, AppServer), (String, bool)>;
 
 #[derive(Default)]
 struct Pool {
     running: HashMap<String, (String, Shared)>,
-    pending: HashMap<String, Receiver<Result<(String, AppServer), (String, bool)>>>,
+    pending: HashMap<String, Receiver<Started>>,
     failed: HashMap<String, (Instant, String)>,
     last_used: HashMap<String, Instant>,
+    starting: HashMap<String, Arc<Mutex<()>>>,
+    users: HashMap<String, HashSet<String>>,
+}
+
+impl Pool {
+    fn collect(&mut self) {
+        let ids: Vec<String> = self.pending.keys().cloned().collect();
+        for id in ids {
+            let done = match self.pending.get(&id).map(Receiver::try_recv) {
+                Some(Ok(done)) => Some(done),
+                Some(Err(mpsc::TryRecvError::Disconnected)) => None,
+                _ => continue,
+            };
+            self.pending.remove(&id);
+            match done {
+                Some(Ok((via, server))) => {
+                    self.last_used.insert(id.clone(), Instant::now());
+                    self.running.insert(id, (via, Arc::new(Mutex::new(server))));
+                }
+                Some(Err((error, true))) => {
+                    self.failed.insert(id, (Instant::now(), error));
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+impl Drop for Pool {
+    fn drop(&mut self) {
+        self.collect();
+        // Side by side: an agent waits about two seconds in all for formMCP to end, however many apps are open.
+        thread::scope(|scope| {
+            for (_, server) in self.running.drain() {
+                scope.spawn(move || drop(server));
+            }
+        });
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -54,12 +96,11 @@ impl Gateway {
                 (Settings::load(), Some(problem))
             }
         };
-        secrets::remember_all(&settings);
-        Gateway { family, places, settings, client: "other".into(), transport: "stdio", forced_client: false, pool: Arc::default(), catalog_read: false, list_changed: false, settings_problem }
+        Gateway { family, places, settings, client: "other".into(), transport: "stdio", forced_client: false, pool: Arc::default(), catalog_read: false, list_changed: false, settings_problem, watch: Watch::default(), send: None }
     }
 
     pub fn session(&self) -> Gateway {
-        Gateway { family: self.family.clone(), places: self.places.clone(), settings: self.settings.clone(), client: self.client.clone(), transport: self.transport, forced_client: self.forced_client, pool: Arc::clone(&self.pool), catalog_read: self.catalog_read, list_changed: false, settings_problem: self.settings_problem.clone() }
+        Gateway { family: self.family.clone(), places: self.places.clone(), settings: self.settings.clone(), client: self.client.clone(), transport: self.transport, forced_client: self.forced_client, pool: Arc::clone(&self.pool), catalog_read: self.catalog_read, list_changed: false, settings_problem: self.settings_problem.clone(), watch: Watch::default(), send: self.send.clone() }
     }
 
     pub fn absorb(&mut self, used: Gateway) {
@@ -93,9 +134,6 @@ impl Gateway {
             }
         };
         self.settings_problem = None;
-        if fresh.secrets != self.settings.secrets {
-            secrets::remember_all(&fresh);
-        }
         self.settings = fresh;
     }
 
@@ -124,6 +162,7 @@ impl Gateway {
 
     fn exposed_tools(&mut self) -> Vec<Value> {
         self.ensure_catalog();
+        let watch = self.watch.clone();
         let mut out = Vec::new();
         for id in self.settings.expose.clone() {
             let Some(app) = self.family.get(&id).cloned() else { continue };
@@ -133,7 +172,7 @@ impl Gateway {
             let started = self.server(&app).map(|(_, s)| {
                 let mut s = lock(&s);
                 if s.tools_changed {
-                    let _ = s.load_tools();
+                    let _ = s.load_tools(&watch);
                 }
                 s.tools.clone()
             });
@@ -176,14 +215,19 @@ impl Gateway {
         if let Some(problem) = &self.settings_problem {
             return Err(format!("formMCP does not use {} while its settings cannot be read: {problem}", app.name));
         }
+        // Always the app's gate before the pool lock, never the other way round.
+        let gate = Arc::clone(lock(&self.pool).starting.entry(app.id.clone()).or_default());
+        let _starting = lock(&gate);
         let early = {
             let mut pool = lock(&self.pool);
             let stale = pool.running.get(&app.id).is_some_and(|(_, s)| s.try_lock().is_ok_and(|mut s| !s.alive()));
             if stale {
                 pool.running.remove(&app.id);
+                pool.users.remove(&app.id);
             }
             if let Some(found) = pool.running.get(&app.id).cloned() {
                 pool.last_used.insert(app.id.clone(), Instant::now());
+                pool.users.entry(app.id.clone()).or_default().insert(self.client.clone());
                 return Ok(found);
             }
             if let Some((at, error)) = pool.failed.get(&app.id) {
@@ -194,11 +238,24 @@ impl Gateway {
             }
             pool.pending.remove(&app.id)
         };
-        let started = match early.and_then(|rx| rx.recv().ok()) {
-            Some(result) => result,
+        let coming = match early {
+            Some(coming) => coming,
             None => {
                 self.places.refresh();
-                start_app_server(app, &self.places, self.settings.start_of(&self.client, &app.id), &self.settings)
+                self.start_aside(app)
+            }
+        };
+        let started = loop {
+            match coming.recv_timeout(STOP_CHECK) {
+                Ok(result) => break result,
+                Err(RecvTimeoutError::Timeout) if !self.watch.stopped() => {}
+                Err(RecvTimeoutError::Timeout) => {
+                    let mut pool = lock(&self.pool);
+                    pool.users.entry(app.id.clone()).or_default().insert(self.client.clone());
+                    pool.pending.insert(app.id.clone(), coming);
+                    return Err(CANCELLED.into());
+                }
+                Err(RecvTimeoutError::Disconnected) => break Err((format!("{} did not start", app.name), false)),
             }
         };
         let mut pool = lock(&self.pool);
@@ -207,6 +264,7 @@ impl Gateway {
                 pool.failed.remove(&app.id);
                 let found = pool.running.entry(app.id.clone()).or_insert_with(|| (via, Arc::new(Mutex::new(server)))).clone();
                 pool.last_used.insert(app.id.clone(), Instant::now());
+                pool.users.entry(app.id.clone()).or_default().insert(self.client.clone());
                 Ok(found)
             }
             Err((error, launched)) => {
@@ -218,8 +276,20 @@ impl Gateway {
         }
     }
 
+    fn start_aside(&self, app: &App) -> Receiver<Started> {
+        let (send, receive) = mpsc::channel();
+        let (app, places, settings) = (app.clone(), self.places.clone(), self.settings.clone());
+        let policy = self.settings.start_of(&self.client, &app.id).to_string();
+        thread::spawn(move || {
+            let _ = send.send(start_app_server(&app, &places, &policy, &settings));
+        });
+        receive
+    }
+
     fn running_labels(&self) -> HashMap<String, String> {
-        lock(&self.pool).running.iter().map(|(k, (v, _))| (k.clone(), v.clone())).collect()
+        let mut pool = lock(&self.pool);
+        pool.collect();
+        pool.running.iter().map(|(k, (v, _))| (k.clone(), v.clone())).collect()
     }
 
     pub fn start_early(&mut self) {
@@ -230,11 +300,7 @@ impl Gateway {
         self.ensure_catalog();
         self.places.refresh();
         for app in self.family.apps.clone() {
-            let known = {
-                let pool = lock(&self.pool);
-                pool.running.contains_key(&app.id) || pool.pending.contains_key(&app.id)
-            };
-            if !app.mcp || self.is_off(&app.id) || known {
+            if !app.mcp || self.is_off(&app.id) {
                 continue;
             }
             if self.settings.start_of(&self.client, &app.id) != "session" || self.places.reach(&app).route.is_none() {
@@ -243,33 +309,58 @@ impl Gateway {
             let (send, receive) = mpsc::channel();
             let places = self.places.clone();
             let settings = self.settings.clone();
-            let id = app.id.clone();
+            {
+                // Looked up and entered under one lock, or two agents connecting together start the app twice.
+                let mut pool = lock(&self.pool);
+                pool.users.entry(app.id.clone()).or_default().insert(self.client.clone());
+                if pool.running.contains_key(&app.id) || pool.pending.contains_key(&app.id) || pool.starting.get(&app.id).is_some_and(|g| g.try_lock().is_err()) {
+                    continue;
+                }
+                pool.pending.insert(app.id.clone(), receive);
+            }
             thread::spawn(move || {
                 let _ = send.send(start_app_server(&app, &places, "session", &settings));
             });
-            lock(&self.pool).pending.insert(id, receive);
         }
     }
 
     pub fn sweep_idle(&mut self) {
-        let idle = idle_limit();
-        let mut pool = lock(&self.pool);
-        let stale: Vec<String> = pool
-            .running
-            .iter()
-            .filter(|(id, (_, s))| self.settings.start_of(&self.client, id) == "demand" && pool.last_used.get(*id).is_some_and(|t| t.elapsed() >= idle) && s.try_lock().is_ok())
-            .map(|(id, _)| id.clone())
-            .collect();
-        for id in stale {
-            pool.running.remove(&id);
-            pool.last_used.remove(&id);
-            log::record("app-stop", json!({ "app": id, "reason": "idle", "minutes": idle.as_secs() / 60 }));
+        let limit = idle_limit();
+        let stale: Vec<(String, Arc<Mutex<()>>)> = {
+            let mut pool = lock(&self.pool);
+            pool.collect();
+            let ids: Vec<String> = pool.running.keys().filter(|id| self.idle(&pool, id, limit)).cloned().collect();
+            ids.into_iter().map(|id| (id.clone(), Arc::clone(pool.starting.entry(id).or_default()))).collect()
+        };
+        for (id, gate) in stale {
+            // Held until the app has stopped, or a call arriving now starts a second one beside it.
+            let Ok(_starting) = gate.try_lock() else { continue };
+            let stopped = {
+                let mut pool = lock(&self.pool);
+                if !self.idle(&pool, &id, limit) {
+                    continue;
+                }
+                pool.last_used.remove(&id);
+                pool.users.remove(&id);
+                pool.running.remove(&id)
+            };
+            log::record("app-stop", json!({ "app": id, "reason": "idle", "minutes": limit.as_secs() / 60 }));
             self.list_changed |= self.settings.expose.iter().any(|e| e == &id);
+            // Stopping an app can take seconds: never while the pool lock is held.
+            drop(stopped);
         }
     }
 
+    fn idle(&self, pool: &Pool, id: &str, limit: Duration) -> bool {
+        pool.users.get(id).is_none_or(|users| users.iter().all(|client| self.settings.start_of(client, id) == "demand"))
+            && pool.last_used.get(id).is_some_and(|t| t.elapsed() >= limit)
+            && pool.running.get(id).is_some_and(|(_, s)| s.try_lock().is_ok())
+    }
+
     pub fn running_apps(&self) -> Vec<String> {
-        let mut ids: Vec<String> = lock(&self.pool).running.keys().cloned().collect();
+        let mut pool = lock(&self.pool);
+        pool.collect();
+        let mut ids: Vec<String> = pool.running.keys().cloned().collect();
         ids.sort();
         ids
     }
@@ -411,13 +502,20 @@ fn suggest_app(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     if task.is_empty() {
         return Err("task is required: what the person wants done, in their words".into());
     }
-    let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(3) as usize;
+    let limit = args.get("limit").and_then(Value::as_u64).filter(|n| *n > 0).unwrap_or(3).min(5) as usize;
     gateway.places.refresh();
     let running = gateway.running_labels();
-    let mut picks = suggest(&gateway.family, &gateway.places, &|id: &str| running.get(id).cloned(), &task, 5);
-    picks.retain(|p| !gateway.is_off(&p.id));
-    picks.truncate(limit);
-    let note = if picks.is_empty() { "No app matched the words of the task; call family_apps and choose by kind and summary." } else { "Best first. formMCP never installs: FormPortal installs and updates the Form apps." };
+    let label = |id: &str| running.get(id).cloned();
+    let mut on = gateway.family.clone();
+    on.apps.retain(|a| !gateway.is_off(&a.id));
+    let picks = suggest(&on, &gateway.places, &label, &task, limit);
+    let note = if !picks.is_empty() {
+        "Best first. formMCP never installs: FormPortal installs and updates the Form apps."
+    } else if !suggest(&gateway.family, &gateway.places, &label, &task, 1).is_empty() {
+        "Every app that fits the task is turned off for this agent in formMCP; the person can turn one on in formMCP's window."
+    } else {
+        "No app matched the words of the task; call family_apps and choose by kind and summary."
+    };
     Ok(json!({ "task": task, "apps": picks, "note": note }))
 }
 
@@ -458,13 +556,13 @@ fn app_tools(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     let (via, server) = gateway.server(&app)?;
     let mut server = lock(&server);
     if refresh || server.tools_changed {
-        server.load_tools()?;
+        server.load_tools(&gateway.watch)?;
         toolcache::remember(&app.id, &server.server, &server.tools);
     }
     let named = |t: &Value| t.get("name").and_then(Value::as_str).unwrap_or_default().to_string();
     let shown: Vec<Value> = server.tools.iter().filter(|t| !settings.hides_tool(&client, &app.id, &named(t))).cloned().collect();
     let hidden: Vec<String> = server.tools.iter().map(named).filter(|n| settings.hides_tool(&client, &app.id, n)).collect();
-    Ok(json!({
+    let answer = json!({
         "app": app.id,
         "via": via,
         "server": server.server,
@@ -473,7 +571,16 @@ fn app_tools(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
         "tools": shown,
         "hidden": hidden,
         "offers": { "resources": server.offers("resources"), "prompts": server.offers("prompts") }
-    }))
+    });
+    Ok(marked(answer, server.tools_cut, &app))
+}
+
+fn marked(mut answer: Value, cut: bool, app: &App) -> Value {
+    if cut {
+        answer["truncated"] = json!(true);
+        answer["note"] = json!(format!("this list is not complete: {} kept sending more pages, or the same page again, so formMCP stopped asking", app.name));
+    }
+    answer
 }
 
 fn app_resources(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
@@ -483,9 +590,9 @@ fn app_resources(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     if !server.offers("resources") {
         return Ok(json!({ "app": app.id, "via": via, "count": 0, "resources": [], "templates": [], "note": format!("{} offers no resources", app.name) }));
     }
-    let resources = server.list_all("resources/list", "resources")?;
-    let templates = server.list_all("resources/templates/list", "resourceTemplates").unwrap_or_default();
-    Ok(json!({ "app": app.id, "via": via, "count": resources.len(), "resources": resources, "templates": templates }))
+    let (resources, cut) = server.list_all("resources/list", "resources", &gateway.watch)?;
+    let (templates, templates_cut) = server.list_all("resources/templates/list", "resourceTemplates", &gateway.watch).unwrap_or_default();
+    Ok(marked(json!({ "app": app.id, "via": via, "count": resources.len(), "resources": resources, "templates": templates }), cut || templates_cut, &app))
 }
 
 fn read_app_resource(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
@@ -495,11 +602,11 @@ fn read_app_resource(gateway: &mut Gateway, args: &Value) -> Result<Value, Strin
         return Err("uri is required: one from app_resources".into());
     }
     let name = app.name.clone();
-    let read = hooked(gateway, &app, "read_app_resource", ("uri", &uri), &json!({ "uri": uri }), |server| {
+    let read = hooked(gateway, &app, "read_app_resource", ("uri", &uri), &json!({ "uri": uri }), |server, watch| {
         if !server.offers("resources") {
             return Err(format!("{name} offers no resources"));
         }
-        server.request("resources/read", json!({ "uri": uri }), call_timeout())
+        server.request("resources/read", json!({ "uri": uri }), call_timeout(), watch)
     })?;
     let contents: Vec<Value> = read.get("contents").and_then(Value::as_array).cloned().unwrap_or_default();
     let blocks: Vec<Value> = contents.into_iter().map(|c| json!({ "type": "resource", "resource": c })).collect();
@@ -513,8 +620,8 @@ fn app_prompts(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     if !server.offers("prompts") {
         return Ok(json!({ "app": app.id, "via": via, "count": 0, "prompts": [], "note": format!("{} offers no prompts", app.name) }));
     }
-    let prompts = server.list_all("prompts/list", "prompts")?;
-    Ok(json!({ "app": app.id, "via": via, "count": prompts.len(), "prompts": prompts }))
+    let (prompts, cut) = server.list_all("prompts/list", "prompts", &gateway.watch)?;
+    Ok(marked(json!({ "app": app.id, "via": via, "count": prompts.len(), "prompts": prompts }), cut, &app))
 }
 
 fn get_app_prompt(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
@@ -526,11 +633,11 @@ fn get_app_prompt(gateway: &mut Gateway, args: &Value) -> Result<Value, String> 
     let arguments = args.get("arguments").cloned().unwrap_or_else(|| json!({}));
     let label = app.name.clone();
     let request = json!({ "name": name, "arguments": arguments });
-    let filled = hooked(gateway, &app, "get_app_prompt", ("prompt", &name), &arguments, |server| {
+    let filled = hooked(gateway, &app, "get_app_prompt", ("prompt", &name), &arguments, |server, watch| {
         if !server.offers("prompts") {
             return Err(format!("{label} offers no prompts"));
         }
-        server.request("prompts/get", request, call_timeout())
+        server.request("prompts/get", request, call_timeout(), watch)
     })?;
     Ok(json!({ "app": app.id, "prompt": name, "description": filled.get("description"), "messages": filled.get("messages") }))
 }
@@ -546,10 +653,10 @@ fn call_app(gateway: &mut Gateway, args: &Value) -> Result<Value, String> {
     }
     let arguments = args.get("arguments").cloned().unwrap_or_else(|| json!({}));
     let request = json!({ "name": tool, "arguments": arguments });
-    hooked(gateway, &app, "call_app", ("tool", &tool), &arguments, |server| server.request("tools/call", request, call_timeout()))
+    hooked(gateway, &app, "call_app", ("tool", &tool), &arguments, |server, watch| server.request("tools/call", request, call_timeout(), watch))
 }
 
-fn hooked(gateway: &mut Gateway, app: &App, call: &str, subject: (&str, &str), arguments: &Value, run: impl FnOnce(&mut AppServer) -> Result<Value, String>) -> Result<Value, String> {
+fn hooked(gateway: &mut Gateway, app: &App, call: &str, subject: (&str, &str), arguments: &Value, run: impl FnOnce(&mut AppServer, &Watch) -> Result<Value, String>) -> Result<Value, String> {
     let exposed = gateway.settings.expose.iter().any(|e| e == &app.id);
     let hook_set = gateway.settings.hooks.clone();
     let event = |kind: &str| {
@@ -566,7 +673,7 @@ fn hooked(gateway: &mut Gateway, app: &App, call: &str, subject: (&str, &str), a
     let started = Instant::now();
     let (_, server) = gateway.server(app)?;
     let mut server = lock(&server);
-    let result = run(&mut server);
+    let result = run(&mut server, &gateway.watch);
     if exposed && server.tools_changed {
         gateway.list_changed = true;
     }
@@ -605,14 +712,14 @@ fn call(gateway: &mut Gateway, name: &str, args: &Value) -> Result<Outcome, Stri
             let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::to_string).ok_or_else(|| format!("{key} is required"));
             let (id, command) = (text("id")?, text("command")?);
             let given = args.get("args").cloned().unwrap_or_else(|| json!({}));
-            extensions::request(&id, &command, &given, &gateway.client).map(|result| Outcome::Mine(json!({ "id": id, "command": command, "result": result })))
+            extensions::request(&id, &command, &given, &gateway.client, &gateway.watch).map(|result| Outcome::Mine(json!({ "id": id, "command": command, "result": result })))
         }
         "demo_open" => {
             let id = args.get("id").and_then(Value::as_str).ok_or("id is required: window, connect or safety")?;
             if !["window", "connect", "safety"].contains(&id) {
                 return Err(format!("there is no demo {id:?}; the demos are window, connect and safety"));
             }
-            extensions::window_command("demo.open", &json!({ "id": id }), &gateway.client).map(|result| Outcome::Mine(json!({ "opened": id, "result": result })))
+            extensions::window_command("demo.open", &json!({ "id": id }), &gateway.client, &gateway.watch).map(|result| Outcome::Mine(json!({ "opened": id, "result": result })))
         }
         other => match other.split_once(EXPOSED_SEPARATOR) {
             Some((id, tool)) if gateway.settings.expose.iter().any(|e| e == id) && !gateway.is_off(id) => {
@@ -623,7 +730,30 @@ fn call(gateway: &mut Gateway, name: &str, args: &Value) -> Result<Outcome, Stri
     }
 }
 
-pub fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
+fn progress_to(gateway: &Gateway, params: &Value) -> Option<Tell> {
+    let send = gateway.send.clone()?;
+    let token = params.pointer("/_meta/progressToken").filter(|t| t.is_string() || t.is_number())?.clone();
+    let hide = !gateway.settings.redact_off;
+    Some(Arc::new(move |said: &Value| {
+        let mut told = json!({ "progressToken": token, "progress": said["progress"] });
+        if let Some(total) = said.get("total").filter(|t| t.is_number()) {
+            told["total"] = total.clone();
+        }
+        if let Some(message) = said.get("message").and_then(Value::as_str) {
+            told["message"] = json!(if hide { redact::text(message).0 } else { message.to_string() });
+        }
+        send(&json!({ "jsonrpc": "2.0", "method": "notifications/progress", "params": told }));
+    }))
+}
+
+pub fn answer_watched(gateway: &mut Gateway, calls: &Calls, session: &str, msg: &Value, watch: &Watch) -> Option<Value> {
+    gateway.watch = watch.clone();
+    let reply = if watch.stopped() { None } else { answer(gateway, msg) };
+    calls.answered(session, msg, watch);
+    reply.filter(|_| !watch.stopped())
+}
+
+fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
     let id = msg.get("id").cloned()?;
     let method = msg.get("method").and_then(Value::as_str).unwrap_or_default();
     gateway.reload_settings();
@@ -657,6 +787,7 @@ pub fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
             let args = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
             let started = std::time::Instant::now();
             let wall = std::time::SystemTime::now();
+            gateway.watch = gateway.watch.with(progress_to(gateway, &params));
             let mut answer = match call(gateway, name, &args) {
                 Ok(Outcome::Passed(result)) => result,
                 Ok(Outcome::Mine(v)) => {
@@ -675,7 +806,7 @@ pub fn answer(gateway: &mut Gateway, msg: &Value) -> Option<Value> {
             };
             let ok = !answer.get("isError").and_then(Value::as_bool).unwrap_or(false);
             let ms = started.elapsed().as_millis() as u64;
-            log::record("call", json!({ "name": name, "app": app, "tool": tool, "ok": ok, "ms": ms, "as": gateway.client, "transport": gateway.transport, "redacted": (redacted > 0).then_some(redacted) }));
+            log::record("call", json!({ "name": name, "app": app, "tool": tool, "ok": ok, "ms": ms, "as": gateway.client, "transport": gateway.transport, "redacted": (redacted > 0).then_some(redacted), "cancelled": gateway.watch.stopped().then_some(true) }));
             let mut attributes = vec![("formmcp.tool", name.to_string()), ("formmcp.client", gateway.client.clone()), ("formmcp.transport", gateway.transport.to_string())];
             attributes.extend(app.map(|a| ("formmcp.app", a)));
             attributes.extend(tool.map(|t| ("formmcp.app_tool", t)));
@@ -714,31 +845,89 @@ pub fn serve(client: Option<&str>) -> io::Result<()> {
     if let Some(name) = client {
         gateway.force_client(name);
     }
-    let stdin = io::stdin();
-    let mut out = io::stdout().lock();
-    for raw in stdin.lock().split(b'\n') {
-        let raw = raw?;
-        let line = String::from_utf8_lossy(&raw);
-        if line.trim().is_empty() {
-            continue;
+    gateway.send = Some(Arc::new(|message: &Value| {
+        let _ = say(message);
+    }));
+    let calls = Calls::default();
+    let arriving = calls.clone();
+    let (send, lines) = mpsc::channel();
+    thread::spawn(move || {
+        for raw in io::stdin().lock().split(b'\n') {
+            let line = raw.map(|raw| read_line(&arriving, &String::from_utf8_lossy(&raw)));
+            let last = line.is_err();
+            if send.send(line).is_err() || last {
+                break;
+            }
         }
-        let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(Value::Array(batch)) => {
-                let replies: Vec<Value> = batch.iter().filter_map(|m| answer(&mut gateway, m)).collect();
+        drop(send);
+        // A script may close stdin and still read its answers: calls are stopped only when nobody reads them either.
+        while cfg!(unix) {
+            if unread() {
+                arriving.left("");
+                break;
+            }
+            thread::sleep(Duration::from_millis(500));
+        }
+    });
+    for line in lines {
+        let reply = match line? {
+            Line::Blank => None,
+            Line::Unreadable => Some(json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32700, "message": "Parse error" } })),
+            Line::One(msg, watch) => answer_watched(&mut gateway, &calls, "", &msg, &watch),
+            Line::Batch(batch) => {
+                let replies: Vec<Value> = batch.iter().filter_map(|(m, watch)| answer_watched(&mut gateway, &calls, "", m, watch)).collect();
                 if replies.is_empty() { None } else { Some(Value::Array(replies)) }
             }
-            Ok(msg) => answer(&mut gateway, &msg),
-            Err(_) => Some(json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32700, "message": "Parse error" } })),
         };
         if let Some(reply) = reply {
-            writeln!(out, "{reply}")?;
-            out.flush()?;
+            say(&reply)?;
         }
         if gateway.take_list_changed() {
-            writeln!(out, "{}", json!({ "jsonrpc": "2.0", "method": "notifications/tools/list_changed" }))?;
-            out.flush()?;
+            say(&json!({ "jsonrpc": "2.0", "method": "notifications/tools/list_changed" }))?;
         }
     }
     telemetry::flush(Duration::from_secs(5));
     Ok(())
+}
+
+enum Line {
+    Blank,
+    Unreadable,
+    One(Value, Watch),
+    Batch(Vec<(Value, Watch)>),
+}
+
+fn read_line(calls: &Calls, line: &str) -> Line {
+    if line.trim().is_empty() {
+        return Line::Blank;
+    }
+    let watched = |msg: Value| {
+        let watch = calls.arrived("", &msg);
+        (msg, watch)
+    };
+    match serde_json::from_str(line) {
+        Ok(Value::Array(batch)) => Line::Batch(batch.into_iter().map(watched).collect()),
+        Ok(msg) => {
+            let (msg, watch) = watched(msg);
+            Line::One(msg, watch)
+        }
+        Err(_) => Line::Unreadable,
+    }
+}
+
+#[cfg(unix)]
+fn unread() -> bool {
+    let mut out = libc::pollfd { fd: libc::STDOUT_FILENO, events: libc::POLLOUT, revents: 0 };
+    unsafe { libc::poll(&mut out, 1, 0) > 0 && out.revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL) != 0 }
+}
+
+#[cfg(not(unix))]
+fn unread() -> bool {
+    false
+}
+
+fn say(message: &Value) -> io::Result<()> {
+    let mut out = io::stdout().lock();
+    writeln!(out, "{message}")?;
+    out.flush()
 }

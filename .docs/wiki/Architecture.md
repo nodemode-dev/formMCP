@@ -59,7 +59,7 @@ From v0.17.0 the window's commands are one table, `core/src/window.rs` (`call`, 
 1. An agent starts `formmcp mcp` (stdio) or calls `/mcp` on 127.0.0.1:5625 with the token.
 2. `mcp.rs` reads the settings again, resolves the agent and its profile, and answers formMCP's own tools from the list and the catalogue.
 3. For `app_tools` or `call_app`, `reach.rs` finds the app's route; the file check (`verify.rs`) runs for a FormPortal install; secrets go in as environment variables; the before hook may refuse.
-4. `child.rs` starts or reuses the app's server over stdio and passes the call through; the answer comes back unchanged except for hidden secrets (`redact.rs`).
+4. `child.rs` starts or reuses the app's server over stdio and passes the call through; the answer comes back unchanged except for hidden secrets (`redact.rs`). Requests are answered one at a time, in order; a thread of its own reads stdin, so a cancellation is seen while a call runs. `watch.rs` keeps each open request by session and id and carries its cancellation to the app and the app's progress back.
 5. `log.rs` appends the event to `log.jsonl`; the window's Activity panel shows it.
 
 The page is built once from the same list. The body stays hidden (`html.booting`) until `main.ts` has created every row and filled the counts, then the class is removed: the first frame is the final layout, on the theme's ground colour, with no flash. The filter chips toggle `hidden` on the existing rows and rewrite one count line; nothing is rebuilt. Every `z-index` comes from `layers.css` and every colour, space and radius from `tokens.css` (the Form family tokens, with formMCP's orange and violet accents).

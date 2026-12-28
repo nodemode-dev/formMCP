@@ -133,12 +133,12 @@ type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 type LiveApp = { id: string; installed: boolean; reach: string | null; exposed: boolean; mcp: boolean; version: string; off_for: string[]; profile_off_for: string[]; start: string; hidden_tools: number; engine?: string };
 type ProfileRow = { name: string; apps_off: number; tools_off: number; starts: number; used_by: string[] };
 type Profiles = { list: ProfileRow[]; in_use: Record<string, string> };
-type ClientState = { client: string; state: "connected" | "missing" | "not-connected" | "taken" | "no-client"; program?: string | null; note: string | null };
+type ClientState = { client: string; state: "connected" | "missing" | "not-connected" | "taken" | "unknown" | "no-client"; program?: string | null; note: string | null };
 type HttpState = { running: boolean; port: number; address: string };
 type Snapshot = { source: string; apps: LiveApp[]; clients: ClientState[]; formportal: boolean; env_expose: boolean; http: HttpState; profiles: Profiles; engines_note?: string };
 type ToolRow = { name: string; description: string; read_only: boolean; on: boolean };
 type ToolList = { app: string; loaded: number | null; tools: ToolRow[] };
-type LogEvent = { t: number; event: string; client?: string; name?: string; app?: string | null; tool?: string | null; ok?: boolean; ms?: number; via?: string; error?: string; tools?: number; as?: string; transport?: string; port?: number; status?: number; reason?: string | null; minutes?: number; policy?: string; profile?: string | null; stage?: string; hook?: string; redacted?: number | null; verified?: string | null };
+type LogEvent = { t: number; event: string; client?: string; name?: string; app?: string | null; tool?: string | null; ok?: boolean; ms?: number; via?: string; error?: string; tools?: number; as?: string; transport?: string; port?: number; status?: number; reason?: string | null; minutes?: number; policy?: string; profile?: string | null; stage?: string; hook?: string; redacted?: number | null; verified?: string | null; cancelled?: boolean | null };
 type SecretRow = { app: string; name: string; stored: boolean; error: string | null };
 type Safety = { redact: boolean; verify: boolean; hooks: { before?: string; after?: string }; telemetry: string | null; secrets: SecretRow[]; checked: { app: string; version: string; files: number; at: number }[] };
 
@@ -146,7 +146,7 @@ const invoke = watchInvoke((window as unknown as { __TAURI__?: { core?: { invoke
 const status = document.getElementById("status") as HTMLParagraphElement;
 const source = document.getElementById("source") as HTMLElement;
 const logList = document.getElementById("log") as HTMLOListElement;
-const LINK: Record<ClientState["state"], string> = { connected: "Connected", missing: "Not found", "not-connected": "Not connected", taken: "Another server uses the name", "no-client": "Not installed" };
+const LINK: Record<ClientState["state"], string> = { connected: "Connected", missing: "Not found", "not-connected": "Not connected", taken: "Another server uses the name", unknown: "Could not be read", "no-client": "Not installed" };
 const LOG_ROWS = 300;
 let logNext = 0;
 let lastSnapshot = 0;
@@ -175,7 +175,7 @@ function showClients(list: ClientState[]): void {
     const btn = card.querySelector<HTMLButtonElement>("[data-connect]");
     if (!btn) continue;
     setText(btn, c.state === "connected" ? "Disconnect" : "Connect");
-    btn.disabled = c.state === "taken" || c.state === "no-client";
+    btn.disabled = c.state === "taken" || c.state === "unknown" || c.state === "no-client";
     btn.title = c.note ?? "";
   }
   home.clients(list);
@@ -467,7 +467,7 @@ function describe(e: LogEvent): string {
   if (e.event === "hook") return e.hook === "before" && e.ok ? `Before-call hook allowed ${e.app} · ${e.tool}` : `${e.hook === "after" ? "After" : "Before"}-call hook ${e.ok ? "ran" : e.error ? `failed: ${e.error}` : `refused ${e.app} · ${e.tool}${e.reason ? `: ${e.reason}` : ""}`}`;
   if (e.event === "telemetry") return `Tracing could not send: ${e.error ?? ""}`;
   const parts = [e.name ?? "call", e.app, e.tool].filter(Boolean).join(" · ");
-  return `${parts} · ${e.ok ? "ok" : "failed"} · ${e.ms ?? 0} ms${e.redacted ? ` · ${e.redacted} hidden` : ""}`;
+  return `${parts} · ${e.cancelled ? "cancelled" : e.ok ? "ok" : "failed"} · ${e.ms ?? 0} ms${e.redacted ? ` · ${e.redacted} hidden` : ""}`;
 }
 
 async function pollLog(): Promise<void> {
@@ -478,7 +478,7 @@ async function pollLog(): Promise<void> {
     if (events.length) {
       const atEnd = logList.scrollTop + logList.clientHeight >= logList.scrollHeight - 4;
       const items = events.map((e) => {
-        const li = el("li", `log-row${e.ok === false || e.event === "http-refused" || e.event === "telemetry" ? " is-fail" : ""}`);
+        const li = el("li", `log-row${(e.ok === false && !e.cancelled) || e.event === "http-refused" || e.event === "telemetry" ? " is-fail" : ""}`);
         li.append(el("time", "log-time", clock(e.t)), el("span", "log-text", describe(e)));
         return li;
       });
@@ -502,7 +502,7 @@ if (invoke) {
       try {
         const state = (await call("connect", { client, on })) as ClientState;
         showClients([state]);
-        setText(status, on ? `${LINK[state.state]}: ${client} starts formMCP from now on.` : `${client} no longer starts formMCP.`);
+        setText(status, state.state === "unknown" ? state.note ?? LINK.unknown : on ? `${LINK[state.state]}: ${client} starts formMCP from now on.` : `${client} no longer starts formMCP.`);
       } catch (e) {
         btn.disabled = false;
         setText(status, `Could not change ${client}: ${String(e)}`);
@@ -592,6 +592,7 @@ if (invoke) {
     const after = hookAfter.value.trim();
     const ok = (before === (safetyNow?.hooks.before ?? "") || (await safetyCall("hook_set", { which: "before", line: before }, ""))) && (await safetyCall("hook_set", { which: "after", line: after }, ""));
     if (ok) setText(safetyNote, before || after ? `Hooks saved: ${before ? "before each call" : ""}${before && after ? " and " : ""}${after ? "after each call" : ""}. A before hook that fails or times out refuses the call.` : "No hooks: calls run without them.");
+    else [hookBefore.value, hookAfter.value] = [before, after];
     hookReady();
   });
   traceAddress.addEventListener("input", () => {

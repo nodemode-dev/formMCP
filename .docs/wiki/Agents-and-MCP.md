@@ -17,7 +17,7 @@ For every project, add it to your user account instead: in the formMCP window, p
 ```bash
 ./formmcp cli agents install                 # Claude Code, Codex, Cursor, Antigravity and Grok Build
 ./formmcp cli agents install codex,cursor    # some of them: claude, codex, cursor, antigravity, grok
-./formmcp cli agents status                  # connected, missing, not connected, taken by another server, or no client
+./formmcp cli agents status                  # connected, missing, not connected, taken by another server, unknown (Claude Code's answer could not be read), or no client
 ./formmcp cli agents remove
 ```
 
@@ -40,9 +40,11 @@ On macOS, formMCP will not connect an agent while it runs from a disk image (a m
 | `app_prompts` | no | the prompt templates one app offers, with their arguments |
 | `get_app_prompt` | no | one prompt filled with its `arguments`: the app's description and messages |
 
-`app_tools` also says which of the app's tools are turned off (`hidden`) and whether it offers resources and prompts (`offers`).
+`app_tools` also says which of the app's tools are turned off (`hidden`) and whether it offers resources and prompts (`offers`). A list that comes in pages is read to its end; if an app sends more than 1000 pages or the same page again, the answer carries `truncated` and a note.
 
 formMCP has no consent step of its own for `call_app`: what it refuses is what the person turned off in its window. The app being called decides too. Every Form app asks the person in its own window before an outside agent changes anything, and to the app formMCP is an outside agent, so a changing call can come back refused, or wait for an answer, even though formMCP let it through. The refusal is the app's own message and is passed on unchanged. The person opens the app and answers its question, or sets the app's Outside agents choice (Ask, Allowed or Blocked) in the app's own settings; only the app's window can change it, and under Blocked the app refuses every time.
+
+An agent can stop a call (`notifications/cancelled`): formMCP tells the app, sends no answer for that call and goes on to the next one, and a call still waiting its turn is never sent. An app that was still starting goes on starting, ready for the next call. Whether work already begun stops is up to the app. The calls of an agent that is gone are stopped the same way: over HTTP when it ends its session, over stdio (macOS and Linux) when it has closed stdin and no longer reads the answers. Over stdio, an agent that asks for progress (`_meta.progressToken`) gets the app's progress notices while the call runs, with secrets hidden in their text.
 
 ## Apps per agent, and single tools
 
@@ -67,7 +69,7 @@ A profile is a name for a set of apps off, tools off and start policies. Save on
 | `session` | in the background when an agent's session starts, so the first call does not wait | when the session ends |
 | `keep` | the first time an agent needs it | when the session ends (or, over HTTP, when the window or `serve` stops) |
 
-Set it on the card's start select or with `./formmcp cli start <id> demand|session|keep`. Over HTTP all sessions share the app servers, so `keep` holds an app across sessions.
+Set it on the card's start select or with `./formmcp cli start <id> demand|session|keep`. Over HTTP all sessions share the app servers, so `keep` holds an app across sessions: an app is stopped as idle only when every agent that has used it leaves it on `demand`.
 
 ## HTTP
 
@@ -75,9 +77,10 @@ Press Start in the window's HTTP bar, or run `./formmcp cli serve` (`--port N`, 
 
 - every request carries `Authorization: Bearer <token>`; the token is 64 hex characters in `http-token` in formMCP's folder (readable by you only), shown by `./formmcp cli http token` and Copy setup, and replaced by `./formmcp cli http rotate` or New token (the old one stops working at once)
 - the `Host` must be this computer at this port and an `Origin`, when sent, a page on this computer (DNS rebinding cannot reach it)
-- `initialize` returns an `Mcp-Session-Id`; later requests need it (400 without, 404 for an ended one); DELETE ends a session
-- notifications get 202; GET gets 405, because formMCP sends no server stream (so no list-changed notices over HTTP)
-- calls are answered one at a time, as on stdio; app servers started over HTTP are shared by all HTTP sessions and stop with the window or `serve`
+- `initialize` returns an `Mcp-Session-Id`; later requests need it (400 without, 404 for an ended one); DELETE ends a session and stops the calls it still has running
+- one request holds at most 8 MiB; a larger one gets 413 with a JSON-RPC error that names the limit, and nothing is run (stdio has no such limit)
+- notifications get 202; GET gets 405, because formMCP sends no server stream (so no list-changed or progress notices over HTTP); a call the same session cancels gets 202 with no body
+- sessions are answered side by side, calls to one app run one at a time, and an app two sessions need at once is started once; app servers started over HTTP are shared by all HTTP sessions and stop with the window or `serve`
 
 For Claude Code: `claude mcp add --scope user --transport http formmcp http://127.0.0.1:5625/mcp --header "Authorization: Bearer <token>"` (Copy setup gives this line with the token). Refused requests are written to the activity log with the reason.
 
@@ -117,7 +120,7 @@ Open Safety in the window, or use the command line:
 ./formmcp cli telemetry http://127.0.0.1:4318                  # off: telemetry off
 ```
 
-A secret is given to that app's server only, as the environment variable named, when formMCP starts it; a running server keeps the value it started with. Where the system has no keychain formMCP can use (on Linux, no Secret Service running), the value goes into `secrets-private.json` in formMCP's own folder, sealed with AES-256-GCM and readable only by you; it moves to the keychain the next time it is used while one is there. If a kept value cannot be read at all, the app is not started and the agent is told why.
+A secret is given to that app's server only, as the environment variable named, when formMCP starts it; a running server keeps the value it started with. formMCP reads the value at that moment and not before, and hides it in every app's answers from then on; token-shaped text is always hidden. Where the system has no keychain formMCP can use (on Linux, no Secret Service running), the value goes into `secrets-private.json` in formMCP's own folder, sealed with AES-256-GCM and readable only by you; it moves to the keychain the next time it is used while one is there. If a kept value cannot be read at all, the app is not started and the agent is told why.
 
 A before hook gets one JSON object on stdin: `event` ("before"), `call` (`call_app`, `read_app_resource` or `get_app_prompt`), `app`, then `tool` for a tool call, `uri` for a resource read or `prompt` for a prompt, `arguments` (the tool's or the prompt's arguments, or the `uri`; secrets hidden), `client`, `transport` and `formmcp`. To refuse, print `{"decision":"deny","reason":"..."}` or exit with 2 (the first line of stderr is the reason); exit 0 with nothing printed, or `{"decision":"allow"}`, lets the call run. If the hook cannot start, exits otherwise, prints something that is not JSON or takes longer than 10 s (`FORMMCP_HOOK_TIMEOUT`), the call is refused. The after hook gets the same fields plus `ok`, `ms` and `result`; what it prints is ignored. Hooks apply to everything sent to an app: tool calls (`call_app` and always-shown tools), resource reads (`read_app_resource`) and prompts (`get_app_prompt`).
 

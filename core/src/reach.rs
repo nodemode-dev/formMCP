@@ -121,8 +121,13 @@ impl Places {
         let launcher = if app.launcher.is_empty() { app.app.as_str() } else { app.launcher.as_str() };
         let script = if cfg!(windows) { format!("{launcher}.bat") } else { launcher.to_string() };
         for root in &self.dev_roots {
-            for folder in [app.app.as_str(), app.id.as_str()] {
-                let checkout = root.join(folder);
+            let names = [app.app.as_str(), app.id.as_str()];
+            let mut folders: Vec<PathBuf> = names.iter().map(|name| root.join(name)).collect();
+            if let Ok(entries) = std::fs::read_dir(root) {
+                let other_case = |e: &std::fs::DirEntry| e.file_name().to_str().is_some_and(|found| names.iter().any(|name| found.eq_ignore_ascii_case(name)));
+                folders.extend(entries.flatten().filter(other_case).map(|e| e.path()));
+            }
+            for checkout in folders {
                 let command = checkout.join(&script);
                 if command.is_file() {
                     return Some((checkout, command));

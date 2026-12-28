@@ -17,10 +17,13 @@ if /I "%~1"=="family" goto family
 where cargo >nul 2>nul || (echo Rust is required: https://rustup.rs. Then run formmcp_oc_install.bat & exit /b 1)
 if not exist frontend\node_modules (echo Run formmcp_oc_install.bat first. & exit /b 1)
 
-start "formMCP interface" /b cmd /c "cd frontend && npm run dev"
-timeout /t 3 /nobreak >nul
+set "VITE_PID="
+for /f %%p in ('powershell -NoProfile -Command "(Start-Process cmd -ArgumentList '/c npm run dev' -WorkingDirectory frontend -WindowStyle Minimized -PassThru).Id"') do set "VITE_PID=%%p"
+powershell -NoProfile -Command "foreach ($i in 1..100) { try { (New-Object Net.Sockets.TcpClient('localhost', 5620)).Close(); break } catch { Start-Sleep -Milliseconds 200 } }"
 cargo run -p formmcp -- %*
-exit /b %errorlevel%
+set "CODE=%errorlevel%"
+if defined VITE_PID taskkill /PID %VITE_PID% /T /F >nul 2>nul
+exit /b %CODE%
 
 :mcp
 shift

@@ -222,13 +222,16 @@ async fn safety_switch(redact: Option<bool>, verify: Option<bool>) -> Result<Val
 async fn hook_set(which: String, line: String) -> Result<Value, String> {
     safety_after(move || {
         let line = line.trim().to_string();
-        hooks::split(&line)?;
         let mut saved = Settings::saved();
-        match which.as_str() {
-            "before" => saved.hooks.before = line,
-            "after" => saved.hooks.after = line,
+        let kept = match which.as_str() {
+            "before" => &mut saved.hooks.before,
+            "after" => &mut saved.hooks.after,
             other => return Err(format!("there is no {other:?} hook; before or after")),
+        };
+        if *kept != line {
+            hooks::startable(&line)?;
         }
+        *kept = line;
         saved.save().map(|_| ())
     })
     .await

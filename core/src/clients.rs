@@ -1,5 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -52,6 +54,7 @@ pub enum Link {
     Missing,
     NotConnected,
     Taken,
+    Unknown,
     NoClient,
 }
 
@@ -165,8 +168,28 @@ fn backup(path: &Path) -> Result<(), String> {
             target = path.with_file_name(format!("{name}.bak-{stamp}-{n}"));
         }
         fs::copy(path, target).map_err(|e| format!("{}: {e}", path.display()))?;
+        prune_backups(path, &format!("{name}.bak-"));
     }
     Ok(())
+}
+
+// Deletes files: only names that backup() itself writes, a time and perhaps a counter, may match.
+fn prune_backups(path: &Path, prefix: &str) {
+    let Some(Ok(entries)) = path.parent().map(fs::read_dir) else { return };
+    let mut old: Vec<(u128, u32, PathBuf)> = entries
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name();
+            let rest = name.to_str()?.strip_prefix(prefix)?;
+            let (stamp, n) = rest.split_once('-').unwrap_or((rest, "0"));
+            let ours = stamp.len() >= 13 && stamp.bytes().chain(n.bytes()).all(|b| b.is_ascii_digit());
+            ours.then(|| Some((stamp.parse().ok()?, n.parse().ok()?, e.path())))?
+        })
+        .collect();
+    old.sort();
+    for (_, _, file) in old.iter().rev().skip(3) {
+        let _ = fs::remove_file(file);
+    }
 }
 
 fn save(path: &Path, text: &str) -> Result<(), String> {
@@ -422,6 +445,7 @@ fn recorded(command: Option<&str>) -> (Link, Option<String>) {
 fn noted(s: Link, program: Option<&str>) -> Option<String> {
     match (s, program) {
         (Link::Taken, _) => Some(format!("another server named {SERVER_NAME} is set up; left alone")),
+        (Link::Unknown, _) => Some(format!("Claude Code has a server named {SERVER_NAME}, but {APP_NAME} cannot read what it says about it, so {APP_NAME} leaves it as it is; claude mcp get {SERVER_NAME} shows it")),
         (Link::Missing, Some(p)) => Some(format!("the program this agent starts, {p}, is not on this computer any more; connect again to start this {APP_NAME}")),
         _ => None,
     }
@@ -436,14 +460,27 @@ fn claude_state() -> (Link, Option<String>, Option<String>) {
         Ok(started) => started,
         Err(refused) => return (Link::NotConnected, None, Some(refused)),
     };
-    match asking.current_dir(home()).output() {
-        Ok(out) if out.status.success() && String::from_utf8_lossy(&out.stdout).contains("Scope: User") => {
-            let shown = String::from_utf8_lossy(&out.stdout);
-            let (s, program) = recorded(shown.lines().find_map(|l| l.trim().strip_prefix("Command:")).map(str::trim));
-            (s, program.clone(), noted(s, program.as_deref()))
-        }
-        _ => (Link::NotConnected, None, None),
-    }
+    let shown = match asking.current_dir(home()).output() {
+        Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).into_owned(),
+        _ => return (Link::NotConnected, None, None),
+    };
+    let command = claude_line(&shown, "command");
+    let (s, program) = match claude_line(&shown, "scope") {
+        None if shown.trim().is_empty() => (Link::NotConnected, None),
+        Some(scope) if !scope.to_lowercase().starts_with("user") => (Link::NotConnected, None),
+        Some(_) if command.is_some() || claude_line(&shown, "url").is_some() => recorded(command.as_deref()),
+        _ => (Link::Unknown, None),
+    };
+    (s, program.clone(), noted(s, program.as_deref()))
+}
+
+fn claude_line(shown: &str, key: &str) -> Option<String> {
+    static COLOUR: OnceLock<regex::Regex> = OnceLock::new();
+    let colour = COLOUR.get_or_init(|| regex::Regex::new("\x1b\\[[0-9;]*m").expect("colour pattern"));
+    colour.replace_all(shown, "").lines().find_map(|line| {
+        let (name, value) = line.split_once(':')?;
+        name.trim_matches(|c: char| !c.is_alphanumeric()).eq_ignore_ascii_case(key).then(|| value.trim().to_string())
+    })
 }
 
 fn codex_state(path: &Path) -> (Link, Option<String>, Option<String>) {

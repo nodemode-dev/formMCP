@@ -1,10 +1,10 @@
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{Ipv4Addr, SocketAddrV4, TcpListener, TcpStream};
+use std::net::{Ipv4Addr, Shutdown, SocketAddrV4, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
@@ -13,6 +13,7 @@ use crate::log;
 use crate::mcp::{self, Gateway};
 use crate::reach::Places;
 use crate::settings;
+use crate::watch::{Calls, Watch};
 
 const PATH: &str = "/mcp";
 const HEADERS_MAX: usize = 64 * 1024;
@@ -46,12 +47,18 @@ impl Reply {
     fn json(value: &Value) -> Reply {
         Reply { status: 200, reason: "OK", headers: vec![("Content-Type".into(), "application/json".into())], body: value.to_string().into_bytes() }
     }
+
+    fn too_large() -> Reply {
+        let said = format!("this request is larger than the {} MiB formMCP takes over HTTP, so nothing was run; send less, name a file by its path, or connect this agent over stdio, which has no such limit", BODY_MAX / 1024 / 1024);
+        Reply { status: 413, reason: "Payload Too Large", ..Reply::json(&json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32600, "message": said } })) }
+    }
 }
 
 struct State {
     gateway: Gateway,
     sessions: HashMap<String, String>,
     order: VecDeque<String>,
+    calls: Calls,
 }
 
 pub struct Server {
@@ -127,7 +134,7 @@ fn read_request(stream: &TcpStream) -> Result<Request, Reply> {
                 break;
             }
             if body.len().checked_add(size).is_none_or(|total| total > BODY_MAX) {
-                return Err(Reply::empty(413, "Payload Too Large"));
+                return Err(Reply::too_large());
             }
             let mut chunk = vec![0; size + 2];
             reader.read_exact(&mut chunk).map_err(|_| Reply::empty(400, "Bad Request"))?;
@@ -136,7 +143,7 @@ fn read_request(stream: &TcpStream) -> Result<Request, Reply> {
     } else if let Some(length) = headers.get("content-length") {
         let length: usize = length.parse().map_err(|_| Reply::empty(400, "Bad Request"))?;
         if length > BODY_MAX {
-            return Err(Reply::empty(413, "Payload Too Large"));
+            return Err(Reply::too_large());
         }
         body = vec![0; length];
         reader.read_exact(&mut body).map_err(|_| Reply::empty(400, "Bad Request"))?;
@@ -151,6 +158,15 @@ fn write_reply(mut stream: &TcpStream, reply: &Reply) {
     }
     head.push_str("\r\n");
     let _ = stream.write_all(head.as_bytes()).and_then(|()| stream.write_all(&reply.body)).and_then(|()| stream.flush());
+}
+
+// Closing with input unread resets the connection, and the agent never sees the reply.
+fn read_out(mut stream: &TcpStream) {
+    let _ = stream.shutdown(Shutdown::Write);
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    let until = Instant::now() + Duration::from_secs(20);
+    let mut rest = [0; 64 * 1024];
+    while Instant::now() < until && stream.read(&mut rest).is_ok_and(|n| n > 0) {}
 }
 
 fn local_host(value: &str, port: Option<u16>) -> bool {
@@ -231,6 +247,7 @@ fn handle(req: Request, state: &Mutex<State>, port: u16) -> Reply {
             let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
             if st.sessions.remove(&id).is_some() {
                 st.order.retain(|s| s != &id);
+                st.calls.left(&id);
                 Reply::empty(200, "OK")
             } else {
                 Reply::empty(404, "Not Found")
@@ -245,8 +262,8 @@ fn handle(req: Request, state: &Mutex<State>, port: u16) -> Reply {
                 one => vec![one.clone()],
             };
             let initializing = messages.iter().any(|m| m.get("method").and_then(Value::as_str) == Some("initialize"));
-            let mut gateway = {
-                let st = state.lock().unwrap_or_else(PoisonError::into_inner);
+            let (mut gateway, calls) = {
+                let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
                 let mut gateway = st.gateway.session();
                 if initializing {
                     gateway.set_session_client(param(&req.query, "client"));
@@ -254,15 +271,21 @@ fn handle(req: Request, state: &Mutex<State>, port: u16) -> Reply {
                     match &session {
                         None => return Reply::text(400, "Bad Request", "Mcp-Session-Id is required after initialize"),
                         Some(id) => match st.sessions.get(id).cloned() {
-                            Some(client) => gateway.client = client,
+                            Some(client) => {
+                                gateway.client = client;
+                                st.order.retain(|s| s != id);
+                                st.order.push_back(id.clone());
+                            }
                             None => return Reply::text(404, "Not Found", "this session is over; initialize again"),
                         },
                     }
                 }
-                gateway
+                (gateway, st.calls.clone())
             };
             gateway.transport = "http";
-            let replies: Vec<Value> = messages.iter().filter_map(|m| mcp::answer(&mut gateway, m)).collect();
+            let asker = session.unwrap_or_default();
+            let watched: Vec<Watch> = messages.iter().map(|m| calls.arrived(&asker, m)).collect();
+            let replies: Vec<Value> = messages.iter().zip(&watched).filter_map(|(m, watch)| mcp::answer_watched(&mut gateway, &calls, &asker, m, watch)).collect();
             gateway.take_list_changed();
             let client = gateway.client.clone();
             let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
@@ -303,7 +326,7 @@ pub fn start(port: u16) -> Result<Server, String> {
     settings::token()?;
     let listener = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port)).map_err(|e| format!("127.0.0.1:{port} could not be opened ({e}); another program may use it, or set another port"))?;
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
-    let state = Arc::new(Mutex::new(State { gateway: Gateway::new(family, Places::from_env()), sessions: HashMap::new(), order: VecDeque::new() }));
+    let state = Arc::new(Mutex::new(State { gateway: Gateway::new(family, Places::from_env()), sessions: HashMap::new(), order: VecDeque::new(), calls: Calls::default() }));
     let stop = Arc::new(AtomicBool::new(false));
     let halt = Arc::clone(&stop);
     log::record("http-start", json!({ "port": port }));
@@ -320,6 +343,9 @@ pub fn start(port: u16) -> Result<Server, String> {
                             Err(reply) => reply,
                         };
                         write_reply(&stream, &reply);
+                        if reply.status == 413 {
+                            read_out(&stream);
+                        }
                     });
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => thread::sleep(Duration::from_millis(50)),
