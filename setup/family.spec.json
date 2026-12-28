@@ -1,12 +1,12 @@
 {
   "format": "formai-family",
   "format_version": 1,
-  "generated": "2026-12-12T05:35:18Z",
+  "generated": "2026-12-17T00:48:55Z",
   "source": {
     "repository": "nodemode-dev/formcompiler",
-    "registry_version": "0.34.1"
+    "registry_version": "0.35.2"
   },
-  "content_sha256": "157c6c83afcdd0ecb03a6530b18383e345a855b03d55de0ebbcbb29ff2e3fa6c",
+  "content_sha256": "25bb95f225c45bfdbd38d5f66f96b61f894a320b83f7905382ef1ad795f59f04",
   "apps": [
     {
       "id": "formai",
@@ -23,13 +23,26 @@
       "launcher": "formportal",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.80.0",
-        "tag": "v0.80.0",
-        "published": "2026-12-12T02:42:41Z",
-        "url": "https://github.com/nodemode-dev/formportal/releases/tag/v0.80.0",
+        "version": "0.85.0",
+        "tag": "v0.85.0",
+        "published": "2026-12-16T18:11:09Z",
+        "url": "https://github.com/nodemode-dev/formportal/releases/tag/v0.85.0",
         "skills": [
           "formportal-harness",
           "formportal-skillset"
@@ -46,7 +59,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 19,
+          "sub_skills": 20,
           "names": [
             "formportal-harness",
             "formportal-skillset"
@@ -58,6 +71,179 @@
           "tabs": 0
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formportal-0.85.0-android-arm64.apk",
+        "package": "studio.formai.portal",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formportal",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
+      }
+    },
+    {
+      "id": "formanything",
+      "public": true,
+      "app": "formanything",
+      "repo": "formanything",
+      "repository": "nodemode-dev/formanything",
+      "site": "formanything",
+      "name": "FormAnything",
+      "kind": "appstudio",
+      "summary": "App studio: start a Form app from a working template, specify it clean room, check it against the Form App Contract, build it and submit it.",
+      "licence": "GPL-3.0-only",
+      "state": "live",
+      "launcher": "formanything",
+      "agents": {
+        "mcp": true,
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
+      },
+      "release": {
+        "version": "0.13.0",
+        "tag": "v0.13.0",
+        "published": "2026-12-16T18:11:19Z",
+        "url": "https://github.com/nodemode-dev/formanything/releases/tag/v0.13.0",
+        "skills": [
+          "form-app-author",
+          "formanything-driving",
+          "formanything-harness"
+        ]
+      },
+      "manifest": {
+        "mcp": {
+          "tools": 60,
+          "read_only": 35,
+          "approval_gated": 18,
+          "transports": [
+            "http",
+            "stdio"
+          ]
+        },
+        "skills": {
+          "count": 3,
+          "sub_skills": 38,
+          "names": [
+            "form-app-author",
+            "formanything-driving",
+            "formanything-harness"
+          ]
+        },
+        "dock": {
+          "present": true,
+          "positions": [
+            "bottom",
+            "right"
+          ],
+          "tabs": 10
+        },
+        "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formanything-0.13.0-android-arm64.apk",
+        "package": "ai.nodemode.formanything",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formanything",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -75,13 +261,26 @@
       "launcher": "format",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.34.0",
-        "tag": "v0.34.0",
-        "published": "2026-12-12T02:42:56Z",
-        "url": "https://github.com/nodemode-dev/formAT/releases/tag/v0.34.0",
+        "version": "0.44.0",
+        "tag": "v0.44.0",
+        "published": "2026-12-16T18:10:41Z",
+        "url": "https://github.com/nodemode-dev/formAT/releases/tag/v0.44.0",
         "skills": [
           "format-driving",
           "format-harness"
@@ -89,9 +288,9 @@
       },
       "manifest": {
         "mcp": {
-          "tools": 121,
-          "read_only": 44,
-          "approval_gated": 121,
+          "tools": 153,
+          "read_only": 53,
+          "approval_gated": 153,
           "transports": [
             "http",
             "stdio"
@@ -99,7 +298,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 12,
+          "sub_skills": 13,
           "names": [
             "format-driving",
             "format-harness"
@@ -111,6 +310,57 @@
           "tabs": 0
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "format-0.44.0-android-arm64.apk",
+        "package": "ai.nodemode.format",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "format",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -128,13 +378,26 @@
       "launcher": "formavatar",
       "agents": {
         "mcp": true,
-        "skills": "skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.16.0",
-        "tag": "v0.16.0",
-        "published": "2026-12-12T02:42:29Z",
-        "url": "https://github.com/nodemode-dev/formavatar/releases/tag/v0.16.0",
+        "version": "0.17.1",
+        "tag": "v0.17.1",
+        "published": "2026-12-16T18:11:14Z",
+        "url": "https://github.com/nodemode-dev/formavatar/releases/tag/v0.17.1",
         "skills": [
           "formavatar-driving",
           "formavatar-harness",
@@ -153,7 +416,7 @@
         },
         "skills": {
           "count": 3,
-          "sub_skills": 32,
+          "sub_skills": 33,
           "names": [
             "formavatar-driving",
             "formavatar-harness",
@@ -166,9 +429,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 8
+          "tabs": 11
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formavatar-0.17.1-android-arm64.apk",
+        "package": "ai.nodemode.formavatar",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formavatar",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -190,13 +504,26 @@
       "launcher": "formblocks",
       "agents": {
         "mcp": true,
-        "skills": "skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.12.0",
-        "tag": "v0.12.0",
-        "published": "2026-12-12T02:42:28Z",
-        "url": "https://github.com/nodemode-dev/formblocks/releases/tag/v0.12.0",
+        "version": "0.26.0",
+        "tag": "v0.26.0",
+        "published": "2026-12-16T18:19:31Z",
+        "url": "https://github.com/nodemode-dev/formblocks/releases/tag/v0.26.0",
         "skills": [
           "formblocks-driving",
           "formblocks-harness",
@@ -205,9 +532,9 @@
       },
       "manifest": {
         "mcp": {
-          "tools": 126,
-          "read_only": 34,
-          "approval_gated": 57,
+          "tools": 191,
+          "read_only": 54,
+          "approval_gated": 88,
           "transports": [
             "http",
             "stdio"
@@ -215,7 +542,7 @@
         },
         "skills": {
           "count": 3,
-          "sub_skills": 49,
+          "sub_skills": 55,
           "names": [
             "formblocks-driving",
             "formblocks-harness",
@@ -228,9 +555,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 8
+          "tabs": 11
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formblocks-0.26.0-android-arm64.apk",
+        "package": "ai.nodemode.formblocks",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formblocks",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -248,17 +626,81 @@
       "launcher": "formCAD",
       "agents": {
         "mcp": true,
-        "skills": "skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.33.0",
-        "tag": "v0.33.0",
-        "published": "2026-12-12T02:42:34Z",
-        "url": "https://github.com/nodemode-dev/formCAD/releases/tag/v0.33.0",
+        "version": "0.68.0",
+        "tag": "v0.68.0",
+        "published": "2026-12-16T18:10:58Z",
+        "url": "https://github.com/nodemode-dev/formCAD/releases/tag/v0.68.0",
         "skills": [
           "formcad-driving",
           "formcad-harness"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formCAD-0.68.0-android-arm64.apk",
+        "package": "ai.nodemode.formcad",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formCAD",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -276,13 +718,26 @@
       "launcher": "formcel",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.50.0",
-        "tag": "v0.50.0",
-        "published": "2026-12-12T02:42:42Z",
-        "url": "https://github.com/nodemode-dev/formcel/releases/tag/v0.50.0",
+        "version": "0.52.0",
+        "tag": "v0.52.0",
+        "published": "2026-12-16T18:10:45Z",
+        "url": "https://github.com/nodemode-dev/formcel/releases/tag/v0.52.0",
         "skills": [
           "formcel-driving",
           "formcel-harness"
@@ -300,7 +755,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 2,
+          "sub_skills": 3,
           "names": [
             "formcel-driving",
             "formcel-harness"
@@ -312,9 +767,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 8
+          "tabs": 11
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formcel-0.52.0-android-arm64.apk",
+        "package": "ai.nodemode.formcel",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formcel",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -332,13 +838,26 @@
       "launcher": "formchem",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.16.0",
-        "tag": "v0.16.0",
-        "published": "2026-12-12T02:42:55Z",
-        "url": "https://github.com/nodemode-dev/formchem/releases/tag/v0.16.0",
+        "version": "0.17.0",
+        "tag": "v0.17.0",
+        "published": "2026-12-16T22:33:03Z",
+        "url": "https://github.com/nodemode-dev/formchem/releases/tag/v0.17.0",
         "skills": [
           "formchem-harness",
           "formchem-skillset"
@@ -356,7 +875,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 35,
+          "sub_skills": 36,
           "names": [
             "formchem-harness",
             "formchem-skillset"
@@ -368,11 +887,62 @@
             "right",
             "bottom"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formchem-0.17.0-android-arm64.apk",
+        "package": "ai.nodemode.formchem",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formchem",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -390,17 +960,81 @@
       "launcher": "formcite",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.18.0",
-        "tag": "v0.18.0",
-        "published": "2026-12-12T02:42:27Z",
-        "url": "https://github.com/nodemode-dev/formcite/releases/tag/v0.18.0",
+        "version": "0.19.1",
+        "tag": "v0.19.1",
+        "published": "2026-12-16T21:27:21Z",
+        "url": "https://github.com/nodemode-dev/formcite/releases/tag/v0.19.1",
         "skills": [
           "formcite",
           "formcite-harness"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formcite-0.19.1-android-arm64.apk",
+        "package": "ai.nodemode.formcite",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formcite",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -418,17 +1052,81 @@
       "launcher": "formcraft",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.13.0",
-        "tag": "v0.13.0",
-        "published": "2026-12-12T02:42:30Z",
-        "url": "https://github.com/nodemode-dev/formcraft/releases/tag/v0.13.0",
+        "version": "0.14.1",
+        "tag": "v0.14.1",
+        "published": "2026-12-16T21:26:04Z",
+        "url": "https://github.com/nodemode-dev/formcraft/releases/tag/v0.14.1",
         "skills": [
           "formcraft-driving",
           "formcraft-harness"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formcraft-0.14.1-android-arm64.apk",
+        "package": "ai.nodemode.formcraft",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formcraft",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -446,13 +1144,26 @@
       "launcher": "formcut",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "2.35.0",
-        "tag": "v2.35.0",
-        "published": "2026-12-12T02:42:20Z",
-        "url": "https://github.com/nodemode-dev/formcut/releases/tag/v2.35.0",
+        "version": "2.37.1",
+        "tag": "v2.37.1",
+        "published": "2026-12-16T21:26:09Z",
+        "url": "https://github.com/nodemode-dev/formcut/releases/tag/v2.37.1",
         "skills": [
           "formcut-mcp",
           "formcut-skillset"
@@ -469,7 +1180,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 12,
+          "sub_skills": 13,
           "names": [
             "formcut-mcp",
             "formcut-skillset"
@@ -481,11 +1192,62 @@
             "bottom",
             "right"
           ],
-          "tabs": 6
+          "tabs": 8
         },
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formcut-2.37.1-android-arm64.apk",
+        "package": "app.formcut.desktop",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formcut",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -503,14 +1265,78 @@
       "launcher": "formDAM",
       "agents": {
         "mcp": false,
-        "skills": ""
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "1.34.0",
-        "tag": "v1.34.0",
-        "published": "2026-12-12T02:42:38Z",
-        "url": "https://github.com/nodemode-dev/formDAM/releases/tag/v1.34.0",
-        "skills": []
+        "version": "1.35.1",
+        "tag": "v1.35.1",
+        "published": "2026-12-16T18:11:13Z",
+        "url": "https://github.com/nodemode-dev/formDAM/releases/tag/v1.35.1",
+        "skills": [
+          "formdam-automation",
+          "formdam-skillset"
+        ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formDAM-1.35.1-android-arm64.apk",
+        "package": "ai.nodemode.dam",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": false,
+        "command": [],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -528,13 +1354,26 @@
       "launcher": "formdepth",
       "agents": {
         "mcp": true,
-        "skills": "skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.9.0",
-        "tag": "v0.9.0",
-        "published": "2026-12-12T02:42:26Z",
-        "url": "https://github.com/nodemode-dev/formdepth/releases/tag/v0.9.0",
+        "version": "0.10.0",
+        "tag": "v0.10.0",
+        "published": "2026-12-16T18:11:25Z",
+        "url": "https://github.com/nodemode-dev/formdepth/releases/tag/v0.10.0",
         "skills": [
           "formdepth-blender",
           "formdepth-driving",
@@ -553,7 +1392,7 @@
         },
         "skills": {
           "count": 3,
-          "sub_skills": 19,
+          "sub_skills": 20,
           "names": [
             "formdepth-blender",
             "formdepth-driving",
@@ -566,9 +1405,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 8
+          "tabs": 11
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formdepth-0.10.0-android-arm64.apk",
+        "package": "ai.nodemode.formdepth",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formdepth",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -586,13 +1476,26 @@
       "launcher": "formdesign",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.95.0",
-        "tag": "v0.95.0",
-        "published": "2026-12-12T02:42:52Z",
-        "url": "https://github.com/nodemode-dev/formdesign/releases/tag/v0.95.0",
+        "version": "0.98.0",
+        "tag": "v0.98.0",
+        "published": "2026-12-16T18:11:02Z",
+        "url": "https://github.com/nodemode-dev/formdesign/releases/tag/v0.98.0",
         "skills": [
           "formdesign-harness",
           "formdesign-skillset",
@@ -624,9 +1527,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 10
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formdesign-0.98.0-android-arm64.apk",
+        "package": "ai.nodemode.formdesign",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formdesign-engine",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -644,13 +1598,26 @@
       "launcher": "formencoder",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.15.1",
-        "tag": "v0.15.1",
-        "published": "2026-12-12T02:42:09Z",
-        "url": "https://github.com/nodemode-dev/formencoder/releases/tag/v0.15.1",
+        "version": "0.17.1",
+        "tag": "v0.17.1",
+        "published": "2026-12-16T18:10:49Z",
+        "url": "https://github.com/nodemode-dev/formencoder/releases/tag/v0.17.1",
         "skills": [
           "formencoder-harness",
           "formencoder-skillset"
@@ -668,7 +1635,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 18,
+          "sub_skills": 20,
           "names": [
             "formencoder-harness",
             "formencoder-skillset"
@@ -682,11 +1649,62 @@
             "bottom",
             "floating"
           ],
-          "tabs": 6
+          "tabs": 8
         },
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formencoder-0.17.1-android-arm64.apk",
+        "package": "dev.formai.formencoder",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formencoder-engine",
+          "--mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -704,27 +1722,40 @@
       "launcher": "formext",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.14.0",
-        "tag": "v0.14.0",
-        "published": "2026-12-12T02:42:49Z",
-        "url": "https://github.com/nodemode-dev/form.ext/releases/tag/v0.14.0",
+        "version": "0.15.1",
+        "tag": "v0.15.1",
+        "published": "2026-12-16T21:26:13Z",
+        "url": "https://github.com/nodemode-dev/form.ext/releases/tag/v0.15.1",
         "skills": [
-          "formcut-mcp",
-          "formdeck-harness",
-          "formencoder-harness",
+          "formext-formcut-mcp",
+          "formext-formdeck-harness",
+          "formext-formencoder-harness",
+          "formext-formlit-driving",
+          "formext-formmcp-harness",
+          "formext-formpdf-harness",
+          "formext-formportal-harness",
+          "formext-formvfx-harness",
+          "formext-formvis-driving",
+          "formext-formwav-harness",
           "formext-harness",
           "formext-hosts",
-          "formext-skillset",
-          "formlit-driving",
-          "formmcp-harness",
-          "formpdf-harness",
-          "formportal-harness",
-          "formvfx-harness",
-          "formvis-driving",
-          "formwav-harness"
+          "formext-skillset"
         ]
       },
       "manifest": {
@@ -739,7 +1770,7 @@
         },
         "skills": {
           "count": 3,
-          "sub_skills": 12,
+          "sub_skills": 13,
           "names": [
             "formext-harness",
             "formext-hosts",
@@ -751,9 +1782,60 @@
           "positions": [
             "bottom"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "form.ext-0.15.1-android-arm64.apk",
+        "package": "ai.nodemode.formext",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formext",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -771,13 +1853,26 @@
       "launcher": "formfabric",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.34.0",
-        "tag": "v0.34.0",
-        "published": "2026-12-12T02:42:24Z",
-        "url": "https://github.com/nodemode-dev/formfabric/releases/tag/v0.34.0",
+        "version": "0.48.0",
+        "tag": "v0.48.0",
+        "published": "2026-12-16T18:10:43Z",
+        "url": "https://github.com/nodemode-dev/formfabric/releases/tag/v0.48.0",
         "skills": [
           "formfabric-assist",
           "formfabric-harness",
@@ -786,9 +1881,9 @@
       },
       "manifest": {
         "mcp": {
-          "tools": 261,
-          "read_only": 51,
-          "approval_gated": 210,
+          "tools": 268,
+          "read_only": 56,
+          "approval_gated": 212,
           "transports": [
             "http",
             "stdio"
@@ -796,7 +1891,7 @@
         },
         "skills": {
           "count": 3,
-          "sub_skills": 7,
+          "sub_skills": 8,
           "names": [
             "formfabric-assist",
             "formfabric-harness",
@@ -809,9 +1904,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 10
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formfabric-0.48.0-android-arm64.apk",
+        "package": "ai.nodemode.formfabric",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formfabric-engine",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -829,16 +1975,197 @@
       "launcher": "formledger",
       "agents": {
         "mcp": false,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.17.0",
-        "tag": "v0.17.0",
-        "published": "2026-12-12T02:42:45Z",
-        "url": "https://github.com/nodemode-dev/formledger/releases/tag/v0.17.0",
+        "version": "0.19.0",
+        "tag": "v0.19.0",
+        "published": "2026-12-16T18:11:26Z",
+        "url": "https://github.com/nodemode-dev/formledger/releases/tag/v0.19.0",
         "skills": [
           "formledger-harness"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formledger-0.19.0-android-arm64.apk",
+        "package": "ai.nodemode.formledger",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": false,
+        "command": [],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
+      }
+    },
+    {
+      "id": "formlingo",
+      "public": true,
+      "app": "formlingo",
+      "repo": "formlingo",
+      "repository": "nodemode-dev/formlingo",
+      "site": "formlingo",
+      "name": "FormLingo",
+      "kind": "language",
+      "summary": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
+      "licence": "Apache-2.0",
+      "state": "live",
+      "launcher": "formlingo",
+      "agents": {
+        "mcp": true,
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
+      },
+      "release": {
+        "version": "0.15.0",
+        "tag": "v0.15.0",
+        "published": "2026-12-16T18:11:16Z",
+        "url": "https://github.com/nodemode-dev/formlingo/releases/tag/v0.15.0",
+        "skills": [
+          "formlingo-driving",
+          "formlingo-harness"
+        ]
+      },
+      "manifest": {
+        "mcp": {
+          "tools": 71,
+          "read_only": 29,
+          "approval_gated": 42,
+          "transports": [
+            "http",
+            "stdio"
+          ]
+        },
+        "skills": {
+          "count": 2,
+          "sub_skills": 19,
+          "names": [
+            "formlingo-driving",
+            "formlingo-harness"
+          ]
+        },
+        "dock": {
+          "present": true,
+          "positions": [
+            "bottom",
+            "right"
+          ],
+          "tabs": 8
+        },
+        "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formlingo-0.15.0-android-arm64.apk",
+        "package": "ai.nodemode.formlingo",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formlingo",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -856,13 +2183,26 @@
       "launcher": "formlit",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.58.0",
-        "tag": "v0.58.0",
-        "published": "2026-12-12T02:42:53Z",
-        "url": "https://github.com/nodemode-dev/formlit/releases/tag/v0.58.0",
+        "version": "0.61.1",
+        "tag": "v0.61.1",
+        "published": "2026-12-16T18:11:17Z",
+        "url": "https://github.com/nodemode-dev/formlit/releases/tag/v0.61.1",
         "skills": [
           "formlit-driving",
           "formlit-harness"
@@ -892,11 +2232,186 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formlit-0.61.1-android-arm64.apk",
+        "package": "ai.nodemode.formlit",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formlit",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
+      }
+    },
+    {
+      "id": "formmark",
+      "public": true,
+      "app": "formmark",
+      "repo": "formmark",
+      "repository": "nodemode-dev/formmark",
+      "site": "formmark",
+      "name": "FormMark",
+      "kind": "studio",
+      "summary": "The icon and font studio: draw icons and glyphs on one grid, keep a searchable library, build icon sets, icon fonts and OpenType fonts.",
+      "licence": "Apache-2.0",
+      "state": "live",
+      "launcher": "formmark",
+      "agents": {
+        "mcp": true,
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
+      },
+      "release": {
+        "version": "0.19.0",
+        "tag": "v0.19.0",
+        "published": "2026-12-16T18:19:30Z",
+        "url": "https://github.com/nodemode-dev/formmark/releases/tag/v0.19.0",
+        "skills": [
+          "formmark-driving",
+          "formmark-harness",
+          "formmark-icon-design",
+          "formmark-type-design"
+        ]
+      },
+      "manifest": {
+        "mcp": {
+          "tools": 271,
+          "read_only": 95,
+          "approval_gated": 176,
+          "transports": [
+            "http",
+            "stdio"
+          ]
+        },
+        "skills": {
+          "count": 4,
+          "sub_skills": 32,
+          "names": [
+            "formmark-driving",
+            "formmark-harness",
+            "formmark-icon-design",
+            "formmark-type-design"
+          ]
+        },
+        "dock": {
+          "present": true,
+          "positions": [
+            "bottom",
+            "right"
+          ],
+          "tabs": 11
+        },
+        "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formmark-0.19.0-android-arm64.apk",
+        "package": "ai.nodemode.formmark",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formmark",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -914,16 +2429,80 @@
       "launcher": "formmcp",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.16.0",
-        "tag": "v0.16.0",
-        "published": "2026-12-12T02:42:46Z",
-        "url": "https://github.com/nodemode-dev/formMCP/releases/tag/v0.16.0",
+        "version": "0.17.0",
+        "tag": "v0.17.0",
+        "published": "2026-12-16T18:10:46Z",
+        "url": "https://github.com/nodemode-dev/formMCP/releases/tag/v0.17.0",
         "skills": [
           "formmcp-harness"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formMCP-0.17.0-android-arm64.apk",
+        "package": "ai.nodemode.formmcp",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formmcp",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -941,15 +2520,29 @@
       "launcher": "form-md",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.65.0",
-        "tag": "v0.65.0",
-        "published": "2026-12-12T02:42:33Z",
-        "url": "https://github.com/nodemode-dev/form.md/releases/tag/v0.65.0",
+        "version": "0.68.0",
+        "tag": "v0.68.0",
+        "published": "2026-12-16T21:26:12Z",
+        "url": "https://github.com/nodemode-dev/form.md/releases/tag/v0.68.0",
         "skills": [
-          "contextual-compression"
+          "contextual-compression",
+          "formmd-app"
         ]
       },
       "manifest": {
@@ -963,10 +2556,11 @@
           ]
         },
         "skills": {
-          "count": 1,
-          "sub_skills": 7,
+          "count": 2,
+          "sub_skills": 10,
           "names": [
-            "contextual-compression"
+            "contextual-compression",
+            "formmd-app"
           ]
         },
         "dock": {
@@ -975,11 +2569,62 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "form.md-0.68.0-android-arm64.apk",
+        "package": "ai.nodemode.formmd",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "form-md",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -997,14 +2642,80 @@
       "launcher": "formmorpheus",
       "agents": {
         "mcp": true,
-        "skills": ""
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.51.0",
-        "tag": "v0.51.0",
-        "published": "2026-12-12T02:42:11Z",
-        "url": "https://github.com/nodemode-dev/formmorpheus/releases/tag/v0.51.0",
-        "skills": []
+        "version": "0.87.0",
+        "tag": "v0.87.0",
+        "published": "2026-12-16T18:11:12Z",
+        "url": "https://github.com/nodemode-dev/formmorpheus/releases/tag/v0.87.0",
+        "skills": [
+          "formmorpheus"
+        ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formmorpheus-0.87.0-android-arm64.apk",
+        "package": "ai.nodemode.formmorpheus",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formmorpheus-engine",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1022,16 +2733,80 @@
       "launcher": "formnet",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.12.0",
-        "tag": "v0.12.0",
-        "published": "2026-12-12T02:42:31Z",
-        "url": "https://github.com/nodemode-dev/formNET/releases/tag/v0.12.0",
+        "version": "0.13.0",
+        "tag": "v0.13.0",
+        "published": "2026-12-16T18:11:11Z",
+        "url": "https://github.com/nodemode-dev/formNET/releases/tag/v0.13.0",
         "skills": [
           "formnet-inspector"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formNET-0.13.0-android-arm64.apk",
+        "package": "ai.nodemode.formnet",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formnet",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1049,13 +2824,26 @@
       "launcher": "formpath",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.71.0",
-        "tag": "v0.71.0",
-        "published": "2026-12-12T02:42:22Z",
-        "url": "https://github.com/nodemode-dev/formpath/releases/tag/v0.71.0",
+        "version": "0.73.0",
+        "tag": "v0.73.0",
+        "published": "2026-12-16T18:11:03Z",
+        "url": "https://github.com/nodemode-dev/formpath/releases/tag/v0.73.0",
         "skills": [
           "formpath-harness",
           "formpath-skillset"
@@ -1085,9 +2873,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formpath-0.73.0-android-arm64.apk",
+        "package": "ai.nodemode.formpath",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formpath-engine",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1105,13 +2944,26 @@
       "launcher": "formpdf",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.70.0",
-        "tag": "v0.70.0",
-        "published": "2026-12-12T02:42:25Z",
-        "url": "https://github.com/nodemode-dev/formPDF/releases/tag/v0.70.0",
+        "version": "0.73.0",
+        "tag": "v0.73.0",
+        "published": "2026-12-16T22:33:01Z",
+        "url": "https://github.com/nodemode-dev/formPDF/releases/tag/v0.73.0",
         "skills": [
           "formpdf-harness",
           "formpdf-skillset"
@@ -1120,7 +2972,7 @@
       "manifest": {
         "mcp": {
           "tools": 15,
-          "read_only": 7,
+          "read_only": 6,
           "approval_gated": 7,
           "transports": [
             "http",
@@ -1141,11 +2993,62 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formpdf-0.73.0-android-arm64.apk",
+        "package": "ai.nodemode.formpdf",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formpdf",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1163,13 +3066,26 @@
       "launcher": "formpromo",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "2.12.0",
-        "tag": "v2.12.0",
-        "published": "2026-12-12T02:42:34Z",
-        "url": "https://github.com/nodemode-dev/formpromo/releases/tag/v2.12.0",
+        "version": "2.14.1",
+        "tag": "v2.14.1",
+        "published": "2026-12-16T18:11:05Z",
+        "url": "https://github.com/nodemode-dev/formpromo/releases/tag/v2.14.1",
         "skills": [
           "form-motiongraphic",
           "formpromo-harness",
@@ -1177,6 +3093,57 @@
           "intro-ai-skillset",
           "ui-ux-icons-skills"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formpromo-2.14.1-android-arm64.apk",
+        "package": "ai.nodemode.formpromo",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formpromo",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1194,17 +3161,81 @@
       "launcher": "formpublisher",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.13.0",
-        "tag": "v0.13.0",
-        "published": "2026-12-12T02:42:39Z",
-        "url": "https://github.com/nodemode-dev/formpublisher/releases/tag/v0.13.0",
+        "version": "0.14.1",
+        "tag": "v0.14.1",
+        "published": "2026-12-16T21:26:00Z",
+        "url": "https://github.com/nodemode-dev/formpublisher/releases/tag/v0.14.1",
         "skills": [
           "formpublisher-harness",
           "formpublisher-skillset"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formpublisher-0.14.1-android-arm64.apk",
+        "package": "ai.nodemode.formpublisher",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formpublisher-engine",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1222,17 +3253,81 @@
       "launcher": "formrec",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.13.0",
-        "tag": "v0.13.0",
-        "published": "2026-12-12T02:42:16Z",
-        "url": "https://github.com/nodemode-dev/formREC/releases/tag/v0.13.0",
+        "version": "0.15.1",
+        "tag": "v0.15.1",
+        "published": "2026-12-16T22:33:02Z",
+        "url": "https://github.com/nodemode-dev/formREC/releases/tag/v0.15.1",
         "skills": [
           "formrec-harness",
           "formrec-skillset"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formrec-0.15.1-android-arm64.apk",
+        "package": "ai.nodemode.formrec",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formrec",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1250,13 +3345,26 @@
       "launcher": "formref",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.48.0",
-        "tag": "v0.48.0",
-        "published": "2026-12-12T02:42:51Z",
-        "url": "https://github.com/nodemode-dev/formref/releases/tag/v0.48.0",
+        "version": "0.49.0",
+        "tag": "v0.49.0",
+        "published": "2026-12-16T18:11:07Z",
+        "url": "https://github.com/nodemode-dev/formref/releases/tag/v0.49.0",
         "skills": [
           "formref-harness"
         ]
@@ -1273,7 +3381,7 @@
         },
         "skills": {
           "count": 1,
-          "sub_skills": 8,
+          "sub_skills": 9,
           "names": [
             "formref-harness"
           ]
@@ -1284,9 +3392,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formref-0.49.0-android-arm64.apk",
+        "package": "ai.nodemode.formref",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formref",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1304,17 +3463,113 @@
       "launcher": "formrig",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama",
+          "providers"
+        ],
+        "android": [
+          "providers",
+          "ollama",
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build"
+        ]
       },
       "release": {
-        "version": "0.16.1",
-        "tag": "v0.16.1",
-        "published": "2026-12-12T02:42:21Z",
-        "url": "https://github.com/nodemode-dev/formrig/releases/tag/v0.16.1",
+        "version": "0.17.1",
+        "tag": "v0.17.1",
+        "published": "2026-12-16T21:26:06Z",
+        "url": "https://github.com/nodemode-dev/formrig/releases/tag/v0.17.1",
         "skills": [
           "formrig-harness",
           "formrig-rigging"
         ]
+      },
+      "manifest": {
+        "mcp": {
+          "tools": 179,
+          "read_only": 47,
+          "approval_gated": 0,
+          "transports": [
+            "stdio"
+          ]
+        },
+        "skills": {
+          "count": 2,
+          "sub_skills": 1,
+          "names": [
+            "formrig-harness",
+            "formrig-rigging"
+          ]
+        },
+        "dock": {
+          "present": true,
+          "positions": [
+            "right",
+            "bottom"
+          ],
+          "tabs": 8
+        },
+        "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formrig-0.17.1-android-arm64.apk",
+        "package": "ai.nodemode.formrig",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formrig",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1332,13 +3587,26 @@
       "launcher": "formsculpt",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "1.37.0",
-        "tag": "v1.37.0",
-        "published": "2026-12-12T02:42:23Z",
-        "url": "https://github.com/nodemode-dev/formsculpt/releases/tag/v1.37.0",
+        "version": "1.42.0",
+        "tag": "v1.42.0",
+        "published": "2026-12-16T18:10:52Z",
+        "url": "https://github.com/nodemode-dev/formsculpt/releases/tag/v1.42.0",
         "skills": [
           "formsculpt-harness",
           "formsculpt-modeling"
@@ -1346,8 +3614,8 @@
       },
       "manifest": {
         "mcp": {
-          "tools": 184,
-          "read_only": 27,
+          "tools": 185,
+          "read_only": 28,
           "approval_gated": 157,
           "transports": [
             "http",
@@ -1356,7 +3624,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 11,
+          "sub_skills": 12,
           "names": [
             "formsculpt-harness",
             "formsculpt-modeling"
@@ -1370,6 +3638,57 @@
           "tabs": 7
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formsculpt-1.42.0-android-arm64.apk",
+        "package": "ai.nodemode.formsculpt",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formsculpt",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1387,13 +3706,26 @@
       "launcher": "formshot",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.22.0",
-        "tag": "v0.22.0",
-        "published": "2026-12-12T02:42:50Z",
-        "url": "https://github.com/nodemode-dev/formshot/releases/tag/v0.22.0",
+        "version": "0.24.0",
+        "tag": "v0.24.0",
+        "published": "2026-12-16T18:10:59Z",
+        "url": "https://github.com/nodemode-dev/formshot/releases/tag/v0.24.0",
         "skills": [
           "formshot-harness",
           "formshot-rendering"
@@ -1411,7 +3743,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 18,
+          "sub_skills": 19,
           "names": [
             "formshot-harness",
             "formshot-rendering"
@@ -1422,9 +3754,60 @@
           "positions": [
             "bottom"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formshot-0.24.0-android-arm64.apk",
+        "package": "ai.nodemode.formshot",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formshot",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1442,14 +3825,77 @@
       "launcher": "formskills",
       "agents": {
         "mcp": false,
-        "skills": ""
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.15.0",
-        "tag": "v0.15.0",
-        "published": "2026-12-12T02:42:44Z",
-        "url": "https://github.com/nodemode-dev/formskills/releases/tag/v0.15.0",
-        "skills": []
+        "version": "0.16.0",
+        "tag": "v0.16.0",
+        "published": "2026-12-16T18:11:23Z",
+        "url": "https://github.com/nodemode-dev/formskills/releases/tag/v0.16.0",
+        "skills": [
+          "formskills-packs"
+        ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formskills-0.16.0-android-arm64.apk",
+        "package": "ai.nodemode.formskills",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": false,
+        "command": [],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1467,13 +3913,26 @@
       "launcher": "formdeck",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.50.0",
-        "tag": "v0.50.0",
-        "published": "2026-12-12T02:42:54Z",
-        "url": "https://github.com/nodemode-dev/formdeck/releases/tag/v0.50.0",
+        "version": "0.51.0",
+        "tag": "v0.51.0",
+        "published": "2026-12-16T21:26:11Z",
+        "url": "https://github.com/nodemode-dev/formdeck/releases/tag/v0.51.0",
         "skills": [
           "formdeck-harness",
           "formdeck-skillset"
@@ -1491,7 +3950,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 20,
+          "sub_skills": 21,
           "names": [
             "formdeck-harness",
             "formdeck-skillset"
@@ -1508,6 +3967,57 @@
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formdeck-0.51.0-android-arm64.apk",
+        "package": "ai.nodemode.formdeck",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formdeck",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1525,17 +4035,74 @@
       "launcher": "formslot",
       "agents": {
         "mcp": true,
-        "skills": "plugin/formslot/skills"
+        "skills": "plugin/formslot/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": []
       },
       "release": {
-        "version": "0.19.0",
-        "tag": "v0.19.0",
-        "published": "2026-12-12T02:42:39Z",
-        "url": "https://github.com/nodemode-dev/formslot/releases/tag/v0.19.0",
+        "version": "0.20.0",
+        "tag": "v0.20.0",
+        "published": "2026-12-16T18:11:18Z",
+        "url": "https://github.com/nodemode-dev/formslot/releases/tag/v0.20.0",
         "skills": [
           "formslot-curation",
           "formslot-lookup"
         ]
+      },
+      "android": {
+        "available": false,
+        "apk": null,
+        "package": "ai.nodemode.formslot",
+        "min_sdk": 34,
+        "form_factors": []
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formslot",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": "plugin/formslot/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1553,16 +4120,80 @@
       "launcher": "formsocial",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.7.0",
-        "tag": "v0.7.0",
-        "published": "2026-12-12T02:42:35Z",
-        "url": "https://github.com/nodemode-dev/formsocial/releases/tag/v0.7.0",
+        "version": "0.9.1",
+        "tag": "v0.9.1",
+        "published": "2026-12-16T22:33:05Z",
+        "url": "https://github.com/nodemode-dev/formsocial/releases/tag/v0.9.1",
         "skills": [
           "formsocial-harness"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formsocial-0.9.1-android-arm64.apk",
+        "package": "ai.nodemode.formsocial",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formsocial",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1580,17 +4211,81 @@
       "launcher": "formsubstrate",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.27.0",
-        "tag": "v0.27.0",
-        "published": "2026-12-12T02:42:12Z",
-        "url": "https://github.com/nodemode-dev/formsubstrate/releases/tag/v0.27.0",
+        "version": "0.29.1",
+        "tag": "v0.29.1",
+        "published": "2026-12-16T21:26:08Z",
+        "url": "https://github.com/nodemode-dev/formsubstrate/releases/tag/v0.29.1",
         "skills": [
           "formsubstrate-harness",
           "formsubstrate-use"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formsubstrate-0.29.1-android-arm64.apk",
+        "package": "ai.nodemode.formsubstrate",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formsubstrate-engine",
+          "--mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1608,17 +4303,81 @@
       "launcher": "formsurface",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.70.0",
-        "tag": "v0.70.0",
-        "published": "2026-12-12T02:42:10Z",
-        "url": "https://github.com/nodemode-dev/formsurface/releases/tag/v0.70.0",
+        "version": "0.72.1",
+        "tag": "v0.72.1",
+        "published": "2026-12-16T22:33:06Z",
+        "url": "https://github.com/nodemode-dev/formsurface/releases/tag/v0.72.1",
         "skills": [
           "formsurface-harness",
           "formsurface-painting"
         ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formsurface-0.72.1-android-arm64.apk",
+        "package": "ai.nodemode.formsurface",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formsurface",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1636,13 +4395,26 @@
       "launcher": "formtools",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.16.1",
-        "tag": "v0.16.1",
-        "published": "2026-12-12T02:42:36Z",
-        "url": "https://github.com/nodemode-dev/formtools/releases/tag/v0.16.1",
+        "version": "0.17.2",
+        "tag": "v0.17.2",
+        "published": "2026-12-16T21:26:03Z",
+        "url": "https://github.com/nodemode-dev/formtools/releases/tag/v0.17.2",
         "skills": [
           "formtools-driving",
           "formtools-harness"
@@ -1660,7 +4432,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 2,
+          "sub_skills": 3,
           "names": [
             "formtools-driving",
             "formtools-harness"
@@ -1672,9 +4444,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formtools-0.17.2-android-arm64.apk",
+        "package": "ai.nodemode.formtools",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formtools",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1692,14 +4515,77 @@
       "launcher": "formtray",
       "agents": {
         "mcp": false,
-        "skills": ""
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.20.0",
-        "tag": "v0.20.0",
-        "published": "2026-12-12T02:42:13Z",
-        "url": "https://github.com/nodemode-dev/formtray/releases/tag/v0.20.0",
-        "skills": []
+        "version": "0.21.0",
+        "tag": "v0.21.0",
+        "published": "2026-12-16T18:11:06Z",
+        "url": "https://github.com/nodemode-dev/formtray/releases/tag/v0.21.0",
+        "skills": [
+          "formtray-harness"
+        ]
+      },
+      "android": {
+        "available": true,
+        "apk": "formtray-0.21.0-android-arm64.apk",
+        "package": "ai.nodemode.formtray",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": false,
+        "command": [],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1717,13 +4603,26 @@
       "launcher": "formtxt",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.40.0",
-        "tag": "v0.40.0",
-        "published": "2026-12-12T02:42:48Z",
-        "url": "https://github.com/nodemode-dev/formtxt/releases/tag/v0.40.0",
+        "version": "0.41.0",
+        "tag": "v0.41.0",
+        "published": "2026-12-16T18:10:42Z",
+        "url": "https://github.com/nodemode-dev/formtxt/releases/tag/v0.41.0",
         "skills": [
           "formtxt-driving",
           "formtxt-harness"
@@ -1741,7 +4640,7 @@
         },
         "skills": {
           "count": 2,
-          "sub_skills": 2,
+          "sub_skills": 3,
           "names": [
             "formtxt-driving",
             "formtxt-harness"
@@ -1753,9 +4652,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 8
+          "tabs": 11
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formtxt-0.41.0-android-arm64.apk",
+        "package": "ai.nodemode.formtxt",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formtxt",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1773,33 +4723,48 @@
       "launcher": "formvfx",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.65.0",
-        "tag": "v0.65.0",
-        "published": "2026-12-12T02:42:17Z",
-        "url": "https://github.com/nodemode-dev/formVFX/releases/tag/v0.65.0",
+        "version": "0.82.1",
+        "tag": "v0.82.1",
+        "published": "2026-12-16T18:10:57Z",
+        "url": "https://github.com/nodemode-dev/formVFX/releases/tag/v0.82.1",
         "skills": [
           "formvfx-harness",
+          "formvfx-recipes",
           "formvfx-skillset"
         ]
       },
       "manifest": {
         "mcp": {
-          "tools": 33,
-          "read_only": 15,
-          "approval_gated": 18,
+          "tools": 43,
+          "read_only": 20,
+          "approval_gated": 23,
           "transports": [
             "http",
             "stdio"
           ]
         },
         "skills": {
-          "count": 2,
-          "sub_skills": 20,
+          "count": 3,
+          "sub_skills": 27,
           "names": [
             "formvfx-harness",
+            "formvfx-recipes",
             "formvfx-skillset"
           ]
         },
@@ -1809,11 +4774,62 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formvfx-0.82.1-android-arm64.apk",
+        "package": "ai.nodemode.formvfx",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formvfx",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1831,13 +4847,26 @@
       "launcher": "formvis",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "2.11.0",
-        "tag": "v2.11.0",
-        "published": "2026-12-12T02:42:43Z",
-        "url": "https://github.com/nodemode-dev/formvis/releases/tag/v2.11.0",
+        "version": "2.16.0",
+        "tag": "v2.16.0",
+        "published": "2026-12-16T18:10:55Z",
+        "url": "https://github.com/nodemode-dev/formvis/releases/tag/v2.16.0",
         "skills": [
           "formvis-colour-science",
           "formvis-driving",
@@ -1857,7 +4886,7 @@
         },
         "skills": {
           "count": 4,
-          "sub_skills": 25,
+          "sub_skills": 26,
           "names": [
             "formvis-colour-science",
             "formvis-driving",
@@ -1871,11 +4900,62 @@
             "bottom",
             "right"
           ],
-          "tabs": 8
+          "tabs": 11
         },
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formvis-2.16.0-android-arm64.apk",
+        "package": "ai.nodemode.formvis",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formvis",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1893,13 +4973,26 @@
       "launcher": "formwav",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "2.43.0",
-        "tag": "v2.43.0",
-        "published": "2026-12-12T02:42:15Z",
-        "url": "https://github.com/nodemode-dev/formwav/releases/tag/v2.43.0",
+        "version": "2.48.0",
+        "tag": "v2.48.0",
+        "published": "2026-12-16T21:26:05Z",
+        "url": "https://github.com/nodemode-dev/formwav/releases/tag/v2.48.0",
         "skills": [
           "formwav-harness"
         ]
@@ -1932,6 +5025,57 @@
         "extensions": {
           "host_api": "1"
         }
+      },
+      "android": {
+        "available": true,
+        "apk": "formwav-2.48.0-android-arm64.apk",
+        "package": "ai.nodemode.formwav",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formwav",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     },
     {
@@ -1949,13 +5093,26 @@
       "launcher": "formweb",
       "agents": {
         "mcp": true,
-        "skills": ".claude/skills"
+        "skills": ".claude/skills",
+        "desktop": [
+          "claude-code",
+          "codex",
+          "opencode",
+          "grok-build",
+          "cursor",
+          "antigravity",
+          "ollama"
+        ],
+        "android": [
+          "providers",
+          "ollama"
+        ]
       },
       "release": {
-        "version": "0.43.0",
-        "tag": "v0.43.0",
-        "published": "2026-12-12T02:42:18Z",
-        "url": "https://github.com/nodemode-dev/formweb/releases/tag/v0.43.0",
+        "version": "0.45.0",
+        "tag": "v0.45.0",
+        "published": "2026-12-16T18:11:00Z",
+        "url": "https://github.com/nodemode-dev/formweb/releases/tag/v0.45.0",
         "skills": [
           "formweb-editing",
           "formweb-harness",
@@ -1987,9 +5144,60 @@
             "bottom",
             "right"
           ],
-          "tabs": 7
+          "tabs": 9
         },
         "extensions": null
+      },
+      "android": {
+        "available": true,
+        "apk": "formweb-0.45.0-android-arm64.apk",
+        "package": "ai.nodemode.formweb",
+        "min_sdk": 34,
+        "form_factors": [
+          "desktop",
+          "tablet",
+          "phone"
+        ]
+      },
+      "mcp": {
+        "available": true,
+        "command": [
+          "formweb",
+          "mcp"
+        ],
+        "transport": "stdio",
+        "android": "none"
+      },
+      "skills": {
+        "path": ".claude/skills",
+        "android": "none"
+      },
+      "providers": {
+        "presets": [
+          "opencode-zen",
+          "opencode-go",
+          "anthropic",
+          "openai",
+          "xai",
+          "google",
+          "openrouter",
+          "ollama",
+          "lmstudio"
+        ],
+        "custom": true
+      },
+      "assistant": {
+        "available": true,
+        "default_enabled": false
+      },
+      "menus": {
+        "macos": "global",
+        "linux": "titlebar",
+        "windows": "titlebar",
+        "linux_desktop_titlebar_setting": true
+      },
+      "formslot": {
+        "bundled_on_android": false
       }
     }
   ]
