@@ -70,6 +70,13 @@ Settings are kept by id, so without more a FormDeck that was off for an agent wo
 
 The three demos have their own built copy and their pictures are named after the old id; both change when the demos are next built.
 
+### agents.py · the manifest says that formMCP loads extensions
+- refers-to: setup/agents.py :: extensions · core/src/extensions.rs :: API · agents/manifest.json
+- kind: fix
+- logged: v0.18.2 · 2026-12-28
+
+`extensions` was a fixed null, which the family spec reads as "loads none", so form.ext's host list, made from that spec, left formMCP out. The version is now read from `API`, the same constant that decides which extensions are accepted.
+
 ## v0.18.0 · doctor, FormPortal's reason, one MCP command and the encrypted fallback {#v0-18-0}
 
 ### doctor.rs, child.rs, mcp.rs · which apps cannot be started, and why

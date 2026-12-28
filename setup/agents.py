@@ -45,6 +45,13 @@ def launch() -> dict:
     return {"binary": conf.get("mainBinaryName") or crate.group(1), "args": ["run", "mcp"]}
 
 
+def extensions() -> dict:
+    api = re.search(r'(?m)^pub const API: &str = "([^"]+)";$', (ROOT / "core" / "src" / "extensions.rs").read_text(encoding="utf-8"))
+    if not api:
+        sys.exit("agents: core/src/extensions.rs no longer names its extension API")
+    return {"host_api": api.group(1)}
+
+
 def skills() -> list[dict]:
     out = []
     for folder in sorted(p for p in SKILLS.iterdir() if (p / "SKILL.md").is_file()):
@@ -71,7 +78,7 @@ def text() -> str:
         },
         "skills": skills(),
         "dock": {"present": False, "positions": [], "tabs": []},
-        "extensions": None,
+        "extensions": extensions(),
     }
     return json.dumps(doc, indent=2) + "\n"
 
