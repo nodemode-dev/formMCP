@@ -38,6 +38,7 @@ A reliability release: keys, apps shared by several agents, and long calls.
 - Claude Code is recognised as connected when it words its answer differently. An answer FormMCP cannot read shows as Could not be read, and the entry is left alone.
 - Activity keeps every line when several FormMCP programs write at once, and a call the agent stopped reads cancelled.
 - From source on Windows, `formmcp.bat` waits for the window's interface server and stops it when the window closes.
+- FormDeck is listed once. It was there twice, under its new id formdeck and its old id formslide. What you set for it under the old id still applies: off for an agent, tools off, when it starts, and your profiles.
 
 FormMCP's own ports are unchanged (the window on 5620, HTTP on 5625). The three demos are not rebuilt for this version.
 

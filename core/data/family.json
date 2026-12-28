@@ -138,6 +138,18 @@
       "mcp": false
     },
     {
+      "id": "formdeck",
+      "app": "formdeck",
+      "name": "FormDeck",
+      "kind": "slides",
+      "summary": "Presentations: build slides, present and export.",
+      "repository": "https://github.com/nodemode-dev/formdeck",
+      "launcher": "formdeck",
+      "state": "live",
+      "released": true,
+      "mcp": true
+    },
+    {
       "id": "formdepth",
       "app": "formdepth",
       "name": "FormDepth",
@@ -388,18 +400,6 @@
       "state": "live",
       "released": true,
       "mcp": false
-    },
-    {
-      "id": "formslide",
-      "app": "formdeck",
-      "name": "FormDeck",
-      "kind": "slides",
-      "summary": "Presentations: build slides, present and export.",
-      "repository": "https://github.com/nodemode-dev/formdeck",
-      "launcher": "formdeck",
-      "state": "live",
-      "released": true,
-      "mcp": true
     },
     {
       "id": "formslot",

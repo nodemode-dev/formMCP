@@ -4,6 +4,11 @@ use serde_json::Value;
 const BUNDLED: &str = include_str!("../data/family.json");
 pub const FAMILY_FORMAT: &str = "formmcp-family";
 pub const SELF_ID: &str = "formmcp";
+pub const RENAMED: &[(&str, &str)] = &[("formslide", "formdeck")];
+
+pub fn current_id(id: &str) -> &str {
+    RENAMED.iter().find(|(was, _)| *was == id).map_or(id, |(_, now)| *now)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct App {
@@ -79,7 +84,8 @@ impl Family {
     }
 
     pub fn get(&self, name: &str) -> Option<&App> {
-        let wanted = name.trim().to_lowercase();
+        let name = name.trim().to_lowercase();
+        let wanted = current_id(&name);
         self.apps.iter().find(|a| a.id == wanted || a.app.to_lowercase() == wanted || a.name.to_lowercase() == wanted)
     }
 
