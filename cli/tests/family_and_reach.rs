@@ -147,7 +147,7 @@ fn suggest_puts_the_app_that_fits_first() {
         ("find the duplicate photos in my library", &["formlit", "formdam"]),
         ("make my holiday photos look like film", &["formlit", "formvis"]),
         ("make a three second animated logo sting", &["formvfx"]),
-        ("turn these meeting notes into a ten slide deck", &["formslide"]),
+        ("turn these meeting notes into a ten slide deck", &["formdeck"]),
         ("convert a folder of MOV files to H.264 MP4", &["formencoder"]),
         ("cut the silences out of this interview video", &["formcut"]),
         ("remove the noise from a voice recording", &["formwav"]),

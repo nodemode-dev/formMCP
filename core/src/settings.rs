@@ -1,8 +1,9 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::family::{current_id, RENAMED};
 pub use crate::providers::{Assistant, Providers};
 
 pub const CLIENT_KEYS: [&str; 6] = ["claude", "codex", "cursor", "antigravity", "grok", "other"];
@@ -213,11 +214,38 @@ pub fn path() -> PathBuf {
     dir().join("settings.json")
 }
 
+fn add_missing(list: &mut Vec<String>, more: Vec<String>) {
+    for item in more {
+        if !list.contains(&item) {
+            list.push(item);
+        }
+    }
+}
+
+fn rename_in(apps: &mut Vec<String>) {
+    if apps.iter().any(|a| current_id(a) != a) {
+        let ids: BTreeSet<String> = apps.iter().map(|a| current_id(a).to_string()).collect();
+        *apps = ids.into_iter().collect();
+    }
+}
+
+fn rename_keys<V>(map: &mut BTreeMap<String, V>, join: impl Fn(&mut V, V)) {
+    for (was, now) in RENAMED {
+        let Some(old) = map.remove(*was) else { continue };
+        match map.get_mut(*now) {
+            Some(kept) => join(kept, old),
+            None => {
+                map.insert(now.to_string(), old);
+            }
+        }
+    }
+}
+
 impl Settings {
     pub fn read() -> Result<Settings, String> {
         let file = path();
         match std::fs::read_to_string(&file) {
-            Ok(text) => serde_json::from_str(&text).map_err(|e| format!("{} could not be read as formMCP settings ({e}); fix or remove the file, formMCP changes nothing in it until then", file.display())),
+            Ok(text) => serde_json::from_str(&text).map(Settings::with_current_ids).map_err(|e| format!("{} could not be read as formMCP settings ({e}); fix or remove the file, formMCP changes nothing in it until then", file.display())),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Settings::default()),
             Err(e) => Err(format!("{} could not be read ({e}); formMCP changes nothing in it until it can be", file.display())),
         }
@@ -233,6 +261,19 @@ impl Settings {
 
     pub fn load() -> Settings {
         Settings::saved().with_env()
+    }
+
+    fn with_current_ids(mut self) -> Settings {
+        rename_in(&mut self.expose);
+        self.off.values_mut().for_each(rename_in);
+        rename_keys(&mut self.hidden_tools, add_missing);
+        rename_keys(&mut self.start, |_, _| ());
+        for profile in self.profiles.values_mut() {
+            rename_in(&mut profile.apps_off);
+            rename_keys(&mut profile.hidden_tools, add_missing);
+            rename_keys(&mut profile.start, |_, _| ());
+        }
+        self
     }
 
     fn with_env(self) -> Settings {

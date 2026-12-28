@@ -59,6 +59,17 @@ The protection against an app that sends the same page for ever is the set of cu
 
 A hook with a relative path is refused when it is set, because agents start formMCP from any folder; one that was saved before keeps running as it did. `claude mcp get` has no machine-readable form (seen with 2.1.358), so its lines are matched without regard to capitals, colour or bullets, and an answer that still cannot be read is `Unknown`, which Connect leaves alone, because writing over an entry nobody could read is worse than a card that says so. Backups are pruned by the exact shape of the name `backup` gives them, so a copy a person made stays. After a 413 the rest of the request is read and thrown away: closing with input unread resets the connection, and the answer is lost. The log's size is read again under `log.lock` before the rename. Doctor starts an app through its checkout when that is the route agents get, without the file check, which is for installs. Folder names in a dev root are matched without regard to case; the names in the family list stay as they are. Under `data` and `blob` only long base64 text is passed over; short values are looked at even when they could be base64, because most keys look like that too.
 
+### family.rs, settings.rs, family.json · FormDeck under formdeck, and the settings made under formslide
+- refers-to: core/src/family.rs :: RENAMED, current_id, Family::get · core/src/settings.rs :: Settings::read, with_current_ids, rename_in, rename_keys · core/data/family.json · setup/family.spec.json
+- kind: fix
+- logged: v0.18.2 · 2026-12-28
+
+formcompiler's catalogue calls FormDeck `formdeck` since 0.35.3; the bundled list still said `formslide`. `catalog.rs` merges by id, so the signed catalogue added a second FormDeck beside the bundled one. The id is changed in the kept spec and the list is generated from it, as in formSkills 0.17.2.
+
+Settings are kept by id, so without more a FormDeck that was off for an agent would be offered to it again. The old id is read as the new one in `Settings::read`, which every reader and `save` go through; the file itself changes with the next save. Where both ids have an entry, what is off stays off, tools off are joined, and the new id's start policy wins. `Family::get` takes the old id too, so commands and shared profile files that name it still work. A secret is not carried over: its value is in the keychain under the old account, and a name without its value would stop the app from starting.
+
+The three demos have their own built copy and their pictures are named after the old id; both change when the demos are next built.
+
 ## v0.18.0 · doctor, FormPortal's reason, one MCP command and the encrypted fallback {#v0-18-0}
 
 ### doctor.rs, child.rs, mcp.rs · which apps cannot be started, and why
