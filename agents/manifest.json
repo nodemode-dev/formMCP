@@ -51,5 +51,7 @@
     "positions": [],
     "tabs": []
   },
-  "extensions": null
+  "extensions": {
+    "host_api": "1"
+  }
 }
