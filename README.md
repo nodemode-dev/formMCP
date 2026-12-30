@@ -115,6 +115,21 @@ FormMCP loads extensions made to the Form Extension Contract (API 1): FormPortal
 - **Local only:** HTTP binds 127.0.0.1, checks Host and Origin, and needs a token on every request.
 - **Tested:** 75 Rust tests (family list and its generator, catalogue keys, reach, the MCP server over stdio and HTTP, the agents' files, finding Claude Code).
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formmcp/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formmcp/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formmcp/score.svg" alt="FormMCP's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormMCP compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formmcp](https://formai.tools/benchmarks/formmcp/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
